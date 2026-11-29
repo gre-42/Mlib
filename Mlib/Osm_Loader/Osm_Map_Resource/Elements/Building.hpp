@@ -47,6 +47,7 @@ struct Building {
     std::optional<Roof9_2> roof_9_2;
     float area;
     std::string style;
+    uint32_t min_level_total() const;
 };
 
 void from_json(const nlohmann::json& j, Roof9_2& roof9_2);

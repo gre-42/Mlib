@@ -61,7 +61,7 @@ void Mlib::draw_building_walls(
                     ? parse_color(bu.way.tags, "color", building_color)
                     : color_cycle.try_multiple_times(100, BuildingInformation{}).color;
                 for (const auto& [i, bl] : enumerate(bu.levels)) {
-                    if (i < bu.min_level) {
+                    if (i < bu.min_level_total()) {
                         continue;
                     }
                     auto color = (bl.type == BuildingLevelType::SOCLE)
