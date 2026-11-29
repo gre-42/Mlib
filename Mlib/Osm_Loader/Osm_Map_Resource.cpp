@@ -79,6 +79,7 @@
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Indent_Buildings.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Load_Racing_Line_Bvh.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Node_Height_Binding.hpp>
+#include <Mlib/Osm_Loader/Osm_Map_Resource/Normal_Direction.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Map_Resource_Helpers.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Resource_Config.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Triangle_Lists.hpp>
@@ -624,6 +625,7 @@ OsmMapResource::OsmMapResource(
                 config.uv_scale_terrain,
                 config.uv_period_terrain,
                 (CompressedScenePos)0.f,
+                NormalDirection::POSITIVE_Z,
                 terrain_color,
                 getenv_default("TERRAIN_CONTOUR_TRIANGLES_FILENAME", ""),
                 getenv_default("TERRAIN_CONTOUR_FILENAME", ""),

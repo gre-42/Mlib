@@ -15,34 +15,41 @@ void Mlib::for_each_building(
     const std::function<bool(const Building&)>& filter,
     const std::function<void(const Building& bu, const BuildingLevelOutline& sw, CompressedScenePos gz)>& operation)
 {
-    auto gz = (CompressedScenePos)0.f;
-    for (const auto& [bu, role] : building_relation.elements) {
-        if (role != BuildingRole::OUTLINE) {
-            continue;
-        }
-        if (!filter(bu)) {
-            continue;
-        }
-        auto sw = smooth_building_level_outline(bu, nodes, scale, max_width, tpe, detail_type);
-        if (sw.outline.empty()) {
-            throw std::runtime_error("Smoothed outline is empty");
-        }
-        auto max_height = std::numeric_limits<CompressedScenePos>::lowest();
-        if (displacements != nullptr) {
+    CompressedScenePos gz;
+    if (displacements != nullptr) {
+        gz = std::numeric_limits<CompressedScenePos>::lowest();
+        bool filter_matched = false;
+        for (const auto& [bu, role] : building_relation.elements) {
+            if (!filter(bu)) {
+                continue;
+            }
+            filter_matched = true;
+            if (role != BuildingRole::OUTLINE) {
+                continue;
+            }
+            auto sw = smooth_building_level_outline(bu, nodes, scale, max_width, tpe, detail_type);
+            if (sw.outline.empty()) {
+                throw std::runtime_error("Smoothed outline is empty");
+            }
             for (const auto& v : sw.outline) {
                 auto it = displacements->find(make_orderable(v.orig.position()));
                 if (it == displacements->end()) {
-                    lerr() << "Building " + bu.id + ": could not determine displacement";
-                    max_height = std::numeric_limits<CompressedScenePos>::lowest();
-                    break;
+                    if (bu.min_level == 0) {
+                        lerr() << "Building " << bu.id << ": could not determine displacement";
+                    }
+                    continue;
                 }
-                max_height = std::max(max_height, it->second(2));
+                gz = std::max(gz, it->second(2));
             }
-            if (max_height == std::numeric_limits<CompressedScenePos>::lowest()) {
-                continue;
-            }
-            gz = std::max(gz, max_height);
         }
+        if (!filter_matched) {
+            return;
+        }
+        if (gz == std::numeric_limits<CompressedScenePos>::lowest()) {
+            throw std::runtime_error(std::format("Could not determine displacement for building_relation {}", building_relation.id));
+        }
+    } else {
+        gz = (CompressedScenePos)0.f;
     }
     for (const auto& [bu, role] : building_relation.elements) {
         if (!filter(bu)) {

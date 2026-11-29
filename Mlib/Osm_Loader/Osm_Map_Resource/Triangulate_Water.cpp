@@ -9,6 +9,7 @@
 #include <Mlib/Math/Fixed_Rotation_2D.hpp>
 #include <Mlib/OpenGL/Resources/Heterogeneous_Resource.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Compute_Area.hpp>
+#include <Mlib/Osm_Loader/Osm_Map_Resource/Normal_Direction.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Triangulate_Entity_List.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Water_Type.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Way_Bvh.hpp>
@@ -58,6 +59,7 @@ public:
                 1.f,                                            // uv_scale
                 1.f,                                            // uv_period
                 (CompressedScenePos)0.f,                        // z
+                NormalDirection::POSITIVE_Z,
                 fixed_zeros<float, 3>(),                        // color
                 "",                                             // contour_triangles_filename
                 "",                                             // contour_filename
@@ -231,6 +233,7 @@ void Mlib::triangulate_water(
         uv_scale,
         uv_period,
         z,
+        NormalDirection::POSITIVE_Z,
         color,
         contour_triangles_filename,
         contour_filename,

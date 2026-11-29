@@ -1,4 +1,5 @@
 #include "Get_Smooth_Building_Levels.hpp"
+#include <Mlib/Iterator/Enumerate.hpp>
 #include <Mlib/Math/Fixed_Math.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Draw_Building_Part_Type.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Elements/Building_Relation.hpp>
@@ -93,9 +94,25 @@ BuildingLevelOutline Mlib::smooth_building_level_outline(
     DrawBuildingPartType tpe,
     BuildingDetailType detail)
 {
-    const BuildingLevel& bl = (tpe == DrawBuildingPartType::CEILING)
-        ? bu.levels.back()
-        : bu.levels.front();
+    const BuildingLevel& bl = [&]() -> const BuildingLevel& {
+        switch (tpe) {
+        case DrawBuildingPartType::CEILING:
+            return bu.levels.back();
+        case DrawBuildingPartType::BOTTOM:
+            for (const auto& [i, bl] : enumerate(bu.levels)) {
+                if (i == bu.min_level_total()) {
+                    return bl;
+                }
+            }
+            throw std::runtime_error(std::format(
+                "min_level_total ({}) exceeds number of building levels ({})",
+                bu.min_level_total(),
+                bu.levels.size()));
+        case DrawBuildingPartType::GROUND:
+            return bu.levels.front();
+        }
+        throw std::runtime_error("Unknown building part type");
+    }();
     BuildingLevelOutline result;
     std::list<BuildingSegment> segments;
     if ((tpe == DrawBuildingPartType::CEILING) &&
@@ -111,6 +128,15 @@ BuildingLevelOutline Mlib::smooth_building_level_outline(
             bu.roof_9_2->width,
             scale);
         result.z = (CompressedScenePos)(bl.top + bu.roof_9_2->height);
+    } else if (tpe == DrawBuildingPartType::BOTTOM) {
+        segments = smooth_building_level(
+            bu,
+            nodes,
+            max_length,
+            0.f,
+            0.f,
+            scale);
+        result.z = (CompressedScenePos)bl.bottom;
     } else {
         segments = smooth_building_level(
             bu,

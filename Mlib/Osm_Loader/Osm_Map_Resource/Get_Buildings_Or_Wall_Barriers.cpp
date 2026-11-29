@@ -46,7 +46,7 @@ std::list<BuildingRelation> Mlib::get_buildings_or_wall_barriers(
     if (building_type == BuildingType::BUILDING) {
         for (const auto& [rid, relation] : relations) {
             if (relation.tags.contains("type", "building")) {
-                auto& building_relation = result.emplace_back();
+                auto& building_relation = result.emplace_back(rid);
                 for (const auto& member : relation.members) {
                     if (!building_2_relation.try_emplace(member.ref, building_relation, building_role_from_string(member.role)).second) {
                         throw std::runtime_error("Could not add building relation participant");
@@ -231,23 +231,35 @@ std::list<BuildingRelation> Mlib::get_buildings_or_wall_barriers(
                 last_height = l.top;
             }
         }
+        auto bu_var = Building{
+            .id = id,
+            .way = w,
+            .levels = std::move(levels),
+            .min_level = safe_sto<uint32_t>(w.tags.get("building:min_level", "0")),
+            .roof_9_2 = roof_9_2,
+            .area = (building_type == BuildingType::BUILDING)
+                ? (float)compute_area_clockwise(w.nd, nodes, scale)
+                : NAN,
+            .style = middle_style};
+        if (building_type == BuildingType::BUILDING) {
+            if (bu_var.min_level_total() >= bu_var.levels.size()) {
+                lwarn() << "Building min_level too large. ID=" << id;
+                if (bu_var.levels.empty()) {
+                    throw std::runtime_error(std::format("Building has no levels. ID={}", id));
+                }
+                bu_var.min_level -= std::min<size_t>(bu_var.min_level, 1 + bu_var.min_level_total() - bu_var.levels.size());
+                if (bu_var.min_level == 0) {
+                    continue;
+                }
+            }
+        }
         auto& bu = [&]() -> Building& {
-            auto bu = Building{
-                .id = id,
-                .way = w,
-                .levels = std::move(levels),
-                .min_level = safe_sto<uint32_t>(w.tags.get("building:min_level", "0")),
-                .roof_9_2 = roof_9_2,
-                .area = (building_type == BuildingType::BUILDING)
-                    ? (float)compute_area_clockwise(w.nd, nodes, scale)
-                    : NAN,
-                .style = middle_style};
             if (auto relation = building_2_relation.find(id); relation != building_2_relation.end()) {
-                return relation->second.relation.elements.emplace_back(std::move(bu), relation->second.role).building;
-            } else if (bu.min_level != 0) {
+                return relation->second.relation.elements.emplace_back(std::move(bu_var), relation->second.role).building;
+            } else if (bu_var.min_level != 0) {
                 throw std::runtime_error(std::format("Building with min_level != 0 is not part of a relation. ID={}", id));
             }
-            return result.emplace_back(BuildingRelation{{{bu, BuildingRole::OUTLINE}}}).elements.front().building;
+            return result.emplace_back(BuildingRelation{"vbrid_" + id, {{bu_var, BuildingRole::OUTLINE}}}).elements.front().building;
         }();
         if (bu.roof_9_2.has_value()) {
             auto sw = smooth_building_level_outline(

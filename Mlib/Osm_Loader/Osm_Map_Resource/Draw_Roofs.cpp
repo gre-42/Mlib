@@ -56,7 +56,7 @@ void Mlib::draw_roofs(
                     return false;
                 }
                 if (bu.way.nd.empty()) {
-                    lerr() << "Building " + bu.id + ": outline is empty";
+                    lerr() << "Building " << bu.id << ": outline is empty";
                     return false;
                 }
                 if (bu.way.nd.front() != bu.way.nd.back()) {

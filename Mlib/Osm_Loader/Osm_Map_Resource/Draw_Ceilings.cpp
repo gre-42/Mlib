@@ -33,30 +33,32 @@ void Mlib::draw_ceilings(
     #ifndef WITHOUT_GRAPHICS
     auto& primary_rendering_resources = RenderingContextStack::primary_rendering_resources();
     #endif
-    draw_buildings_ceiling_or_ground(
-        tls_buildings,
-        &displacements,
-        Material{
-            #ifndef WITHOUT_GRAPHICS
-            .textures_color = { { primary_rendering_resources.get_texture_descriptor(config.ceiling_texture.variable_and_hash()) } },
-            #endif
-            .occluder_pass = ExternalRenderPassType::LIGHTMAP_BLACK_GLOBAL_STATIC,
-            .aggregate_mode = (config.object_cluster_width == 0)
-                ? AggregateMode::SORTED_CONTINUOUSLY
-                : AggregateMode::NODE_OBJECT,
-            .shading = material_shading(RawShading::CEILING, config.shading_factors),
-            .draw_distance_noperations = 1000}.compute_color_mode(),
-        morphology,
-        building_relations,
-        nodes,
-        config.scale,
-        config.triangulation_scale,
-        config.uv_scale_ceiling,
-        1.f,                        // uv_period
-        config.max_wall_width,
-        DrawBuildingPartType::CEILING,
-        contour_triangles_filename,
-        contour_filename,
-        triangle_filename,
-        contour_detection_strategy);
+    for (auto type : { DrawBuildingPartType::BOTTOM, DrawBuildingPartType::CEILING }) {
+        draw_buildings_ceiling_or_ground(
+            tls_buildings,
+            &displacements,
+            Material{
+                #ifndef WITHOUT_GRAPHICS
+                .textures_color = { { primary_rendering_resources.get_texture_descriptor(config.ceiling_texture.variable_and_hash()) } },
+                #endif
+                .occluder_pass = ExternalRenderPassType::LIGHTMAP_BLACK_GLOBAL_STATIC,
+                .aggregate_mode = (config.object_cluster_width == 0)
+                    ? AggregateMode::SORTED_CONTINUOUSLY
+                    : AggregateMode::NODE_OBJECT,
+                .shading = material_shading(RawShading::CEILING, config.shading_factors),
+                .draw_distance_noperations = 1000}.compute_color_mode(),
+            morphology,
+            building_relations,
+            nodes,
+            config.scale,
+            config.triangulation_scale,
+            config.uv_scale_ceiling,
+            1.f,                        // uv_period
+            config.max_wall_width,
+            type,
+            contour_triangles_filename,
+            contour_filename,
+            triangle_filename,
+            contour_detection_strategy);
+    }
 }

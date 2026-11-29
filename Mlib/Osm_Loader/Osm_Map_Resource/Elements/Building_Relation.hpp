@@ -18,6 +18,7 @@ struct BuildingAndRole {
 BuildingRole building_role_from_string(std::string_view s);
 
 struct BuildingRelation {
+    std::string id;
     std::list<BuildingAndRole> elements;
 };
 

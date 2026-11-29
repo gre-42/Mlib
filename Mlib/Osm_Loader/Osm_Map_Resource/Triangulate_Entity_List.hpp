@@ -11,6 +11,7 @@
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Bounding_Info.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Compute_Area.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Get_Region_Margin_Contour.hpp>
+#include <Mlib/Osm_Loader/Osm_Map_Resource/Normal_Direction.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Triangle_Lists.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/PTri.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Region_Bvh.hpp>
@@ -41,6 +42,8 @@ struct HoleContourAndTriangles {
     const std::list<FixedArray<ColoredVertex<CompressedScenePos>, 3>>& triangles;
 };
 
+enum class NormalDirection;
+
 template <class EntityType>
 void triangulate_entity_list(
     EntityTypeTriangleList<EntityType>& tl_terrain,
@@ -54,6 +57,7 @@ void triangulate_entity_list(
     float uv_scale,
     float uv_period,
     CompressedScenePos z,
+    NormalDirection normal_direction,
     const FixedArray<float, 3>& color,
     const std::string& contour_triangles_filename,
     const std::string& contour_filename,
@@ -311,6 +315,9 @@ void triangulate_entity_list(
                         vt[0], vt[1], vt[2],
                         "Detected bad triangle"};
                 }
+            }
+            if (normal_direction == NormalDirection::NEGATIVE_Z) {
+                std::swap(vt[0], vt[1]);
             }
             auto uv = terrain_uv<CompressedScenePos, double>(
                 vt[0],

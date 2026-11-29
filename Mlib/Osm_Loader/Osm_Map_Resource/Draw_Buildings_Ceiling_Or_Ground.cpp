@@ -11,6 +11,7 @@
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Elements/Building_Relation.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/For_Each_Building.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Get_Smooth_Building_Levels.hpp>
+#include <Mlib/Osm_Loader/Osm_Map_Resource/Normal_Direction.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Map_Resource_Helpers.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Triangle_Lists.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Region_With_Margin.hpp>
@@ -54,7 +55,7 @@ void Mlib::draw_buildings_ceiling_or_ground(
             BuildingDetailType::COMBINED,
             [&](const Building& bu){
                 if (bu.way.nd.empty()) {
-                    lerr() << "Building " + bu.id + ": outline is empty";
+                    lerr() << "Building " << bu.id << ": outline is empty";
                     return false;
                 }
                 if (bu.way.nd.front() != bu.way.nd.back()) {
@@ -73,6 +74,11 @@ void Mlib::draw_buildings_ceiling_or_ground(
                 return true;
             },
             [&](const Building& bu, const BuildingLevelOutline& sw, CompressedScenePos gz){
+                if ((bu.min_level == 0) &&
+                    (tpe == DrawBuildingPartType::BOTTOM))
+                {
+                    return;
+                }
                 std::vector<FixedArray<CompressedScenePos, 2>> outline;
                 outline.reserve(sw.outline.size());
                 for (const auto& v : sw.outline) {
@@ -82,7 +88,16 @@ void Mlib::draw_buildings_ceiling_or_ground(
                 auto prefix = [&](){
                     switch (tpe) {
                         case DrawBuildingPartType::CEILING: return "ceiling_";
+                        case DrawBuildingPartType::BOTTOM: return "bottom_";
                         case DrawBuildingPartType::GROUND: return "building_ground_";
+                    }
+                    throw std::runtime_error("Unknown building part type");
+                }();
+                auto normal_direction = [&](){
+                    switch (tpe) {
+                        case DrawBuildingPartType::CEILING:
+                        case DrawBuildingPartType::GROUND: return NormalDirection::POSITIVE_Z;
+                        case DrawBuildingPartType::BOTTOM: return NormalDirection::NEGATIVE_Z;
                     }
                     throw std::runtime_error("Unknown building part type");
                 }();
@@ -124,6 +139,7 @@ void Mlib::draw_buildings_ceiling_or_ground(
                         uv_scale,                                                        // uv_scale
                         uv_period,                                                       // uv_period
                         gz + sw.z,                                                       // z
+                        normal_direction,                                                // normal_direction
                         parse_color(bu.way.tags, "color", building_color),               // color
                         contour_triangles_filename,                                      // contour_triangles_filename
                         contour_filename,                                                // contour_filename

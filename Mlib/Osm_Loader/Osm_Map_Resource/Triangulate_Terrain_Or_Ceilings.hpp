@@ -27,6 +27,7 @@ using TerrainTypeTriangleList = EntityTypeTriangleList<TerrainType>;
 enum class ContourDetectionStrategy;
 template <class TRegionType, class TGeometry>
 struct RegionWithMargin;
+enum class NormalDirection;
 
 void triangulate_terrain_or_ceilings(
     TerrainTypeTriangleList& tl_terrain,
@@ -40,6 +41,7 @@ void triangulate_terrain_or_ceilings(
     float uv_scale,
     float uv_period,
     CompressedScenePos z,
+    NormalDirection normal_direction,
     const FixedArray<float, 3>& color,
     const std::string& contour_triangles_filename,
     const std::string& contour_filename,
