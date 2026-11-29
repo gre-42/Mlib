@@ -282,7 +282,7 @@ void RigidBodyVehicle::collide_with_air(CollisionHistory& c)
         auto rbp_orig = rbp_;
         for (auto&& [wing_id, owing] : cenumerate(wings_)) {
             if (!owing.has_value()) {
-                throw std::runtime_error("Wing " + std::to_string(+wing_id) + " not initialized");
+                throw std::runtime_error(std::format("Wing {} not initialized, is \"set_actuator_count\" too large?", +wing_id));
             }
             auto& wing = *owing;
             // Absolute location

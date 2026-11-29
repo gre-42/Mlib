@@ -19,6 +19,7 @@ DECLARE_ARGUMENT(left_front_aileron_wing_ids);
 DECLARE_ARGUMENT(right_front_aileron_wing_ids);
 DECLARE_ARGUMENT(left_rear_aileron_wing_ids);
 DECLARE_ARGUMENT(right_rear_aileron_wing_ids);
+DECLARE_ARGUMENT(center_rudder_wing_ids);
 DECLARE_ARGUMENT(left_rudder_wing_ids);
 DECLARE_ARGUMENT(right_rudder_wing_ids);
 DECLARE_ARGUMENT(left_flap_wing_ids);
@@ -40,6 +41,7 @@ void CreatePlaneController::execute(const LoadSceneJsonUserFunctionArgs& args) {
     auto right_front_aileron_wing_ids = args.arguments.at<std::vector<size_t>>(KnownArgs::right_front_aileron_wing_ids);
     auto left_rear_aileron_wing_ids   = args.arguments.at<std::vector<size_t>>(KnownArgs::left_rear_aileron_wing_ids);
     auto right_rear_aileron_wing_ids  = args.arguments.at<std::vector<size_t>>(KnownArgs::right_rear_aileron_wing_ids);
+    auto center_rudder_wing_ids       = args.arguments.at<std::vector<size_t>>(KnownArgs::center_rudder_wing_ids);
     auto left_rudder_wing_ids         = args.arguments.at<std::vector<size_t>>(KnownArgs::left_rudder_wing_ids);
     auto right_rudder_wing_ids        = args.arguments.at<std::vector<size_t>>(KnownArgs::right_rudder_wing_ids);
     auto left_flap_wing_ids           = args.arguments.at<std::vector<size_t>>(KnownArgs::left_flap_wing_ids);
@@ -51,6 +53,7 @@ void CreatePlaneController::execute(const LoadSceneJsonUserFunctionArgs& args) {
         right_front_aileron_wing_ids,
         left_rear_aileron_wing_ids,
         right_rear_aileron_wing_ids,
+        center_rudder_wing_ids,
         left_rudder_wing_ids,
         right_rudder_wing_ids,
         left_flap_wing_ids,

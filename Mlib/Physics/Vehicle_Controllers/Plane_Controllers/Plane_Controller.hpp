@@ -14,6 +14,7 @@ public:
         std::vector<size_t> right_front_aileron_wing_ids,
         std::vector<size_t> left_rear_aileron_wing_ids,
         std::vector<size_t> right_rear_aileron_wing_ids,
+        std::vector<size_t> center_rudder_wing_ids,
         std::vector<size_t> left_rudder_wing_ids,
         std::vector<size_t> right_rudder_wing_ids,
         std::vector<size_t> left_flap_wing_ids,
@@ -26,6 +27,7 @@ private:
     std::vector<size_t> right_front_aileron_wing_ids_;
     std::vector<size_t> left_rear_aileron_wing_ids_;
     std::vector<size_t> right_rear_aileron_wing_ids_;
+    std::vector<size_t> center_rudder_wing_ids_;
     std::vector<size_t> left_rudder_wing_ids_;
     std::vector<size_t> right_rudder_wing_ids_;
     std::vector<size_t> left_flap_wing_ids_;

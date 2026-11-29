@@ -15,6 +15,7 @@ PlaneController::PlaneController(
     std::vector<size_t> right_front_aileron_wing_ids,
     std::vector<size_t> left_rear_aileron_wing_ids,
     std::vector<size_t> right_rear_aileron_wing_ids,
+    std::vector<size_t> center_rudder_wing_ids,
     std::vector<size_t> left_rudder_wing_ids,
     std::vector<size_t> right_rudder_wing_ids,
     std::vector<size_t> left_flap_wing_ids,
@@ -24,6 +25,7 @@ PlaneController::PlaneController(
     , right_front_aileron_wing_ids_{ std::move(right_front_aileron_wing_ids) }
     , left_rear_aileron_wing_ids_{ std::move(left_rear_aileron_wing_ids) }
     , right_rear_aileron_wing_ids_{ std::move(right_rear_aileron_wing_ids) }
+    , center_rudder_wing_ids_{ std::move(center_rudder_wing_ids) }
     , left_rudder_wing_ids_{ std::move(left_rudder_wing_ids) }
     , right_rudder_wing_ids_{ std::move(right_rudder_wing_ids) }
     , left_flap_wing_ids_{ std::move(left_flap_wing_ids) }
@@ -49,6 +51,9 @@ void PlaneController::apply() {
     }
     for (size_t i : right_rear_aileron_wing_ids_) {
         rb_->set_wing_angle_of_attack(i, pitch_amount_ * pitch_relaxation_ - roll_amount_ * roll_relaxation_);
+    }
+    for (size_t i : center_rudder_wing_ids_) {
+        rb_->set_wing_angle_of_attack(i, yaw_amount_ * yaw_relaxation_);
     }
     for (size_t i : left_rudder_wing_ids_) {
         rb_->set_wing_angle_of_attack(i, yaw_amount_ * yaw_relaxation_);
