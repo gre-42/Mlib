@@ -1,7 +1,7 @@
 #include "Get_Smooth_Building_Levels.hpp"
 #include <Mlib/Math/Fixed_Math.hpp>
-#include <Mlib/Osm_Loader/Osm_Map_Resource/Building.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Draw_Building_Part_Type.hpp>
+#include <Mlib/Osm_Loader/Osm_Map_Resource/Elements/Building_Relation.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Map_Resource_Helpers.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Map_Resource_Rectangle_2D.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Subdivided_Way.hpp>

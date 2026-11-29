@@ -17,7 +17,7 @@ template <class TData, size_t... tshape>
 class OrderableFixedArray;
 template <typename TData, size_t... tshape>
 class FixedArray;
-struct Building;
+struct BuildingRelation;
 struct Node;
 class SceneNodeResources;
 class GetMorphology;
@@ -31,7 +31,7 @@ void draw_roofs(
     const Material& rail_material,
     const GetMorphology& get_morphology,
     const FixedArray<float, 3>& color,
-    const std::list<Building>& buildings,
+    const std::list<BuildingRelation>& building_relations,
     const std::map<std::string, Node>& nodes,
     float scale,
     float uv_scale,

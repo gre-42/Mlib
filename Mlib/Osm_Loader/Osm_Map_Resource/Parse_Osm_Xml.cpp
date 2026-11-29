@@ -70,6 +70,7 @@ void Mlib::parse_osm_xml(
     OsmBounds& bounds,
     std::map<std::string, Node>& nodes,
     std::map<std::string, Way>& ways,
+    std::map<std::string, Relation>& relations,
     NodeOutOfBoundsBehavior node_out_of_bounds_behavior)
 {
     auto compressed_file = CompressedFile{filename};
@@ -82,6 +83,9 @@ void Mlib::parse_osm_xml(
     static const DECLARE_REGEX(way_reg, "^ +<way id=[\"'](-?\\w+)[\"'](?: action=[\"']([^\"']+)[\"'])? .*visible=[\"'](true|false)[\"'].*>$");
     static const DECLARE_REGEX(way_end_reg, "^ +</way>$");
     static const DECLARE_REGEX(node_ref_reg, "^  +<nd ref=[\"'](-?\\w+)[\"'] */>$");
+    static const DECLARE_REGEX(relation_reg, "^ +<relation id=[\"'](-?\\w+)[\"'](?: action=[\"']([^\"']+)[\"'])? .*visible=[\"'](true|false)[\"'].*>$");
+    static const DECLARE_REGEX(relation_end_reg, "^ +</relation>$");
+    static const DECLARE_REGEX(member_reg, "^  +<member type=[\"'](-?\\w+)[\"'] ref=[\"'](-?\\w+)[\"'] role=[\"'](-?\\w*)[\"'] */>$");
     static const DECLARE_REGEX(bounds_reg, " +<bounds minlat=[\"']([\\w.-]+)[\"'] minlon=[\"']([\\w.-]+)[\"'] maxlat=[\"']([\\w.-]+)[\"'] maxlon=[\"']([\\w.-]+)[\"'](?: origin=[\"'].*[\"'])? */>$");
     static const DECLARE_REGEX(tag_reg, "  +<tag k=[\"']([\\w:;.&|*=-]+)[\"'] v=[\"'](.*)[\"'] */>$");
     static const DECLARE_REGEX(ignored_reg,
@@ -89,14 +93,12 @@ void Mlib::parse_osm_xml(
         "<\\?xml .*|"
         "<osm .*|"
         " +<node.*action=[\"']delete[\"'].*/>|"
-        " +<relation .*|"
-        "  +<member .*|"
-        " +</relation>|"
         "</osm>)$");
 
     FixedArray<double, 2> current_node_position = fixed_nans<double, 2>();
-    std::string current_way = "<none>";
     std::string current_node = "<none>";
+    std::string current_way = "<none>";
+    std::string current_relation = "<none>";
     std::map<OrderableFixedArray<CompressedScenePos, 2>, std::string> ordered_node_positions;
     uint32_t nduplicates_remaining = 20;
 
@@ -124,6 +126,7 @@ void Mlib::parse_osm_xml(
             bounds.extend(bounds_min, bounds_max);
         } else if (Mlib::re::regex_match(line, match, node_reg)) {
             current_way = "<none>";
+            current_relation = "<none>";
             std::string action = match[2].str();
             std::string visible = match[3].str();
             if ((action != "delete") && (visible == "true")) {
@@ -178,6 +181,7 @@ void Mlib::parse_osm_xml(
             current_node_position = fixed_nans<double, 2>();
         } else if (Mlib::re::regex_match(line, match, way_reg)) {
             current_node = "<none>";
+            current_relation = "<none>";
             std::string action = match[2].str();
             std::string visible = match[3].str();
             if ((action != "delete") && (visible == "true")) {
@@ -198,8 +202,33 @@ void Mlib::parse_osm_xml(
                 }
                 it->second.nd.push_back(match[1].str());
             }
-        } else  if (Mlib::re::regex_match(line, match, tag_reg)) {
-            assert_true((current_node == "<none>") || (current_way == "<none>"));
+        } else if (Mlib::re::regex_match(line, match, relation_reg)) {
+            current_node = "<none>";
+            current_way = "<none>";
+            std::string action = match[2].str();
+            std::string visible = match[3].str();
+            if ((action != "delete") && (visible == "true")) {
+                std::string relation_id = match[1].str();
+                current_relation = relation_id;
+                relations.insert(std::make_pair(current_relation, Relation()));
+            } else {
+                current_relation = "<invisible>";
+            }
+        } else if (Mlib::re::regex_match(line, match, member_reg)) {
+            if (current_relation == "<none>") {
+                throw std::runtime_error("No current relation");
+            }
+            if (current_relation != "<invisible>") {
+                auto it = relations.find(current_relation);
+                if (it == relations.end()) {
+                    throw std::runtime_error("Could not find relation with ID " + current_relation);
+                }
+                it->second.members.emplace_back(match[1].str(), match[2].str(), match[3].str());
+            }
+        } else if (Mlib::re::regex_match(line, match, tag_reg)) {
+            if (int(current_node != "<none>") + int(current_way != "<none>") + int(current_relation != "<none>") > 1) {
+                throw std::runtime_error(std::format("Node: {}, way: {}, relation: {}", current_node, current_way, current_relation));
+            }
             auto tag = std::make_pair(match[1].str(), match[2].str());
             if (current_node != "<none>") {
                 auto it = nodes.find(current_node);
@@ -221,7 +250,20 @@ void Mlib::parse_osm_xml(
                     }
                 }
             }
+            if (current_relation != "<none>") {
+                if (current_relation != "<invisible>") {
+                    auto it = relations.find(current_relation);
+                    if (it == relations.end()) {
+                        throw std::runtime_error("Could not find relation with ID " + current_relation);
+                    }
+                    if (!it->second.tags.insert(tag).second) {
+                        throw std::runtime_error("Duplicate relation tag " + tag.first);
+                    }
+                }
+            }
         } else if (Mlib::re::regex_match(line, way_end_reg)) {
+            current_way = "<none>";
+        } else if (Mlib::re::regex_match(line, relation_end_reg)) {
             current_way = "<none>";
         } else {
             throw std::runtime_error("Could not parse line " + line);

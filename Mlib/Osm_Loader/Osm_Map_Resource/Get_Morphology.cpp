@@ -1,5 +1,5 @@
 #include "Get_Morphology.hpp"
-#include <Mlib/Osm_Loader/Osm_Map_Resource/Building.hpp>
+#include <Mlib/Osm_Loader/Osm_Map_Resource/Elements/Building_Relation.hpp>
 
 using namespace Mlib;
 

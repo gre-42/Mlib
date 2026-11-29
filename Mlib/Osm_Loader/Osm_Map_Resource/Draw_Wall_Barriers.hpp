@@ -10,7 +10,7 @@
 namespace Mlib {
 
 struct Node;
-struct Building;
+struct BuildingRelation;
 struct Material;
 struct Morphology;
 struct SteinerPointInfo;
@@ -28,7 +28,7 @@ void draw_wall_barriers(
     std::unordered_map<FixedArray<CompressedScenePos, 3>*, VertexHeightBinding<CompressedScenePos>>& vertex_height_bindings,
     const Material& material,
     const Morphology& morphology,
-    const std::list<Building>& buildings,
+    const std::list<BuildingRelation>& building_relations,
     const std::map<std::string, Node>& nodes,
     float scale,
     float uv_scale,

@@ -1,6 +1,6 @@
 #include "Facade_Texture_Cycle.hpp"
 #include <Mlib/Misc/FPath.hpp>
-#include <Mlib/Osm_Loader/Osm_Map_Resource/Building.hpp>
+#include <Mlib/Osm_Loader/Osm_Map_Resource/Elements/Building_Relation.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Facade_Texture.hpp>
 #include <stdexcept>
 

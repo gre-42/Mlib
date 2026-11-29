@@ -1,8 +1,8 @@
 #include "Truncate_Out_Of_Bounds.hpp"
 #include <Mlib/Geometry/Primitives/Axis_Aligned_Bounding_Box.hpp>
 #include <Mlib/Iterator/Enumerate.hpp>
-#include <Mlib/Osm_Loader/Osm_Map_Resource/Elements.hpp>
-#include <Mlib/Osm_Loader/Osm_Map_Resource/Nodes_And_Ways.hpp>
+#include <Mlib/Osm_Loader/Osm_Map_Resource/Elements/Elements.hpp>
+#include <Mlib/Osm_Loader/Osm_Map_Resource/Elements/Nodes_And_Ways.hpp>
 #include <algorithm>
 
 using namespace Mlib;

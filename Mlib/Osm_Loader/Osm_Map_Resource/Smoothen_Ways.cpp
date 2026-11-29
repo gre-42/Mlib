@@ -1,8 +1,8 @@
 #include "Smoothen_Ways.hpp"
 #include <Mlib/Math/Fixed_Math.hpp>
 #include <Mlib/Math/Sigmoid/Sigmoid.hpp>
+#include <Mlib/Osm_Loader/Osm_Map_Resource/Elements/Nodes_And_Ways.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Get_Way_Width.hpp>
-#include <Mlib/Osm_Loader/Osm_Map_Resource/Nodes_And_Ways.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Map_Resource_Helpers.hpp>
 #include <Mlib/Stats/Linspace.hpp>
 #include <Mlib/Strings/Join.hpp>
@@ -110,6 +110,7 @@ NodesAndWays Mlib::smoothen_ways(
     }
     NodesAndWays result;
     result.nodes = naws.nodes;
+    result.relations = naws.relations;
     size_t segment_ctr = 0;
     for (const auto& [way_id, way] : naws.ways) {
         IncludeWay iw{ included_highways, included_aeroways, way };

@@ -9,7 +9,7 @@ namespace Mlib {
 template <typename TData, size_t... tshape>
 class FixedArray;
 
-class IDynamicLight: public DanglingBaseClass {
+class IDynamicLight: public virtual DanglingBaseClass {
 public:
     virtual ~IDynamicLight() = default;
     virtual void append_time(std::chrono::steady_clock::time_point time) = 0;

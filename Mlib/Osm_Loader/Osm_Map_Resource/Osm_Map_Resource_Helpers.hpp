@@ -3,7 +3,7 @@
 #include <Mlib/Geometry/Material/Aggregate_Mode.hpp>
 #include <Mlib/Initialization/Default_Uninitialized_Vector.hpp>
 #include <Mlib/Math/Interp_Fwd.hpp>
-#include <Mlib/Osm_Loader/Osm_Map_Resource/Elements.hpp>
+#include <Mlib/Osm_Loader/Osm_Map_Resource/Elements/Elements.hpp>
 #include <Mlib/Scene_Config/Scene_Precision.hpp>
 #include <Mlib/Stats/Random_Number_Generators.hpp>
 #include <cstdint>

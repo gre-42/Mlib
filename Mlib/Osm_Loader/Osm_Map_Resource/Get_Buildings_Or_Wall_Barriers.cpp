@@ -1,9 +1,9 @@
 #include "Get_Buildings_Or_Wall_Barriers.hpp"
 #include <Mlib/Misc/FPath.hpp>
-#include <Mlib/Osm_Loader/Osm_Map_Resource/Building.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Compute_Area.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Contour_Is_Ok.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Draw_Building_Part_Type.hpp>
+#include <Mlib/Osm_Loader/Osm_Map_Resource/Elements/Building_Relation.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Facade_Texture_Cycle.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Get_Smooth_Building_Levels.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Limits.hpp>
@@ -11,14 +11,18 @@
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Socle_Texture.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Vertical_Subdivision.hpp>
 #include <Mlib/Strings/String_View_To_Number.hpp>
-#include <ranges>
 #include <stdexcept>
 
 using namespace Mlib;
 
 static const float MINIMUM_HEIGHT = 0.1f;
 
-std::list<Building> Mlib::get_buildings_or_wall_barriers(
+struct RelationElementIdAndRole {
+    BuildingRelation& relation;
+    BuildingRole role;
+};
+
+std::list<BuildingRelation> Mlib::get_buildings_or_wall_barriers(
     BuildingType building_type,
     const std::map<std::string, Node>& nodes,
     const std::map<std::string, Way>& ways,
@@ -37,30 +41,21 @@ std::list<Building> Mlib::get_buildings_or_wall_barriers(
     FacadeTextureCycle& middle_ftc,
     VerticalSubdivision default_vertical_subdivision)
 {
-    std::map<std::string, std::string> child_2_parent;
-    std::map<std::string, Building*> id_2_building;
-    std::map<Building*, std::string> building_2_id;
+    std::list<BuildingRelation> result;
+    std::map<std::string, RelationElementIdAndRole> building_2_relation;
     if (building_type == BuildingType::BUILDING) {
         for (const auto& [rid, relation] : relations) {
             if (relation.tags.contains("type", "building")) {
-                auto is_outline = [](const Member& e){ return e.role == "outline"; };
-                auto outlines =
-                    relation.members |
-                    std::views::filter(is_outline) |
-                    std::ranges::to<std::vector>();
-                if (outlines.size() != 1) {
-                    throw std::runtime_error(std::format("Could not find unique outline in relation \"{}\"", rid));
-                }
+                auto& building_relation = result.emplace_back();
                 for (const auto& member : relation.members) {
-                    if (member.role == "part") {
-                        child_2_parent[member.ref] = outlines[0].ref;
+                    if (!building_2_relation.try_emplace(member.ref, building_relation, building_role_from_string(member.role)).second) {
+                        throw std::runtime_error("Could not add building relation participant");
                     }
                 }
             }
         }
     }
     size_t bid = 0;
-    std::list<Building> result;
     for (const auto& [id, w] : ways) {
         if (w.tags.contains("layer") &&
             (safe_stoi(w.tags.at("layer")) != 0)) {
@@ -236,19 +231,24 @@ std::list<Building> Mlib::get_buildings_or_wall_barriers(
                 last_height = l.top;
             }
         }
-        auto& bu = result.emplace_back(Building{
-            .id = id,
-            .way = w,
-            .levels = std::move(levels),
-            .min_level = safe_sto<uint32_t>(w.tags.get("building:min_level", "0")),
-            .roof_9_2 = roof_9_2,
-            .area = (building_type == BuildingType::BUILDING)
-                ? (float)compute_area_clockwise(w.nd, nodes, scale)
-                : NAN,
-            .style = middle_style,
-            .parent = nullptr});
-        id_2_building[id] = &bu;
-        building_2_id[&bu] = id;
+        auto& bu = [&]() -> Building& {
+            auto bu = Building{
+                .id = id,
+                .way = w,
+                .levels = std::move(levels),
+                .min_level = safe_sto<uint32_t>(w.tags.get("building:min_level", "0")),
+                .roof_9_2 = roof_9_2,
+                .area = (building_type == BuildingType::BUILDING)
+                    ? (float)compute_area_clockwise(w.nd, nodes, scale)
+                    : NAN,
+                .style = middle_style};
+            if (auto relation = building_2_relation.find(id); relation != building_2_relation.end()) {
+                return relation->second.relation.elements.emplace_back(std::move(bu), relation->second.role).building;
+            } else if (bu.min_level != 0) {
+                throw std::runtime_error(std::format("Building with min_level != 0 is not part of a relation. ID={}", id));
+            }
+            return result.emplace_back(BuildingRelation{{{bu, BuildingRole::OUTLINE}}}).elements.front().building;
+        }();
         if (bu.roof_9_2.has_value()) {
             auto sw = smooth_building_level_outline(
                 bu,
@@ -268,21 +268,6 @@ std::list<Building> Mlib::get_buildings_or_wall_barriers(
             }
         }
         ++bid;
-    }
-    for (auto& c : result) {
-        auto cid = building_2_id.find(&c);
-        if (cid == building_2_id.end()) {
-            continue;
-        }
-        auto pid = child_2_parent.find(cid->second);
-        if (pid == child_2_parent.end()) {
-            continue;
-        }
-        auto pd = id_2_building.find(pid->second);
-        if (pd == id_2_building.end()) {
-            throw std::runtime_error(std::format("Could not find building for ID \"{}\"", pid->second));
-        }
-        c.parent = pd->second;
     }
     return result;
 }

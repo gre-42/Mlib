@@ -10,7 +10,7 @@ namespace Mlib {
 template <class TPos>
 class TriangleList;
 struct Node;
-struct Building;
+struct BuildingRelation;
 struct OsmResourceConfig;
 enum class ContourDetectionStrategy;
 template <class TData, size_t... tshape>
@@ -23,7 +23,7 @@ void draw_ceilings(
     std::list<std::shared_ptr<TriangleList<CompressedScenePos>>>& tls_buildings,
     const std::map<OrderableFixedArray<CompressedScenePos, 2>, FixedArray<CompressedScenePos, 3>>& displacements,
     const OsmResourceConfig& config,
-    const std::list<Building>& buildings,
+    const std::list<BuildingRelation>& building_relations,
     const Morphology& morphology,
     const std::map<std::string, Node>& nodes,
     const std::string& contour_triangles_filename,

@@ -12,7 +12,7 @@ struct ReplacementParameter;
 class MacroLineExecutor;
 class AssetGroupReplacementParameters;
 
-class AssetReferences: public DanglingBaseClass {
+class AssetReferences: public virtual DanglingBaseClass {
     AssetReferences(const AssetReferences&) = delete;
     AssetReferences& operator = (const AssetReferences&) = delete;
 

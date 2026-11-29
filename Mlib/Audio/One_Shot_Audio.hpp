@@ -34,7 +34,7 @@ struct AudioSourceAndPosition {
     AudioSourceState<ScenePos> position;
 };
 
-class OneShotAudio final: public IAdvanceTime, public DanglingBaseClass {
+class OneShotAudio final: public IAdvanceTime, public virtual DanglingBaseClass {
     OneShotAudio(const OneShotAudio&) = delete;
     OneShotAudio &operator=(const OneShotAudio&) = delete;
 public:

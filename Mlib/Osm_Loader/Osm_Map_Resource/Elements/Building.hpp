@@ -1,5 +1,5 @@
 #pragma once
-#include <Mlib/Osm_Loader/Osm_Map_Resource/Elements.hpp>
+#include <Mlib/Osm_Loader/Osm_Map_Resource/Elements/Elements.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Facade_Texture.hpp>
 #include <cstdint>
 #include <list>
@@ -47,7 +47,6 @@ struct Building {
     std::optional<Roof9_2> roof_9_2;
     float area;
     std::string style;
-    Building* parent;
 };
 
 void from_json(const nlohmann::json& j, Roof9_2& roof9_2);

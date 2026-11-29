@@ -2,7 +2,7 @@
 #include <Mlib/Geometry/Mesh/Plot.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Compute_Area.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Contour_Is_Ok.hpp>
-#include <Mlib/Osm_Loader/Osm_Map_Resource/Nodes_And_Ways.hpp>
+#include <Mlib/Osm_Loader/Osm_Map_Resource/Elements/Nodes_And_Ways.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Limits.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Map_Resource_Helpers.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Map_Resource_Rectangle_2D.hpp>
@@ -20,7 +20,8 @@ NodesAndWays Mlib::indent_buildings(
 {
     NodesAndWays result {
         .nodes = naws.nodes,
-        .ways = {}
+        .ways = {},
+        .relations = naws.relations
     };
     for (const auto& [way_id, way] : naws.ways) {
         if (![&](){

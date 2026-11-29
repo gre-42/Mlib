@@ -5,7 +5,7 @@
 namespace Mlib {
 
 struct FacadeTexture;
-struct Building;
+struct BuildingRelation;
 
 class FacadeTextureCycle: public ResourceCycle<FacadeTexture> {
 public:

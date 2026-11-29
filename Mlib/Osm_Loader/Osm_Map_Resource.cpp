@@ -49,7 +49,6 @@
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Apply_Displacement_Map.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Apply_Heightmap_And_Smoothen.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Bounding_Info.hpp>
-#include <Mlib/Osm_Loader/Osm_Map_Resource/Building.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Calculate_Street_Spawn_Points.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Calculate_Terrain_Spawn_Points.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Calculate_Waypoint_Adjacency.hpp>
@@ -65,6 +64,8 @@
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Draw_Streets.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Draw_Wall_Barriers.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Draw_Waysides.hpp>
+#include <Mlib/Osm_Loader/Osm_Map_Resource/Elements/Building_Relation.hpp>
+#include <Mlib/Osm_Loader/Osm_Map_Resource/Elements/Nodes_And_Ways.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Facade_Texture_Cycle.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Generate_Racing_Line_Playback.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Get_Buildings_Or_Wall_Barriers.hpp>
@@ -78,7 +79,6 @@
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Indent_Buildings.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Load_Racing_Line_Bvh.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Node_Height_Binding.hpp>
-#include <Mlib/Osm_Loader/Osm_Map_Resource/Nodes_And_Ways.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Map_Resource_Helpers.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Resource_Config.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Triangle_Lists.hpp>
@@ -174,6 +174,7 @@ OsmMapResource::OsmMapResource(
             osm_bounds,
             naws.nodes,
             naws.ways,
+            naws.relations,
             config.truncate_out_of_bounds
                 ? NodeOutOfBoundsBehavior::IGNORE
                 : NodeOutOfBoundsBehavior::THROW);
@@ -301,8 +302,8 @@ OsmMapResource::OsmMapResource(
 
     report_osm_problems(nodes, ways);
 
-    std::list<Building> buildings;
-    std::list<Building> wall_barriers;
+    std::list<BuildingRelation> buildings;
+    std::list<BuildingRelation> wall_barriers;
     if (config.with_buildings || config.with_roofs || config.with_ceilings) {
         FacadeTextureCycle entrance_ftc{ config.entrance_textures };
         FacadeTextureCycle middle_ftc{ config.facade_textures };
@@ -377,11 +378,13 @@ OsmMapResource::OsmMapResource(
         }};
 
     if (config.with_buildings) {
-        for (const auto& bu : buildings) {
-            if (bu.way.nd.empty()) {
-                lerr() << "Building " << bu.id << " is empty";
-            } else if (bu.way.nd.front() != bu.way.nd.back()) {
-                lerr() << "Building " << bu.id << " has no closed outline";
+        for (const auto& br : buildings) {
+            for (const auto& [bu, _] : br.elements) {
+                if (bu.way.nd.empty()) {
+                    lerr() << "Building " << bu.id << " is empty";
+                } else if (bu.way.nd.front() != bu.way.nd.back()) {
+                    lerr() << "Building " << bu.id << " has no closed outline";
+                }
             }
         }
         fg.update("Draw building ground");
@@ -1591,7 +1594,7 @@ OsmMapResource::OsmMapResource(
             }
         }
     }
-    std::list<Building> spawn_lines = [&](){
+    std::list<BuildingRelation> spawn_lines = [&](){
         fg.update("Calculate spawn-lines");
         FacadeTextureCycle ftc({});
         return get_buildings_or_wall_barriers(

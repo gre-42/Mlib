@@ -12,7 +12,7 @@ class TriangleList;
 struct Material;
 struct Morphology;
 struct Node;
-struct Building;
+struct BuildingRelation;
 enum class DrawBuildingPartType;
 enum class ContourDetectionStrategy;
 template <class TData, size_t... tshape>
@@ -25,7 +25,7 @@ void draw_buildings_ceiling_or_ground(
     const std::map<OrderableFixedArray<CompressedScenePos, 2>, FixedArray<CompressedScenePos, 3>>* displacements,
     const Material& material,
     const Morphology& morphology,
-    const std::list<Building>& buildings,
+    const std::list<BuildingRelation>& building_relations,
     const std::map<std::string, Node>& nodes,
     float scale,
     float triangulation_scale,

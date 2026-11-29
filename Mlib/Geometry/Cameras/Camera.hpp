@@ -5,7 +5,7 @@
 
 namespace Mlib {
 
-class Camera: public DanglingBaseClass {
+class Camera: public virtual DanglingBaseClass {
     Camera(const Camera&) = delete;
     Camera& operator = (const Camera&) = delete;
 public:

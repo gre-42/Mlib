@@ -13,6 +13,7 @@ class TransformationMatrix;
 
 struct Node;
 struct Way;
+struct Relation;
 
 enum class NodeOutOfBoundsBehavior {
     IGNORE,
@@ -44,6 +45,7 @@ void parse_osm_xml(
     OsmBounds& bounds,
     std::map<std::string, Node>& nodes,
     std::map<std::string, Way>& ways,
+    std::map<std::string, Relation>& relations,
     NodeOutOfBoundsBehavior node_out_of_bounds_behavior);
 
 }

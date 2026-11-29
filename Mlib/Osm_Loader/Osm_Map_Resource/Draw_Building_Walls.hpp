@@ -18,7 +18,7 @@ class VertexHeightBinding;
 struct Node;
 struct Material;
 struct Morphology;
-struct Building;
+struct BuildingRelation;
 template <class TPos>
 class TriangleList;
 struct BarrierStyle;
@@ -32,7 +32,7 @@ void draw_building_walls(
     const OsmResourceConfig& config,
     const Material& material,
     const Morphology& morphology,
-    const std::list<Building>& buildings,
+    const std::list<BuildingRelation>& building_relations,
     const std::map<std::string, Node>& nodes,
     float scale,
     float uv_scale,

@@ -7,7 +7,7 @@
 namespace Mlib {
 
 struct SpawnPoint;
-struct Building;
+struct BuildingRelation;
 struct Node;
 class GroundBvh;
 class Sample_SoloMesh;
@@ -18,7 +18,7 @@ struct Bijection;
 
 void calculate_terrain_spawn_points(
     std::list<SpawnPoint>& spawn_points,
-    const std::list<Building>& spawn_lines,
+    const std::list<BuildingRelation>& spawn_lines,
     const std::map<std::string, Node>& nodes,
     const GroundBvh& ground_bvh,
     const Bijection<FixedArray<double, 3, 3>>* to_meters,

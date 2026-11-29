@@ -6,7 +6,8 @@
 
 namespace Mlib {
 
-struct Building;
+struct BuildingRelation;
+struct BuildingRelation;
 struct Node;
 struct Way;
 struct Relation;
@@ -21,7 +22,7 @@ enum class BuildingType {
     SPAWN_LINE
 };
 
-std::list<Building> get_buildings_or_wall_barriers(
+std::list<BuildingRelation> get_buildings_or_wall_barriers(
     BuildingType building_type,
     const std::map<std::string, Node>& nodes,
     const std::map<std::string, Way>& ways,

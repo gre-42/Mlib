@@ -10,6 +10,7 @@ namespace Mlib {
 
 struct OsmRectangle2D;
 struct Building;
+struct BuildingRelation;
 struct Node;
 enum class DrawBuildingPartType;
 enum class BuildingDetailType;

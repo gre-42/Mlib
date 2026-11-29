@@ -1,6 +1,6 @@
 #include "Compute_Area.hpp"
 #include <Mlib/Math/Math.hpp>
-#include <Mlib/Osm_Loader/Osm_Map_Resource/Elements.hpp>
+#include <Mlib/Osm_Loader/Osm_Map_Resource/Elements/Elements.hpp>
 
 using namespace Mlib;
 
