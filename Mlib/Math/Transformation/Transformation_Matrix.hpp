@@ -86,11 +86,19 @@ public:
         using Result = decltype(TDir() * TDir2());
         auto R_c = R.template casted<Result>();
         auto rhs_c = rhs.template casted<Result>();
+        return dot(R_c, rhs_c);
+    }
+
+    template <class TDir2, size_t... tshape>
+    inline auto rotate_rows(const FixedArray<TDir2, tshape...>& rhs) const {
+        using Result = decltype(TDir() * TDir2());
+        auto R_c = R.template casted<Result>();
+        auto rhs_c = rhs.template casted<Result>();
         return outer(rhs_c, R_c);
     }
 
     template <class TDir2, size_t... tshape>
-    inline auto irotate(const FixedArray<TDir2, tshape...>& rhs) const {
+    inline auto irotate_rows(const FixedArray<TDir2, tshape...>& rhs) const {
         using Result = decltype(TDir() * TDir2());
         auto rhs_c = rhs.template casted<Result>();
         auto R_c = R.template casted<Result>();

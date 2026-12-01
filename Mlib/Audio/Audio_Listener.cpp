@@ -15,7 +15,7 @@ void AudioListener::set_transformation(const AudioListenerState& listener_state)
     std::scoped_lock lock{mutex_};
     listener_inverse_state_ = AudioListenerState{
         .pose = listener_state.pose.inverted(),
-        .velocity = -listener_state.pose.irotate(listener_state.velocity)
+        .velocity = -listener_state.pose.irotate_rows(listener_state.velocity)
     };
     // AL_CHK(alListenerfv(AL_POSITION, assert_finite(trafo.t(), "Audio position").flat_begin()));
     // float orientation[6] = {

@@ -1,5 +1,7 @@
 #include "Create_Child_Node.hpp"
 #include <Mlib/Macro_Executor/Json_Macro_Arguments.hpp>
+#include <Mlib/Math/Fixed_Rodrigues.hpp>
+#include <Mlib/Math/Transformation/Transformation_Matrix_Json.hpp>
 #include <Mlib/Misc/Argument_List.hpp>
 #include <Mlib/Physics/Units.hpp>
 #include <Mlib/Regex/Regex_Select.hpp>
@@ -22,6 +24,8 @@ DECLARE_ARGUMENT(position);
 DECLARE_ARGUMENT(rotation);
 DECLARE_ARGUMENT(scale);
 DECLARE_ARGUMENT(interpolation);
+DECLARE_ARGUMENT(model);
+DECLARE_ARGUMENT(view);
 }
 
 CreateChildNode::CreateChildNode(PhysicsScene& physics_scene)
@@ -31,13 +35,31 @@ CreateChildNode::CreateChildNode(PhysicsScene& physics_scene)
 void CreateChildNode::execute(const LoadSceneJsonUserFunctionArgs& args) const
 {
     args.arguments.validate(KnownArgs::options);
+    FixedArray<ScenePos, 3> position = uninitialized;
+    EFixedArray<SceneDir, 3> rotation = uninitialized;
+    SceneDir scale;
+    if (auto t = args.arguments.try_at(KnownArgs::model); t.has_value()) {
+        auto trafo = transformation_matrix_from_json<SceneDir, ScenePos, 3>(*t);
+        position = trafo.t;
+        rotation = matrix_2_tait_bryan_angles(trafo.R);
+        scale = trafo.get_scale();
+    } else if (auto t = args.arguments.try_at(KnownArgs::view); t.has_value()) {
+        auto trafo = transformation_matrix_from_json<SceneDir, ScenePos, 3>(*t).inverted_scaled();
+        position = trafo.t;
+        rotation = matrix_2_tait_bryan_angles(trafo.R);
+        scale = trafo.get_scale();
+    } else {
+        position = args.arguments.at<EFixedArray<ScenePos, 3>>(KnownArgs::position, fixed_zeros<ScenePos, 3>());
+        rotation = args.arguments.at<EFixedArray<SceneDir, 3>>(KnownArgs::rotation, fixed_zeros<SceneDir, 3>()) * degrees;
+        scale = args.arguments.at<SceneDir>(KnownArgs::scale, 1.f);
+    }
     (*this)(
         args.arguments.at<std::string>(KnownArgs::type),
         args.arguments.at<VariableAndHash<std::string>>(KnownArgs::parent),
         args.arguments.at<VariableAndHash<std::string>>(KnownArgs::name),
-        args.arguments.at<EFixedArray<ScenePos, 3>>(KnownArgs::position, fixed_zeros<ScenePos, 3>()),
-        args.arguments.at<EFixedArray<float, 3>>(KnownArgs::rotation, fixed_zeros<float, 3>()) * degrees,
-        args.arguments.at<float>(KnownArgs::scale, 1.f),
+        position,
+        rotation,
+        scale,
         pose_interpolation_mode_from_string(args.arguments.at<std::string>(KnownArgs::interpolation, "enabled")));
 }
 

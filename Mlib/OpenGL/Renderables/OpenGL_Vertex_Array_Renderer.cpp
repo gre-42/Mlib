@@ -2608,7 +2608,7 @@ void OpenGLVertexArrayRenderer::render(
                 size_t i = 0;
                 for (const auto& [trafo, light] : filtered_lights) {
                     if (!any(light->shadow_render_pass & ExternalRenderPassType::LIGHTMAP_IS_BLACK_MASK)) {
-                        auto mz = m.irotate(z3_from_3x3(trafo.R));
+                        auto mz = m.irotate_rows(z3_from_3x3(trafo.R));
                         mz /= std::sqrt(sum(squared(mz)));
                         CHK(glUniform3fv(rp.light_dir_locations.at(i), 1, mz.flat_begin()));
                     }
