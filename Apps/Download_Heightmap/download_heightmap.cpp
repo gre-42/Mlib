@@ -8,7 +8,7 @@
 #include <Mlib/Physics/Units.hpp>
 #include <Mlib/Stats/Min_Max.hpp>
 #include <Mlib/Strings/String_View_To_Number.hpp>
-#include <cpp-httplib/httplib.h>
+#include <cpp-httplib/httplib_wrapped.h>
 #include <stb/stb_image_write.h>
 #include <stb_cpp/stb_image_load.hpp>
 
