@@ -149,11 +149,11 @@ OsmTriangleLists::OsmTriangleLists(
     for (auto& [tt, ttt] : config.terrain_textures) {
         auto dt = config.terrain_dirt_textures.find(tt);
         auto dirt_texture = (dt == config.terrain_dirt_textures.end()) ? FPath{} : dt->second;
-        auto rit = config.terrain_reflection_map.find(tt);
+        auto rit = config.terrain_reflection_maps.find(tt);
         tl_terrain->insert(tt, std::make_shared<TriangleList<CompressedScenePos>>(
             terrain_type_to_string(tt) + name_suffix,
             Material{
-                .reflection_map = (rit != config.terrain_reflection_map.end())
+                .reflection_map = (rit != config.terrain_reflection_maps.end())
                     ? rit->second
                     : FPath{},
                 .dirt_texture = dirt_texture,
@@ -171,7 +171,7 @@ OsmTriangleLists::OsmTriangleLists(
         tl_terrain_visuals.insert(tt, std::make_shared<TriangleList<CompressedScenePos>>(
             terrain_type_to_string(tt) + "_visuals" + name_suffix,
             Material{
-                .reflection_map = (rit != config.terrain_reflection_map.end())
+                .reflection_map = (rit != config.terrain_reflection_maps.end())
                     ? rit->second
                     : FPath{},
                 .dirt_texture = dirt_texture,
@@ -189,7 +189,7 @@ OsmTriangleLists::OsmTriangleLists(
         tl_terrain_extrusion.insert(tt, std::make_shared<TriangleList<CompressedScenePos>>(
             terrain_type_to_string(tt) + "_street_extrusion" + name_suffix,
             Material{
-                .reflection_map = (rit != config.terrain_reflection_map.end())
+                .reflection_map = (rit != config.terrain_reflection_maps.end())
                     ? rit->second
                     : FPath{},
                 .dirt_texture = dirt_texture,

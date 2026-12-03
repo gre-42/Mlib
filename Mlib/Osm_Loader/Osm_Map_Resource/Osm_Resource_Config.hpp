@@ -112,7 +112,7 @@ struct OsmResourceConfig {
     FPath street_dirt_texture;
     std::map<RoadType, std::vector<FPath>> street_mud_textures;
     std::map<RoadType, FPath> street_reflection_map;
-    std::map<TerrainType, FPath> terrain_reflection_map;
+    std::map<TerrainType, FPath> terrain_reflection_maps;
     FPath window_reflection_map;
     std::map<RoadType, std::vector<FPath>> street_alpha_textures;
     std::map<RoadType, std::vector<FPath>> street_mud_alpha_textures;

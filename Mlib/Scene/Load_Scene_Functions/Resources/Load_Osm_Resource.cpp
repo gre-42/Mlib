@@ -52,18 +52,8 @@ DECLARE_ARGUMENT(taxiway_materials);
 DECLARE_ARGUMENT(runway_materials);
 DECLARE_ARGUMENT(runway_displacement_threshold_materials);
 DECLARE_ARGUMENT(wall_materials);
-DECLARE_ARGUMENT(terrain_undefined_textures);
-DECLARE_ARGUMENT(terrain_grass_textures);
-DECLARE_ARGUMENT(terrain_flowers_textures);
-DECLARE_ARGUMENT(terrain_trees_textures);
-DECLARE_ARGUMENT(terrain_elevated_grass_textures);
-DECLARE_ARGUMENT(terrain_elevated_grass_base_textures);
-DECLARE_ARGUMENT(terrain_stone_textures);
-DECLARE_ARGUMENT(terrain_asphalt_textures);
-DECLARE_ARGUMENT(terrain_water_floor_textures);
-DECLARE_ARGUMENT(terrain_water_floor_base_textures);
-DECLARE_ARGUMENT(terrain_stone_reflection_map);
-DECLARE_ARGUMENT(terrain_asphalt_reflection_map);
+DECLARE_ARGUMENT(terrain_textures);
+DECLARE_ARGUMENT(terrain_reflection_maps);
 DECLARE_ARGUMENT(window_reflection_map);
 DECLARE_ARGUMENT(stone_dirt_texture);
 DECLARE_ARGUMENT(grass_dirt_texture);
@@ -440,41 +430,15 @@ static void load_osm_resource(const LoadSceneJsonUserFunctionArgs& args) {
         if (args.arguments.contains(KnownArgs::wall_materials)) {
             config.street_materials[RoadType::WALL] = physics_material_from_string(args.arguments.at<std::string>(KnownArgs::wall_materials));
         }
-        if (args.arguments.contains(KnownArgs::terrain_undefined_textures)) {
-            config.terrain_textures[TerrainType::UNDEFINED] = fpathps(KnownArgs::terrain_undefined_textures);
+        if (auto ts = args.arguments.try_get_child(KnownArgs::terrain_textures); ts.has_value()) {
+            for (const auto& [t, _] : ts->items()) {
+                config.terrain_textures[terrain_type_from_string(t)] = ts->pathes_or_variables(t);
+            }
         }
-        if (args.arguments.contains(KnownArgs::terrain_grass_textures)) {
-            config.terrain_textures[TerrainType::GRASS] = fpathps(KnownArgs::terrain_grass_textures);
-        }
-        if (args.arguments.contains(KnownArgs::terrain_flowers_textures)) {
-            config.terrain_textures[TerrainType::FLOWERS] = fpathps(KnownArgs::terrain_flowers_textures);
-        }
-        if (args.arguments.contains(KnownArgs::terrain_trees_textures)) {
-            config.terrain_textures[TerrainType::TREES] = fpathps(KnownArgs::terrain_trees_textures);
-        }
-        if (args.arguments.contains(KnownArgs::terrain_elevated_grass_textures)) {
-            config.terrain_textures[TerrainType::ELEVATED_GRASS] = fpathps(KnownArgs::terrain_elevated_grass_textures);
-        }
-        if (args.arguments.contains(KnownArgs::terrain_elevated_grass_base_textures)) {
-            config.terrain_textures[TerrainType::ELEVATED_GRASS_BASE] = fpathps(KnownArgs::terrain_elevated_grass_base_textures);
-        }
-        if (args.arguments.contains(KnownArgs::terrain_stone_textures)) {
-            config.terrain_textures[TerrainType::STONE] = fpathps(KnownArgs::terrain_stone_textures);
-        }
-        if (args.arguments.contains(KnownArgs::terrain_asphalt_textures)) {
-            config.terrain_textures[TerrainType::ASPHALT] = fpathps(KnownArgs::terrain_asphalt_textures);
-        }
-        if (args.arguments.contains(KnownArgs::terrain_water_floor_textures)) {
-            config.terrain_textures[TerrainType::WATER_FLOOR] = fpathps(KnownArgs::terrain_water_floor_textures);
-        }
-        if (args.arguments.contains(KnownArgs::terrain_water_floor_base_textures)) {
-            config.terrain_textures[TerrainType::WATER_FLOOR_BASE] = fpathps(KnownArgs::terrain_water_floor_base_textures);
-        }
-        if (args.arguments.contains(KnownArgs::terrain_stone_reflection_map)) {
-            config.terrain_reflection_map[TerrainType::STONE] = args.arguments.path_or_variable(KnownArgs::terrain_stone_reflection_map);
-        }
-        if (args.arguments.contains(KnownArgs::terrain_asphalt_reflection_map)) {
-            config.terrain_reflection_map[TerrainType::ASPHALT] = args.arguments.path_or_variable(KnownArgs::terrain_asphalt_reflection_map);
+        if (auto ts = args.arguments.try_get_child(KnownArgs::terrain_reflection_maps); ts.has_value()) {
+            for (const auto& [t, _] : ts->items()) {
+                config.terrain_reflection_maps[terrain_type_from_string(t)] = ts->path_or_variable(t);
+            }
         }
         if (args.arguments.contains(KnownArgs::window_reflection_map)) {
             config.window_reflection_map = args.arguments.path_or_variable(KnownArgs::window_reflection_map);
