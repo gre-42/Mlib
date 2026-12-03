@@ -45,13 +45,21 @@ std::list<BuildingRelation> Mlib::get_buildings_or_wall_barriers(
     std::map<std::string, RelationElementIdAndRole> building_2_relation;
     if (building_type == BuildingType::BUILDING) {
         for (const auto& [rid, relation] : relations) {
-            if (relation.tags.contains("type", "building")) {
-                auto& building_relation = result.emplace_back(rid);
-                for (const auto& member : relation.members) {
-                    if (!building_2_relation.try_emplace(member.ref, building_relation, building_role_from_string(member.role)).second) {
-                        throw std::runtime_error("Could not add building relation participant");
+            try {
+                if (relation.tags.contains("type", "building")) {
+                    auto& building_relation = result.emplace_back(rid);
+                    for (const auto& member : relation.members) {
+                        if (member.role.empty()) {
+                            lwarn() << std::format("Skipping member \"{}\" with empty role in relation \"{}\"", member.ref, rid);
+                            continue;
+                        }
+                        if (!building_2_relation.try_emplace(member.ref, building_relation, building_role_from_string(member.role)).second) {
+                            throw std::runtime_error("Could not add building relation participant");
+                        }
                     }
                 }
+            } catch (const std::runtime_error& e) {
+                throw std::runtime_error(std::format("Could not process relation \"{}\": {}", rid, e.what()));
             }
         }
     }

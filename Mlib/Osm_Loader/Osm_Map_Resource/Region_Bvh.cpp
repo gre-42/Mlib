@@ -1,5 +1,6 @@
 #include "Region_Bvh.hpp"
 #include <Mlib/Geometry/Colored_Vertex.hpp>
+#include <Mlib/Geometry/Exceptions/Triangle_Exception.hpp>
 #include <Mlib/Geometry/Primitives/Point_Triangle_Intersection.hpp>
 #include <Mlib/Geometry/Triangle_Is_Right_Handed.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/PTri.hpp>
@@ -26,7 +27,7 @@ void RegionBvh<EntityType>::add(
     EntityType entity_type)
 {
     if (!triangle_is_right_handed(funpack(triangle))) {
-        throw std::runtime_error("Triangle is not right-handed");
+        throw TriangleException(triangle[0], triangle[1], triangle[2], "Triangle is not right-handed");
     }
     bvh_.insert(AxisAlignedBoundingBox<CompressedScenePos, 2>::from_points(triangle), RegionTriangle{triangle, entity_type});
 }
