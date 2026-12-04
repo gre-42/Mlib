@@ -43,27 +43,27 @@ RigidBodyPulses::RigidBodyPulses(
 #endif
 {}
 
-void RigidBodyPulses::advance_time(float dt)
-{
+void RigidBodyPulses::collide_with_limits(float dt) {
+    if (auto vmax = penetration_limits_.vmax_translation(dt);
+        vmax != INFINITY)
     {
-        if (auto vmax = penetration_limits_.vmax_translation(dt);
-            vmax != INFINITY)
-        {
-            auto l = std::sqrt(sum(squared(v_com_)));
-            if (l > vmax) {
-                v_com_ *= vmax / l;
-            }
+        auto l = std::sqrt(sum(squared(v_com_)));
+        if (l > vmax) {
+            v_com_ *= vmax / l;
         }
-        if (float wmax = penetration_limits_.wmax(dt);
-            wmax != INFINITY)
-        {
-            auto l = std::sqrt(sum(squared(w_)));
-            if (l > wmax) {
-                w_ *= wmax / l;
-            }
-        }
-        last_velocity_update_source_location_ = CURRENT_SOURCE_LOCATION;
     }
+    if (float wmax = penetration_limits_.wmax(dt);
+        wmax != INFINITY)
+    {
+        auto l = std::sqrt(sum(squared(w_)));
+        if (l > wmax) {
+            w_ *= wmax / l;
+        }
+    }
+    last_velocity_update_source_location_ = CURRENT_SOURCE_LOCATION;
+}
+
+void RigidBodyPulses::advance_time(float dt) {
     abs_com_ += (dt * v_com_).casted<ScenePos>();
     rotation_ = dot2d(rodrigues1(dt * w_, false), rotation_);  // false = check_angle
     rotation_ = tait_bryan_angles_2_matrix(matrix_2_tait_bryan_angles(rotation_));

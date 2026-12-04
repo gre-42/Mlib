@@ -56,6 +56,7 @@ public:
     float energy() const;
     float effective_mass(const VectorAtPosition<float, ScenePos, 3>& vp) const;
 
+    void collide_with_limits(float dt);
     void advance_time(float dt);
 
     float mass_;

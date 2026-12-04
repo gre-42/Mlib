@@ -553,6 +553,7 @@ void RigidBodyVehicle::finalize_collisions(CollisionHistory& c) {
     if (is_deactivated()) {
         throw std::runtime_error("Attempt to finalize collisions of deactivated rigid body");
     }
+    rbp_.collide_with_limits(c.cfg.dt_substeps(c.phase));
     for (auto&& [tire_id, otire] : cenumerate(tires_)) {
         if (!otire.has_value()) {
             throw std::runtime_error("Tire " + std::to_string(+tire_id) + " not initialized");

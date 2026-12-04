@@ -492,10 +492,12 @@ std::vector<CollisionGroup> RigidBodies::collision_groups() {
             if (!remote_role_.has_value() &&
                 (nf - 1e-4f > integral_to_float<float>(cfg_.nsubsteps)))
             {
-                throw std::runtime_error(
-                    "Velocity or angular velocity of rigid body \"" + e->rb.name() +
-                    "\" out of bounds. "
-                    "n (float): " + std::to_string(nf));
+                throw std::runtime_error(std::format(
+                    "Velocity or angular velocity of rigid body \"{}\" out of bounds. n (float): {}. Last update: {}:{}",
+                    e->rb.name(),
+                    nf,
+                    e->rb.rbp_.last_velocity_update_source_location_.file_name(),
+                    e->rb.rbp_.last_velocity_update_source_location_.line()));
             }
             auto ni = p2d.greatest_divider(
                 std::min(
