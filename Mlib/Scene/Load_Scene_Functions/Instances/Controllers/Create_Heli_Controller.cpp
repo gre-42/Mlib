@@ -69,6 +69,7 @@ void CreateHeliController::execute(const LoadSceneJsonUserFunctionArgs& args) {
             args.arguments.at<float>(KnownArgs::ascend_d) * W,
             args.arguments.at<float>(KnownArgs::ascend_a)},
         vehicle_domain_from_string(args.arguments.at<std::string>(KnownArgs::vehicle_domain)));
+    rb->vehicle_controller_->calibrate();
 }
 
 namespace {

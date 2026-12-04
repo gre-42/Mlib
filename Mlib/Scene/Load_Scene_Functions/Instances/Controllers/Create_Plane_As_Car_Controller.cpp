@@ -46,6 +46,7 @@ void CreatePlaneAsCarController::execute(const LoadSceneJsonUserFunctionArgs& ar
         }
     }
     rb->vehicle_controller_ = std::make_unique<PlaneAsCarController>(rb, tire_angles_map);
+    rb->vehicle_controller_->calibrate();
 }
 
 namespace {

@@ -37,6 +37,7 @@ void CreateAvatarAsCarController::execute(const LoadSceneJsonUserFunctionArgs& a
         rb,
         ypln,
         args.arguments.at<float>(KnownArgs::steering_multiplier));
+    rb->vehicle_controller_->calibrate();
 }
 
 namespace {

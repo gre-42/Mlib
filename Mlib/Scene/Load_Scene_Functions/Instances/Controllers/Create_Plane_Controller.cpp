@@ -58,6 +58,7 @@ void CreatePlaneController::execute(const LoadSceneJsonUserFunctionArgs& args) {
         right_rudder_wing_ids,
         left_flap_wing_ids,
         right_flap_wing_ids);
+    rb->plane_controller_->calibrate();
 }
 
 namespace {

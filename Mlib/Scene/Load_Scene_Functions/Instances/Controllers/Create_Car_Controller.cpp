@@ -59,6 +59,7 @@ void CreateCarController::execute(const LoadSceneJsonUserFunctionArgs& args) {
                 args.arguments.at_vector<float>(KnownArgs::tire_angles, stoa),
                 OutOfRangeBehavior::CLAMP},
         physics_engine);
+    rb->vehicle_controller_->calibrate();
 }
 
 namespace {

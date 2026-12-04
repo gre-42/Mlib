@@ -77,6 +77,7 @@ void CreateMissileController::execute(const LoadSceneJsonUserFunctionArgs& args)
         pid_controller,
         args.arguments.at<std::vector<MissileWingController>>(KnownArgs::wing_controllers),
         VariableAndHash{ args.arguments.at<std::string>(KnownArgs::engine) });
+    rb->missile_controller_->calibrate();
 }
 
 namespace {

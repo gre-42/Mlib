@@ -39,6 +39,7 @@ void CreateTankController::execute(const LoadSceneJsonUserFunctionArgs& args) {
         left_tire_ids,
         right_tire_ids,
         args.arguments.at<float>(KnownArgs::delta_power) * hp);
+    rb->vehicle_controller_->calibrate();
 }
 
 namespace {

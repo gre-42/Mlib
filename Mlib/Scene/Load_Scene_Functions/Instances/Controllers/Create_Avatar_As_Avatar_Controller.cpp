@@ -30,6 +30,7 @@ void CreateAvatarAsAvatarController::execute(const LoadSceneJsonUserFunctionArgs
     auto rb = get_rigid_body_vehicle(node.get(), CURRENT_SOURCE_LOCATION);
     auto ypln = get_yaw_pitch_look_at_nodes(node.get(), CURRENT_SOURCE_LOCATION);
     rb->avatar_controller_ = std::make_unique<AvatarAsAvatarController>(rb, ypln);
+    rb->avatar_controller_->calibrate();
 }
 
 namespace {
