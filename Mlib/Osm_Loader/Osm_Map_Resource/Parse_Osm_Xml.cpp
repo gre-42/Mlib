@@ -85,7 +85,7 @@ void Mlib::parse_osm_xml(
     static const DECLARE_REGEX(node_ref_reg, "^  +<nd ref=[\"'](-?\\w+)[\"'] */>$");
     static const DECLARE_REGEX(relation_reg, "^ +<relation id=[\"'](-?\\w+)[\"'](?: action=[\"']([^\"']+)[\"'])? .*visible=[\"'](true|false)[\"'].*>$");
     static const DECLARE_REGEX(relation_end_reg, "^ +</relation>$");
-    static const DECLARE_REGEX(member_reg, "^  +<member type=[\"'](-?\\w+)[\"'] ref=[\"'](-?\\w+)[\"'] role=[\"'](-?\\w*)[\"'] */>$");
+    static const DECLARE_REGEX(member_reg, "^  +<member type=[\"'](-?\\w+)[\"'] ref=[\"'](-?\\w+)[\"'] role=[\"'](-?[^\"']*)[\"'] */>$");
     static const DECLARE_REGEX(bounds_reg, " +<bounds minlat=[\"']([\\w.-]+)[\"'] minlon=[\"']([\\w.-]+)[\"'] maxlat=[\"']([\\w.-]+)[\"'] maxlon=[\"']([\\w.-]+)[\"'](?: origin=[\"'].*[\"'])? */>$");
     static const DECLARE_REGEX(tag_reg, "  +<tag k=[\"']([\\w:;.&|*=-]+)[\"'] v=[\"'](.*)[\"'] */>$");
     static const DECLARE_REGEX(ignored_reg,
