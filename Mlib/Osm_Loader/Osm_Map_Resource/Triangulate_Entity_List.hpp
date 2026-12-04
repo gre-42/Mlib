@@ -1,4 +1,5 @@
 #pragma once
+#include <Mlib/Array/Non_Copying_Vector.hpp>
 #include <Mlib/Geometry/Exceptions/Edge_Exception.hpp>
 #include <Mlib/Geometry/Exceptions/Point_Exception.hpp>
 #include <Mlib/Geometry/Mesh/Cleanup/Close_Neighbor_Detector.hpp>
@@ -21,6 +22,7 @@
 #include <list>
 #include <poly2tri/point_exception.hpp>
 #include <string>
+#include <unordered_set>
 
 namespace Mlib {
 
@@ -33,7 +35,7 @@ void plot_tris(
     const std::list<FixedArray<ColoredVertex<CompressedScenePos>, 3>>& tris,
     const std::set<OrderableFixedArray<CompressedScenePos, 3>>& highlighted_points);
 
-void plot_contours(const std::string& filename, const std::vector<std::vector<p2t::Point*>>& p2t_hole_contours, double scale);
+void plot_contours(const std::string& filename, const NonCopyingVector<std::vector<p2t::Point*>>& p2t_contours, double scale);
 
 void check_contour(const std::vector<p2t::Point*>& contour);
 
@@ -163,10 +165,10 @@ void triangulate_entity_list(
             throw;
         }
     }
-    std::vector<std::vector<p2t::Point*>> p2t_hole_contours;
-    std::vector<EntityType> p2t_region_types;
-    p2t_hole_contours.reserve(ncontours + 1);   // include bounding contour
-    p2t_region_types.reserve(ncontours);
+    NonCopyingVector<std::vector<p2t::Point*>>
+        p2t_contours(ncontours + 1); // include bounding contour
+    NonCopyingVector<EntityType>
+        region_types(ncontours);
 
     RegionBvh<EntityType> region_bvh;
     p2t::CDT cdt{final_bounding_contour};
@@ -174,8 +176,8 @@ void triangulate_entity_list(
         EntityType region_type,
         const std::list<FixedArray<CompressedScenePos, 2>>& contour)
     {
-        p2t_region_types.push_back(region_type);
-        auto& cnt = p2t_hole_contours.emplace_back();
+        region_types.emplace_back(region_type);
+        auto& cnt = p2t_contours.emplace_back();
         cnt.reserve(contour.size());
         // size_t i = 0;
         for (const auto& p : contour) {
@@ -212,17 +214,28 @@ void triangulate_entity_list(
             }
         }
         for (const auto& tri : hc.geometry.triangles) {
-            region_bvh.add(
-                {
-                    FixedArray<CompressedScenePos, 2>{tri(0).position(0), tri(0).position(1)},
-                    FixedArray<CompressedScenePos, 2>{tri(1).position(0), tri(1).position(1)},
-                    FixedArray<CompressedScenePos, 2>{tri(2).position(0), tri(2).position(1)}
-                },
-                hc.hole_type);
+            try {
+                region_bvh.add(
+                    {
+                        FixedArray<CompressedScenePos, 2>{tri(0).position(0), tri(0).position(1)},
+                        FixedArray<CompressedScenePos, 2>{tri(1).position(0), tri(1).position(1)},
+                        FixedArray<CompressedScenePos, 2>{tri(2).position(0), tri(2).position(1)}
+                    },
+                    hc.hole_type);
+            } catch (const TriangleException<CompressedScenePos>& e) {
+                if (!contour_triangles_filename.empty()) {
+                    plot_tris(contour_triangles_filename, hc.geometry.triangles, { make_orderable(e.a), make_orderable(e.b), make_orderable(e.c) });
+                }
+                throw;
+            }
         }
     }
+    std::unordered_set<size_t> region_contour_ids;
     for (const auto& contour : region_contours) {
         try {
+            if (!region_contour_ids.insert(p2t_contours.size()).second) {
+                verbose_abort("Unexpected error when inserting region contour");
+            }
             add_contour(contour.hole_type, contour.geometry);
         } catch (const p2t::PointException& e) {
             throw p2t::PointException(e.point, "Could not add hole contour: " + std::string(e.what()));
@@ -233,10 +246,9 @@ void triangulate_entity_list(
     for (auto* p : points.remaining_steiner_points()) {
         cdt.AddPoint(p);
     }
-    auto all_contours = p2t_hole_contours;
-    all_contours.push_back(final_bounding_contour);
+    p2t_contours.emplace_back(std::move(final_bounding_contour));
     if (!contour_filename.empty()) {
-        plot_contours(contour_filename, all_contours, scale * triangulation_scale);
+        plot_contours(contour_filename, p2t_contours, scale * triangulation_scale);
     }
     //triangles.clear();
     cdt.Triangulate();
@@ -271,7 +283,10 @@ void triangulate_entity_list(
                 }
                 return;
             }
-            auto contour_type = p2t_region_types.at(contour_id);
+            if (region_contour_ids.contains(contour_id)) {
+                return;
+            }
+            auto contour_type = region_types.at(contour_id);
             if (*triangle_type != contour_type) {
                 throw std::runtime_error(std::format(
                     "Triangle type: {}, contour type: {}",
@@ -283,7 +298,7 @@ void triangulate_entity_list(
         //     return region_bvh.entity_type(tri).has_value();
         // });
         extract_triangles_inside_contours(
-            all_contours,
+            p2t_contours,
             wrapped_tris,
             wrapped_itris,
             make_orderable_default,
@@ -345,8 +360,8 @@ void triangulate_entity_list(
             throw std::runtime_error("Triangulate internal error");
         }
         for (size_t i = 0; i < inner_triangles.size() - 1; ++i) {
-            if (!excluded_entitities.contains(p2t_region_types[i])) {
-                draw_tris(tl_terrain[p2t_region_types[i]], inner_triangles[i]);
+            if (!excluded_entitities.contains(region_types[i])) {
+                draw_tris(tl_terrain[region_types[i]], inner_triangles[i]);
             }
         }
         draw_tris(tl_terrain[bounding_terrain_type], inner_triangles.back());

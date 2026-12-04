@@ -90,6 +90,12 @@ public:
     T* end() {
         return empty() ? nullptr : begin() + size_;
     }
+    const T* begin() const {
+        return const_cast<NonCopyingVector*>(this)->begin();
+    }
+    const T* end() const {
+        return const_cast<NonCopyingVector*>(this)->end();
+    }
 };
 
 }

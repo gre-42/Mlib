@@ -57,10 +57,10 @@ void Mlib::plot_tris(
         nullptr);  // material
 }
 
-void Mlib::plot_contours(const std::string& filename, const std::vector<std::vector<p2t::Point*>>& p2t_hole_contours, double scale) {
+void Mlib::plot_contours(const std::string& filename, const NonCopyingVector<std::vector<p2t::Point*>>& p2t_contours, double scale) {
     std::list<std::list<FixedArray<CompressedScenePos, 2>>> contours;
     std::list<FixedArray<CompressedScenePos, 2>> highlighted_nodes;
-    for (const auto& c : p2t_hole_contours) {
+    for (const auto& c : p2t_contours) {
         auto& cs = contours.emplace_back();
         for (const auto& p : c) {
             cs.emplace_back(
@@ -73,8 +73,8 @@ void Mlib::plot_contours(const std::string& filename, const std::vector<std::vec
     }
     {
         std::vector<std::vector<FixedArray<CompressedScenePos, 2>>> contours2;
-        contours2.reserve(p2t_hole_contours.size());
-        for (const auto& c : p2t_hole_contours) {
+        contours2.reserve(p2t_contours.size());
+        for (const auto& c : p2t_contours) {
             auto& cs = contours2.emplace_back();
             cs.reserve(c.size());
             for (const auto& p : c) {

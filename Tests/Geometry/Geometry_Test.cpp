@@ -126,13 +126,15 @@ void test_contour() {
         v10,
         v11,
         v01};
+    NonCopyingVector<std::vector<FixedArray<P, 2>>> contours(1);
+    contours.emplace_back(std::move(contour));
     std::list<FixedArray<P, 3, 2>> triangles{
         {v00, v10, v01},
         {v00, v11, v01},
         {v01, v11, v02}};
     std::vector<std::list<FixedArray<P, 3, 2>>> inner_triangles;
     extract_triangles_inside_contours(
-        std::vector<std::vector<FixedArray<P, 2>>>{contour},
+        contours,
         triangles,
         inner_triangles,
         make_orderable_array);

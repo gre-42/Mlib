@@ -1,4 +1,5 @@
 #pragma once
+#include <Mlib/Array/Non_Copying_Vector.hpp>
 #include <Mlib/Geometry/Colored_Vertex.hpp>
 #include <Mlib/Geometry/Exceptions/Edge_Exception.hpp>
 #include <Mlib/Geometry/Exceptions/Point_Exception.hpp>
@@ -82,7 +83,7 @@ static const auto make_orderable_array = []<class T>(const T& v) {
 
 template <class TPoint, class TTriangle, class TMakeOrderable = decltype(make_orderable_default), class TRegionBvh = std::nullptr_t>
 void extract_triangles_inside_contours(
-    const std::vector<std::vector<TPoint>>& contours,
+    const NonCopyingVector<std::vector<TPoint>>& contours,
     std::list<TTriangle>& triangles,
     std::vector<std::list<TTriangle>>& inner_triangles,
     const TMakeOrderable& make_orderable = make_orderable_default,

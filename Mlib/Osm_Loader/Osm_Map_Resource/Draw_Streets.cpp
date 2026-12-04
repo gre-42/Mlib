@@ -453,6 +453,9 @@ static void draw_terrain_fan_hole(
     if (hv.length() < 3) {
         throw std::runtime_error("Fan has less than 3 corners");
     }
+    FixedArray<CompressedScenePos, 2> center_position =
+        mean(hv->template applied<FixedArray<ScenePos, 2>>([&](auto& v){return funpack(v.position);}))
+        .casted<CompressedScenePos>();
     FixedArray<float, 3> center_color =
         mean(hv->template applied<FixedArray<float, 3>>([&](auto& v){return way_infos.at(v.way_id).colors[0];}));
     for (size_t i = 0; i < hv.length(); ++i) {
@@ -460,7 +463,7 @@ static void draw_terrain_fan_hole(
         triangles.draw_triangle_wo_normals(
             FixedArray<CompressedScenePos, 3>{hv(i).position(0), hv(i).position(1), (CompressedScenePos)0.f},
             FixedArray<CompressedScenePos, 3>{hv(j).position(0), hv(j).position(1), (CompressedScenePos)0.f},
-            FixedArray<CompressedScenePos, 3>{center.position(0), center.position(1), (CompressedScenePos)0.f},
+            FixedArray<CompressedScenePos, 3>{center_position(0), center_position(1), (CompressedScenePos)0.f}, // {center.position(0), center.position(1), (CompressedScenePos)0.f}
             Colors::from_rgb(way_infos.at(hv(i).way_id).colors[0]),
             Colors::from_rgb(way_infos.at(hv(j).way_id).colors[0]),
             Colors::from_rgb(center_color));
