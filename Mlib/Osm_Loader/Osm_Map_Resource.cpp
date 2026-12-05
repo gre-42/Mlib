@@ -1387,7 +1387,27 @@ OsmMapResource::OsmMapResource(
             all_holes_bvh,
             *ground_bvh,
             nodes,
-            config.scale);
+            config.scale,
+            "natural",
+            "tree",
+            InstanceModifiers::RANDOM_YANGLE | InstanceModifiers::RANDOM_SCALE);
+    }
+
+    if (!config.aeroway_navigation_aid_resource_names.empty()) {
+        ResourceNameCycle rnc{ config.aeroway_navigation_aid_resource_names };
+        fg.update("Add airport navigation aids");
+        add_trees_to_tree_nodes(
+            *hri_.bri,
+            // steiner_points,
+            rnc,
+            NAN, // min_dist_to_road
+            all_holes_bvh,
+            *ground_bvh,
+            nodes,
+            config.scale,
+            "aeroway",
+            "navigationaid",
+            InstanceModifiers::NONE);
     }
 
     if (!config.zonemap.empty()) {

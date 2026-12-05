@@ -154,6 +154,7 @@ struct OsmResourceConfig {
     Map<RoadType, VariableAndHash<std::string>> street_bumps_endpoint1_resource_names;
     std::optional<WaterConfiguration> water;
     std::vector<ParsedResourceName> tree_resource_names;
+    std::vector<ParsedResourceName> aeroway_navigation_aid_resource_names;
     std::vector<ParsedResourceName> grass_resource_names;
     TriangleSamplerResourceConfig triangle_sampler_resource_config;
     std::vector<WaysideResourceNamesSurface> waysides_surface;

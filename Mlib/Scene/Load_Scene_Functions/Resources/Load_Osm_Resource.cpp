@@ -111,6 +111,7 @@ DECLARE_ARGUMENT(water);
 DECLARE_ARGUMENT(trashcan_resource_names);
 DECLARE_ARGUMENT(trashcan_distances);
 DECLARE_ARGUMENT(tree_resource_names);
+DECLARE_ARGUMENT(aeroway_navigation_aid_resource_names);
 DECLARE_ARGUMENT(grass_resource_names);
 DECLARE_ARGUMENT(street_mud_grass_resource_names);
 DECLARE_ARGUMENT(street_dirty_mud_grass_resource_names);
@@ -609,6 +610,9 @@ static void load_osm_resource(const LoadSceneJsonUserFunctionArgs& args) {
         }
         if (args.arguments.contains_non_null(KnownArgs::tree_resource_names)) {
             config.tree_resource_names = args.arguments.at_vector<std::string>(KnownArgs::tree_resource_names, parse_resource_name_func);
+        }
+        if (args.arguments.contains_non_null(KnownArgs::aeroway_navigation_aid_resource_names)) {
+            config.aeroway_navigation_aid_resource_names = args.arguments.at_vector<std::string>(KnownArgs::aeroway_navigation_aid_resource_names, parse_resource_name_func);
         }
         if (args.arguments.contains_non_null(KnownArgs::grass_resource_names)) {
             config.grass_resource_names = args.arguments.at_vector<std::string>(KnownArgs::grass_resource_names, parse_resource_name_func);
