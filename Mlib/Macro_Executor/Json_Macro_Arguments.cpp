@@ -296,7 +296,11 @@ JsonMacroArguments JsonMacroArguments::child(std::string_view name) const {
     if (it == j_.end()) {
         throw std::runtime_error("Could not find child arguments with name \"" + std::string{ name } + '"');
     }
-    return as_child(*it);
+    try {
+        return as_child(*it);
+    } catch (const std::runtime_error& e) {
+        throw std::runtime_error(std::format("Could not get child \"{}\": {}", name, e.what()));
+    }
 }
 
 std::optional<JsonMacroArguments> JsonMacroArguments::try_get_child(std::string_view name) const {
@@ -304,7 +308,11 @@ std::optional<JsonMacroArguments> JsonMacroArguments::try_get_child(std::string_
     if (it == j_.end()) {
         return std::nullopt;
     }
-    return as_child(*it);
+    try {
+        return as_child(*it);
+    } catch (const std::runtime_error& e) {
+        throw std::runtime_error(std::format("Could not get child \"{}\": {}", name, e.what()));
+    }
 }
 
 JsonMacroArguments JsonMacroArguments::as_child(const nlohmann::json& j) const {

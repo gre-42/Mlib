@@ -8,6 +8,7 @@
 #include <Mlib/Hashing/Variable_And_Hash.hpp>
 #include <Mlib/Initialization/Default_Uninitialized_Vector.hpp>
 #include <Mlib/Map/Map.hpp>
+#include <Mlib/Map/Unordered_Map.hpp>
 #include <Mlib/Math/Interp.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Barrier_Style.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Elements/Building_Relation.hpp>
@@ -160,7 +161,16 @@ struct OsmResourceConfig {
     std::vector<WaysideResourceNamesSurface> buildingsides_surface;
     TerrainType bounding_terrain_type = TerrainType::UNDEFINED;
     TerrainType default_terrain_type = TerrainType::UNDEFINED;
-    float default_street_width = 7 * meters;
+    UnorderedMap<RoadType, float> default_street_width = {
+        { RoadType::PATH, 7 * meters },
+        { RoadType::STREET, 7 * meters },
+        { RoadType::TAXIWAY, 7 * meters },
+        { RoadType::TAXILANE, 7 * meters },
+        { RoadType::RUNWAY, 7 * meters },
+        { RoadType::RUNWAY_DISPLACED_THRESHOLD, 7 * meters },
+        { RoadType::AEROWAY_PARKING_POSITION, 0.5 * meters },
+        { RoadType::WALL, 7 * meters },
+    };
     float default_lane_width = 4 * meters;
     float default_tunnel_pipe_width = 1.f * meters;
     CompressedScenePos default_tunnel_pipe_height = (CompressedScenePos)(4 * meters);
@@ -216,7 +226,7 @@ struct OsmResourceConfig {
     std::string highway_name_pattern = "";
     std::set<std::string> excluded_highways = { "pedestrian", "path", "footway", "cycleway", "steps" };
     std::set<std::string> path_tags = { "track", "tertiary" };
-    std::set<std::string> included_aeroways = { "taxiway", "runway" };
+    std::set<std::string> included_aeroways = { "taxiway", "taxilane", "runway" };
     std::set<std::string> smoothed_highways = {};
     std::set<std::string> smoothed_aeroways = {};
     float max_smooth_highway_length = 5.f;

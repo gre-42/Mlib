@@ -15,7 +15,7 @@ template <class TPos>
 struct ColoredVertex;
 enum class EntranceType;
 class NodeHeightBinding;
-enum class RoadType;
+enum class RoadType: uint32_t;
 
 enum class RectangleOrientation {
     LEFT,

@@ -8,6 +8,7 @@
 #include <Mlib/Hashing/Variable_And_Hash.hpp>
 #include <Mlib/Os/Os.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Entrance_Type.hpp>
+#include <Mlib/Osm_Loader/Osm_Map_Resource/Get_Road_Type.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Get_Way_Width.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Node_Height_Binding.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Map_Resource_Helpers.hpp>
@@ -184,9 +185,9 @@ void DrawStreets::calculate_neighbors() {
         if ((tags.contains("highway") && !excluded_highways.contains(tags.at("highway"))) ||
             (tags.contains("aeroway") && included_aeroways.contains(tags.at("aeroway")))) {
             if (only_raceways_and_walls &&
-                    !tags.contains("highway", "raceway") &&
-                    !tags.contains("raceway", "yes") &&
-                    !tags.contains("highway", "wall"))
+                !tags.contains("highway", "raceway") &&
+                !tags.contains("raceway", "yes") &&
+                !tags.contains("highway", "wall"))
             {
                 continue;
             }
@@ -196,7 +197,8 @@ void DrawStreets::calculate_neighbors() {
             if (tags.contains("area", "yes")) {
                 continue;
             }
-            auto width = (CompressedScenePos)(scale * get_way_width(tags, default_street_width, default_lane_width));
+            auto road_type = get_road_type(way_id, tags, path_tags);
+            auto width = (CompressedScenePos)(scale * get_way_width(tags, default_street_width.get(road_type), default_lane_width));
             unsigned int nlanes;
             if (tags.find("lanes") != tags.end()) {
                 nlanes = safe_stou(tags.at("lanes"));
@@ -209,31 +211,6 @@ void DrawStreets::calculate_neighbors() {
                 } else {
                     nlanes = 4;
                 }
-            }
-            RoadType road_type = RoadType::STREET;
-            if (tags.contains("highway")) {
-                if (path_tags.contains(tags.at("highway")) ||
-                    ((tags.find("lanes") != tags.end()) && tags.at("lanes") == "1"))
-                {
-                    road_type = RoadType::PATH;
-                }
-                if (tags.at("highway") == "wall")
-                {
-                    road_type = RoadType::WALL;
-                }
-            } else if (tags.contains("aeroway")) {
-                if (tags.contains("runway", "displaced_threshold")) {
-                    if (!tags.contains("aeroway", "runway")) {
-                        throw std::runtime_error("Way \"" + way_id + "\" is no runway but contains an aeroway=runway tag");
-                    }
-                    road_type = RoadType::RUNWAY_DISPLACEMENT_THRESHOLD;
-                } else if (tags.contains("aeroway", "runway")) {
-                    road_type = RoadType::RUNWAY;
-                } else if (tags.contains("aeroway", "taxiway")) {
-                    road_type = RoadType::TAXIWAY;
-                }
-            } else {
-                throw std::runtime_error("Unknown way type");
             }
             int layer = (tags.find("layer") == tags.end()) ? 0 : safe_stoi(tags.at("layer"));
             if ((layer != 0) && !layer_heights.is_within_range((float)layer)) {
@@ -738,7 +715,7 @@ void DrawStreets::draw_streets_add_waypoints(
     const std::string& node_id,
     const AngleWay& angle_way)
 {
-    if (angle_way.road_type == RoadType::RUNWAY_DISPLACEMENT_THRESHOLD) {
+    if (angle_way.road_type == RoadType::RUNWAY_DISPLACED_THRESHOLD) {
         return;
     }
     if ((driving_direction == DrivingDirection::CENTER) ||
@@ -1509,7 +1486,7 @@ void DrawStreets::draw_streets_find_hole_waypoints(
     float curb2_alpha,
     float lane_shift)
 {
-    if (angle_way.road_type == RoadType::RUNWAY_DISPLACEMENT_THRESHOLD) {
+    if (angle_way.road_type == RoadType::RUNWAY_DISPLACED_THRESHOLD) {
         return;
     }
     if (ways.at(angle_way.way_id).tags.contains("access", "discouraged")) {

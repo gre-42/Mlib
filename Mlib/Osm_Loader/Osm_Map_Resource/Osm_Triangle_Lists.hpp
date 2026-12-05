@@ -19,7 +19,7 @@ template <class TData, size_t... tshape>
 class OrderableFixedArray;
 enum class EntranceType;
 struct RoadProperties;
-enum class RoadType;
+enum class RoadType: uint32_t;
 template <class TPos>
 struct ColoredVertex;
 template <typename TData, size_t... tshape>

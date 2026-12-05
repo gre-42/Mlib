@@ -1,19 +1,22 @@
 #pragma once
 #include <compare>
+#include <cstdint>
 #include <string>
 #include <string_view>
 
 namespace Mlib {
 
-enum class RoadType {
+enum class RoadType: uint32_t {
     NONE = 0,
     PATH = 1 << 0,
     STREET = 1 << 1,
     TAXIWAY = 1 << 2,
-    RUNWAY = 1 << 3,
-    RUNWAY_DISPLACEMENT_THRESHOLD = 1 << 4,
-    WALL = 1 << 5,
-    ANY_PLANE_ROAD = TAXIWAY | RUNWAY
+    TAXILANE = 1 << 3,
+    RUNWAY = 1 << 4,
+    RUNWAY_DISPLACED_THRESHOLD = 1 << 5,
+    AEROWAY_PARKING_POSITION = 1 << 6,
+    WALL = 1 << 7,
+    ANY_PLANE_ROAD = TAXIWAY | TAXILANE | AEROWAY_PARKING_POSITION | RUNWAY
 };
 
 static inline bool any(RoadType a) {
@@ -28,6 +31,7 @@ std::string road_type_to_string(RoadType st);
 RoadType road_type_from_string(std::string_view s);
 
 std::string to_string(RoadType st);
+std::ostream& operator << (std::ostream& ostr, RoadType st);
 
 struct RoadProperties {
     RoadType type;

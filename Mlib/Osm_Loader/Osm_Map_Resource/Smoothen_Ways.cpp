@@ -2,8 +2,10 @@
 #include <Mlib/Math/Fixed_Math.hpp>
 #include <Mlib/Math/Sigmoid/Sigmoid.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Elements/Nodes_And_Ways.hpp>
+#include <Mlib/Osm_Loader/Osm_Map_Resource/Get_Road_Type.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Get_Way_Width.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Map_Resource_Helpers.hpp>
+#include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Resource_Config.hpp>
 #include <Mlib/Stats/Linspace.hpp>
 #include <Mlib/Strings/Join.hpp>
 #include <stdexcept>
@@ -79,17 +81,12 @@ private:
 
 NodesAndWays Mlib::smoothen_ways(
     const NodesAndWays& naws,
-    const std::set<std::string>& included_highways,
-    const std::set<std::string>& included_aeroways,
-    float default_street_width,
-    float default_lane_width,
-    float scale,
-    float max_length)
+    const OsmResourceConfig& config)
 {
     std::map<std::string, std::set<std::string>> node_neighbors;
     std::map<std::string, std::set<std::string>> node_ways;
     for (const auto& [way_id, way] : naws.ways) {
-        IncludeWay iw{ included_highways, included_aeroways, way };
+        IncludeWay iw{ config.smoothed_highways, config.smoothed_aeroways, way };
         if (!iw.include_some()) {
             continue;
         }
@@ -113,7 +110,7 @@ NodesAndWays Mlib::smoothen_ways(
     result.relations = naws.relations;
     size_t segment_ctr = 0;
     for (const auto& [way_id, way] : naws.ways) {
-        IncludeWay iw{ included_highways, included_aeroways, way };
+        IncludeWay iw{ config.smoothed_highways, config.smoothed_aeroways, way };
         if (!iw.include_some()) {
             result.ways[way_id] = way;
             continue;
@@ -147,10 +144,14 @@ NodesAndWays Mlib::smoothen_ways(
                     return true;
                 }
                 if (iways.size() == 2) {
-                    const auto& tags0 = naws.ways.at(*iways.begin()).tags;
-                    const auto& tags1 = naws.ways.at(*++iways.begin()).tags;
-                    if (get_way_width(tags0, default_street_width, default_lane_width) !=
-                        get_way_width(tags1, default_street_width, default_lane_width))
+                    const auto& way_id0 = *iways.begin();
+                    const auto& way_id1 = *++iways.begin();
+                    const auto& tags0 = naws.ways.at(way_id0).tags;
+                    const auto& tags1 = naws.ways.at(way_id1).tags;
+                    auto road_type0 = get_road_type(way_id0, tags0, config.path_tags);
+                    auto road_type1 = get_road_type(way_id1, tags1, config.path_tags);
+                    if (get_way_width(tags0, config.default_street_width.get(road_type0), config.default_lane_width) !=
+                        get_way_width(tags1, config.default_street_width.get(road_type1), config.default_lane_width))
                     {
                         return false;
                     }
@@ -198,7 +199,7 @@ NodesAndWays Mlib::smoothen_ways(
                 n1 = n_line + n1_0;
                 n1 /= std::sqrt(sum(squared(n1)));
             }
-            size_t n = 1 + size_t(line_len / scale / max_length);
+            size_t n = 1 + size_t(line_len / config.scale / config.max_smooth_highway_length);
             if (n <= 2) {
                 continue;
             }

@@ -2,6 +2,7 @@
 #include <Mlib/Array/Fixed_Array.hpp>
 #include <Mlib/Initialization/Default_Uninitialized_Vector.hpp>
 #include <Mlib/Map/Map.hpp>
+#include <Mlib/Map/Unordered_Map.hpp>
 #include <Mlib/Map/Verbose_Map.hpp>
 #include <Mlib/Math/Fixed_Math.hpp>
 #include <Mlib/Math/Interp.hpp>
@@ -44,14 +45,16 @@ struct ColoredVertex;
 struct WayInfo;
 struct NodeHoleVertex;
 class NodeHeightBinding;
-enum class RoadType;
+enum class RoadType: uint32_t;
 template <class TPos>
 class ColoredVertexArray;
 struct StreetWayPoint;
 class BatchResourceInstantiator;
 class RacingLineBvh;
+struct OsmResourceConfig;
 
 struct DrawStreetsInput {
+    const OsmResourceConfig& config;
     SceneNodeResources& scene_node_resources;
     OsmTriangleLists& ground_triangles;
     OsmTriangleLists& air_triangles;
@@ -72,9 +75,9 @@ struct DrawStreetsInput {
     const std::map<std::string, Node>& nodes;
     const std::map<std::string, Way>& ways;
     float scale;
-    std::map<RoadType, float> uv_scales;
+    const std::map<RoadType, float>& uv_scales;
     float uv_scale_crossings;
-    float default_street_width;
+    const UnorderedMap<RoadType, float>& default_street_width;
     float default_lane_width;
     float default_tunnel_pipe_width;
     CompressedScenePos default_tunnel_pipe_height;

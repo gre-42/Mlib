@@ -188,14 +188,7 @@ OsmMapResource::OsmMapResource(
     }
 
     fg.update("Smoothen ways");
-    naws = smoothen_ways(
-        naws,
-        config.smoothed_highways,
-        config.smoothed_aeroways,
-        config.default_street_width,
-        config.default_lane_width,
-        config.scale,
-        config.max_smooth_highway_length);
+    naws = smoothen_ways(naws, config);
     naws = indent_buildings(
         naws,
         config.indent_buildings_amount);
@@ -245,6 +238,7 @@ OsmMapResource::OsmMapResource(
         try {
             fg.update("Draw streets");
             DrawStreets{DrawStreetsInput{
+                config,
                 scene_node_resources,
                 osm_triangle_lists,
                 air_triangle_lists,

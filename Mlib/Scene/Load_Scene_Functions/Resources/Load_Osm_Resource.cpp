@@ -47,11 +47,6 @@ DECLARE_ARGUMENT(street_mudmap);
 DECLARE_ARGUMENT(path_mudmap);
 DECLARE_ARGUMENT(terrain_materials);
 DECLARE_ARGUMENT(street_materials);
-DECLARE_ARGUMENT(path_materials);
-DECLARE_ARGUMENT(taxiway_materials);
-DECLARE_ARGUMENT(runway_materials);
-DECLARE_ARGUMENT(runway_displacement_threshold_materials);
-DECLARE_ARGUMENT(wall_materials);
 DECLARE_ARGUMENT(terrain_textures);
 DECLARE_ARGUMENT(terrain_reflection_maps);
 DECLARE_ARGUMENT(window_reflection_map);
@@ -73,7 +68,7 @@ DECLARE_ARGUMENT(path_texture);
 DECLARE_ARGUMENT(path_textures);
 DECLARE_ARGUMENT(taxiway_textures);
 DECLARE_ARGUMENT(runway_textures);
-DECLARE_ARGUMENT(runway_displacement_threshold_textures);
+DECLARE_ARGUMENT(runway_displaced_threshold_textures);
 DECLARE_ARGUMENT(wall_textures);
 DECLARE_ARGUMENT(curb_textures);
 DECLARE_ARGUMENT(curb2_textures);
@@ -152,12 +147,7 @@ DECLARE_ARGUMENT(waypoint_distance);
 DECLARE_ARGUMENT(height_scale);
 DECLARE_ARGUMENT(uv_scale_terrain);
 DECLARE_ARGUMENT(uv_period_terrain);
-DECLARE_ARGUMENT(uv_scale_street);
-DECLARE_ARGUMENT(uv_scale_path);
-DECLARE_ARGUMENT(uv_scale_wall);
-DECLARE_ARGUMENT(uv_scale_taxiway);
-DECLARE_ARGUMENT(uv_scale_runway);
-DECLARE_ARGUMENT(uv_scale_runway_displacement_threshold);
+DECLARE_ARGUMENT(uv_scales_street);
 DECLARE_ARGUMENT(uv_scale_facade);
 DECLARE_ARGUMENT(uv_scale_ceiling);
 DECLARE_ARGUMENT(uv_scale_barrier_wall);
@@ -210,6 +200,7 @@ DECLARE_ARGUMENT(with_street_way_points);
 DECLARE_ARGUMENT(with_sidewalk_way_points);
 DECLARE_ARGUMENT(highway_name_pattern);
 DECLARE_ARGUMENT(excluded_highways);
+DECLARE_ARGUMENT(included_aeroways);
 DECLARE_ARGUMENT(path_tags);
 DECLARE_ARGUMENT(smoothed_highways);
 DECLARE_ARGUMENT(smoothed_aeroways);
@@ -252,7 +243,7 @@ DECLARE_ARGUMENT(blend_street);
 DECLARE_ARGUMENT(blend_path);
 DECLARE_ARGUMENT(blend_taxiway);
 DECLARE_ARGUMENT(blend_runway);
-DECLARE_ARGUMENT(blend_runway_displacement_threshold);
+DECLARE_ARGUMENT(blend_runway_displaced_threshold);
 DECLARE_ARGUMENT(emissive_factor);
 DECLARE_ARGUMENT(ambient_factor);
 DECLARE_ARGUMENT(diffuse_factor);
@@ -408,23 +399,10 @@ static void load_osm_resource(const LoadSceneJsonUserFunctionArgs& args) {
         if (args.arguments.contains(KnownArgs::terrain_materials)) {
             config.terrain_materials = args.arguments.at<std::map<TerrainType, PhysicsMaterial>>(KnownArgs::terrain_materials);
         }
-        if (args.arguments.contains(KnownArgs::street_materials)) {
-            config.street_materials[RoadType::STREET] = physics_material_from_string(args.arguments.at<std::string>(KnownArgs::street_materials));
-        }
-        if (args.arguments.contains(KnownArgs::path_materials)) {
-            config.street_materials[RoadType::PATH] = physics_material_from_string(args.arguments.at<std::string>(KnownArgs::path_materials));
-        }
-        if (args.arguments.contains(KnownArgs::taxiway_materials)) {
-            config.street_materials[RoadType::TAXIWAY] = physics_material_from_string(args.arguments.at<std::string>(KnownArgs::taxiway_materials));
-        }
-        if (args.arguments.contains(KnownArgs::runway_materials)) {
-            config.street_materials[RoadType::RUNWAY] = physics_material_from_string(args.arguments.at<std::string>(KnownArgs::runway_materials));
-        }
-        if (args.arguments.contains(KnownArgs::runway_displacement_threshold_materials)) {
-            config.street_materials[RoadType::RUNWAY_DISPLACEMENT_THRESHOLD] = physics_material_from_string(args.arguments.at<std::string>(KnownArgs::runway_displacement_threshold_materials));
-        }
-        if (args.arguments.contains(KnownArgs::wall_materials)) {
-            config.street_materials[RoadType::WALL] = physics_material_from_string(args.arguments.at<std::string>(KnownArgs::wall_materials));
+        if (auto ts = args.arguments.try_get_child(KnownArgs::street_materials); ts.has_value()) {
+            for (const auto& [t, _] : ts->items()) {
+                config.street_materials[road_type_from_string(t)] = physics_material_from_string(ts->at<std::string>(t));
+            }
         }
         if (auto ts = args.arguments.try_get_child(KnownArgs::terrain_textures); ts.has_value()) {
             for (const auto& [t, _] : ts->items()) {
@@ -484,28 +462,15 @@ static void load_osm_resource(const LoadSceneJsonUserFunctionArgs& args) {
             RoadStyle rs{ .textures = { args.arguments.path_or_variable(KnownArgs::street_texture) }, .uvx = 1.f };
             config.street_texture[rp] = rs;
         }
-        if (args.arguments.contains_non_null(KnownArgs::street_textures)) {
-            add_street_textures(RoadType::STREET, args.arguments.children(KnownArgs::street_textures));
-        }
         if (args.arguments.contains(KnownArgs::path_texture)) {
             RoadProperties rp{.type=RoadType::PATH, .nlanes = 1};
             RoadStyle rs{ .textures = { args.arguments.path_or_variable(KnownArgs::path_texture) }, .uvx = 1.f };
             config.street_texture[rp] = rs;
         }
-        if (args.arguments.contains_non_null(KnownArgs::path_textures)) {
-            add_street_textures(RoadType::PATH, args.arguments.children(KnownArgs::path_textures));
-        }
-        if (args.arguments.contains_non_null(KnownArgs::taxiway_textures)) {
-            add_street_textures(RoadType::TAXIWAY, args.arguments.children(KnownArgs::taxiway_textures));
-        }
-        if (args.arguments.contains_non_null(KnownArgs::runway_textures)) {
-            add_street_textures(RoadType::RUNWAY, args.arguments.children(KnownArgs::runway_textures));
-        }
-        if (args.arguments.contains_non_null(KnownArgs::runway_displacement_threshold_textures)) {
-            add_street_textures(RoadType::RUNWAY_DISPLACEMENT_THRESHOLD, args.arguments.children(KnownArgs::runway_displacement_threshold_textures));
-        }
-        if (args.arguments.contains_non_null(KnownArgs::wall_textures)) {
-            add_street_textures(RoadType::WALL, args.arguments.children(KnownArgs::wall_textures));
+        if (auto ts = args.arguments.try_get_child(KnownArgs::street_textures); ts.has_value()) {
+            for (const auto& [t, _] : ts->items()) {
+                add_street_textures(road_type_from_string(t), ts->children(t));
+            }
         }
         if (auto ts = args.arguments.try_get_child(KnownArgs::curb_textures); ts.has_value()) {
             for (const auto& [t, _] : ts->items()) {
@@ -714,8 +679,10 @@ static void load_osm_resource(const LoadSceneJsonUserFunctionArgs& args) {
         if (args.arguments.contains(KnownArgs::default_terrain_type)) {
             config.default_terrain_type = terrain_type_from_string(args.arguments.at<std::string>(KnownArgs::default_terrain_type));
         }
-        if (args.arguments.contains(KnownArgs::default_street_width)) {
-            config.default_street_width = args.arguments.at<float>(KnownArgs::default_street_width) * meters;
+        if (auto ts = args.arguments.try_get_child(KnownArgs::default_street_width); ts.has_value()) {
+            for (const auto& [t, _] : ts->items()) {
+                config.default_street_width[road_type_from_string(t)] = ts->at<float>(t) * meters;
+            }
         }
         if (args.arguments.contains(KnownArgs::default_lane_width)) {
             config.default_lane_width = args.arguments.at<float>(KnownArgs::default_lane_width) * meters;
@@ -744,23 +711,10 @@ static void load_osm_resource(const LoadSceneJsonUserFunctionArgs& args) {
         if (args.arguments.contains(KnownArgs::uv_period_terrain)) {
             config.uv_period_terrain = args.arguments.at<float>(KnownArgs::uv_period_terrain);
         }
-        if (args.arguments.contains(KnownArgs::uv_scale_street)) {
-            config.uv_scales_street[RoadType::STREET] = args.arguments.at<float>(KnownArgs::uv_scale_street);
-        }
-        if (args.arguments.contains(KnownArgs::uv_scale_path)) {
-            config.uv_scales_street[RoadType::PATH] = args.arguments.at<float>(KnownArgs::uv_scale_path);
-        }
-        if (args.arguments.contains(KnownArgs::uv_scale_wall)) {
-            config.uv_scales_street[RoadType::WALL] = args.arguments.at<float>(KnownArgs::uv_scale_wall);
-        }
-        if (args.arguments.contains(KnownArgs::uv_scale_taxiway)) {
-            config.uv_scales_street[RoadType::TAXIWAY] = args.arguments.at<float>(KnownArgs::uv_scale_taxiway);
-        }
-        if (args.arguments.contains(KnownArgs::uv_scale_runway)) {
-            config.uv_scales_street[RoadType::RUNWAY] = args.arguments.at<float>(KnownArgs::uv_scale_runway);
-        }
-        if (args.arguments.contains(KnownArgs::uv_scale_runway_displacement_threshold)) {
-            config.uv_scales_street[RoadType::RUNWAY_DISPLACEMENT_THRESHOLD] = args.arguments.at<float>(KnownArgs::uv_scale_runway_displacement_threshold);
+        if (auto ts = args.arguments.try_get_child(KnownArgs::uv_scales_street); ts.has_value()) {
+            for (const auto& [t, _] : ts->items()) {
+                config.uv_scales_street[road_type_from_string(t)] = ts->at<float>(t);
+            }
         }
         if (args.arguments.contains(KnownArgs::uv_scale_facade)) {
             config.uv_scale_facade = args.arguments.at<float>(KnownArgs::uv_scale_facade);
@@ -919,6 +873,9 @@ static void load_osm_resource(const LoadSceneJsonUserFunctionArgs& args) {
         if (args.arguments.contains_non_null(KnownArgs::excluded_highways)) {
             config.excluded_highways = args.arguments.at<std::set<std::string>>(KnownArgs::excluded_highways);
         }
+        if (args.arguments.contains_non_null(KnownArgs::included_aeroways)) {
+            config.included_aeroways = args.arguments.at<std::set<std::string>>(KnownArgs::included_aeroways);
+        }
         if (args.arguments.contains_non_null(KnownArgs::path_tags)) {
             config.path_tags = args.arguments.at<std::set<std::string>>(KnownArgs::path_tags);
         }
@@ -1058,8 +1015,8 @@ static void load_osm_resource(const LoadSceneJsonUserFunctionArgs& args) {
         if (args.arguments.contains(KnownArgs::blend_runway)) {
             config.blend_street[RoadType::RUNWAY] = args.arguments.at<bool>(KnownArgs::blend_runway);
         }
-        if (args.arguments.contains(KnownArgs::blend_runway_displacement_threshold)) {
-            config.blend_street[RoadType::RUNWAY_DISPLACEMENT_THRESHOLD] = args.arguments.at<bool>(KnownArgs::blend_runway_displacement_threshold);
+        if (args.arguments.contains(KnownArgs::blend_runway_displaced_threshold)) {
+            config.blend_street[RoadType::RUNWAY_DISPLACED_THRESHOLD] = args.arguments.at<bool>(KnownArgs::blend_runway_displaced_threshold);
         }
         if (args.arguments.contains(KnownArgs::emissive_factor)) {
             config.shading_factors.emissive_factor = args.arguments.at<EFixedArray<float, 3>>(KnownArgs::emissive_factor);
