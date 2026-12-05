@@ -259,7 +259,7 @@ OsmMapResource::OsmMapResource(
                 nodes,
                 ways,
                 config.scale,
-                config.uv_scales_street,
+                config.uv_scale_street,
                 config.uv_scale_crossings,
                 config.default_street_width,
                 config.default_lane_width,
@@ -894,8 +894,8 @@ OsmMapResource::OsmMapResource(
                 nullptr,
                 config.extrude_air_curb_amount * config.scale,
                 config.scale,
-                config.uv_scales_street.at(RoadType::STREET),
-                config.uv_scales_street.at(RoadType::STREET),
+                config.uv_scale_street.at(RoadType::STREET),
+                config.uv_scale_street.at(RoadType::STREET),
                 false,  // uvs_equal_lengths
                 0.f);   // ambient_occlusion
             if (air_triangle_lists.tl_street_curb.contains(RoadType::PATH)) {
@@ -912,8 +912,8 @@ OsmMapResource::OsmMapResource(
                     nullptr,
                     config.extrude_air_curb_amount * config.scale,
                     config.scale,
-                    config.uv_scales_street.at(RoadType::PATH),
-                    config.uv_scales_street.at(RoadType::PATH),
+                    config.uv_scale_street.at(RoadType::PATH),
+                    config.uv_scale_street.at(RoadType::PATH),
                     false,  // uvs_equal_lengths
                     0.f);   // ambient_occlusion
             }
@@ -933,7 +933,7 @@ OsmMapResource::OsmMapResource(
                 config.extrude_curb_amount * config.scale,
                 config.scale,
                 1.f,
-                config.uv_scales_street.at(RoadType::STREET),
+                config.uv_scale_street.at(RoadType::STREET),
                 false,  // uvs_equal_lengths
                 0.f);   // ambient_occlusion
             if (osm_triangle_lists.tl_street_curb.contains(RoadType::PATH)) {
@@ -951,7 +951,7 @@ OsmMapResource::OsmMapResource(
                     config.extrude_curb_amount * config.scale,
                     config.scale,
                     1.f,
-                    config.uv_scales_street.at(RoadType::PATH),
+                    config.uv_scale_street.at(RoadType::PATH),
                     false,  // uvs_equal_lengths
                     0.f);   // ambient_occlusion
             }

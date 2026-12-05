@@ -147,7 +147,7 @@ DECLARE_ARGUMENT(waypoint_distance);
 DECLARE_ARGUMENT(height_scale);
 DECLARE_ARGUMENT(uv_scale_terrain);
 DECLARE_ARGUMENT(uv_period_terrain);
-DECLARE_ARGUMENT(uv_scales_street);
+DECLARE_ARGUMENT(uv_scale_street);
 DECLARE_ARGUMENT(uv_scale_facade);
 DECLARE_ARGUMENT(uv_scale_ceiling);
 DECLARE_ARGUMENT(uv_scale_barrier_wall);
@@ -711,9 +711,9 @@ static void load_osm_resource(const LoadSceneJsonUserFunctionArgs& args) {
         if (args.arguments.contains(KnownArgs::uv_period_terrain)) {
             config.uv_period_terrain = args.arguments.at<float>(KnownArgs::uv_period_terrain);
         }
-        if (auto ts = args.arguments.try_get_child(KnownArgs::uv_scales_street); ts.has_value()) {
+        if (auto ts = args.arguments.try_get_child(KnownArgs::uv_scale_street); ts.has_value()) {
             for (const auto& [t, _] : ts->items()) {
-                config.uv_scales_street[road_type_from_string(t)] = ts->at<float>(t);
+                config.uv_scale_street[road_type_from_string(t)] = ts->at<float>(t);
             }
         }
         if (args.arguments.contains(KnownArgs::uv_scale_facade)) {

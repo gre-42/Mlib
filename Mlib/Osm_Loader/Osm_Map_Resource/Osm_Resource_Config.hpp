@@ -182,7 +182,7 @@ struct OsmResourceConfig {
     double height_scale = 1;
     float uv_scale_terrain = 1;
     float uv_period_terrain = 1;
-    std::map<RoadType, float> uv_scales_street;
+    std::map<RoadType, float> uv_scale_street;
     float uv_scale_grass = 1;
     float uv_scale_crossings = 1.f;
     float uv_scale_facade = 1;
