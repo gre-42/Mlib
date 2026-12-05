@@ -63,11 +63,7 @@ DECLARE_ARGUMENT(street_dirt_texture);
 DECLARE_ARGUMENT(street_reflection_map);
 DECLARE_ARGUMENT(path_reflection_map);
 DECLARE_ARGUMENT(crossing_textures);
-DECLARE_ARGUMENT(street_alpha_textures);
-DECLARE_ARGUMENT(path_alpha_textures);
-DECLARE_ARGUMENT(taxiway_alpha_textures);
-DECLARE_ARGUMENT(runway_alpha_textures);
-DECLARE_ARGUMENT(runway_displacement_threshold_alpha_textures);
+DECLARE_ARGUMENT(alpha_textures);
 DECLARE_ARGUMENT(path_mud_textures);
 DECLARE_ARGUMENT(path_mud_alpha_textures);
 DECLARE_ARGUMENT(street_mud_textures);
@@ -469,20 +465,10 @@ static void load_osm_resource(const LoadSceneJsonUserFunctionArgs& args) {
                 config.street_crossing_textures[road_type_from_string(t)] = ts->pathes_or_variables(t);
             }
         }
-        if (args.arguments.contains(KnownArgs::street_alpha_textures)) {
-            config.street_alpha_textures[RoadType::STREET] = fpathps(KnownArgs::street_alpha_textures);
-        }
-        if (args.arguments.contains(KnownArgs::path_alpha_textures)) {
-            config.street_alpha_textures[RoadType::PATH] = fpathps(KnownArgs::path_alpha_textures);
-        }
-        if (args.arguments.contains(KnownArgs::taxiway_alpha_textures)) {
-            config.street_alpha_textures[RoadType::TAXIWAY] = fpathps(KnownArgs::taxiway_alpha_textures);
-        }
-        if (args.arguments.contains(KnownArgs::runway_alpha_textures)) {
-            config.street_alpha_textures[RoadType::RUNWAY] = fpathps(KnownArgs::runway_alpha_textures);
-        }
-        if (args.arguments.contains(KnownArgs::runway_displacement_threshold_alpha_textures)) {
-            config.street_alpha_textures[RoadType::RUNWAY_DISPLACEMENT_THRESHOLD] = fpathps(KnownArgs::runway_displacement_threshold_alpha_textures);
+        if (auto ts = args.arguments.try_get_child(KnownArgs::alpha_textures); ts.has_value()) {
+            for (const auto& [t, _] : ts->items()) {
+                config.street_alpha_textures[road_type_from_string(t)] = ts->pathes_or_variables(t);
+            }
         }
         if (args.arguments.contains(KnownArgs::path_mud_textures)) {
             config.street_mud_textures[RoadType::PATH] = fpathps(KnownArgs::path_mud_textures);
