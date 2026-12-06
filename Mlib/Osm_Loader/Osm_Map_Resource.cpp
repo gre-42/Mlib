@@ -1387,27 +1387,28 @@ OsmMapResource::OsmMapResource(
             all_holes_bvh,
             *ground_bvh,
             nodes,
-            config.scale,
-            "natural",
-            "tree",
-            InstanceModifiers::RANDOM_YANGLE | InstanceModifiers::RANDOM_SCALE);
+            config.scale);
     }
 
-    if (!config.aeroway_navigation_aid_resource_names.empty()) {
-        ResourceNameCycle rnc{ config.aeroway_navigation_aid_resource_names };
+    if (!config.generic_aeroway_navigation_aid_resource_names.empty()) {
+        ResourceNameCycle generic_rnc{ config.generic_aeroway_navigation_aid_resource_names };
+        std::map<std::string, ResourceNameCycle> colored_rnc;
+        for (const auto& [c, r] : config.colored_aeroway_navigation_aid_resource_names) {
+            if (!colored_rnc.try_emplace(c, r).second) {
+                verbose_abort("Unexpected error in colored_rnc.try_emplace");
+            }
+        }
         fg.update("Add airport navigation aids");
-        add_trees_to_tree_nodes(
+        add_navigation_aids_to_nodes(
             *hri_.bri,
             // steiner_points,
-            rnc,
+            generic_rnc,
+            colored_rnc,
             NAN, // min_dist_to_road
             all_holes_bvh,
             *ground_bvh,
             nodes,
-            config.scale,
-            "aeroway",
-            "navigationaid",
-            InstanceModifiers::NONE);
+            config.scale);
     }
 
     if (!config.zonemap.empty()) {

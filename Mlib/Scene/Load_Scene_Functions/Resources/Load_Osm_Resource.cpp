@@ -112,7 +112,8 @@ DECLARE_ARGUMENT(trashcan_resource_names);
 DECLARE_ARGUMENT(trashcan_distances);
 DECLARE_ARGUMENT(parking_cars_resource_names);
 DECLARE_ARGUMENT(tree_resource_names);
-DECLARE_ARGUMENT(aeroway_navigation_aid_resource_names);
+DECLARE_ARGUMENT(generic_aeroway_navigation_aid_resource_names);
+DECLARE_ARGUMENT(colored_aeroway_navigation_aid_resource_names);
 DECLARE_ARGUMENT(grass_resource_names);
 DECLARE_ARGUMENT(street_mud_grass_resource_names);
 DECLARE_ARGUMENT(street_dirty_mud_grass_resource_names);
@@ -615,8 +616,13 @@ static void load_osm_resource(const LoadSceneJsonUserFunctionArgs& args) {
         if (args.arguments.contains_non_null(KnownArgs::tree_resource_names)) {
             config.tree_resource_names = args.arguments.at_vector<std::string>(KnownArgs::tree_resource_names, parse_resource_name_func);
         }
-        if (args.arguments.contains_non_null(KnownArgs::aeroway_navigation_aid_resource_names)) {
-            config.aeroway_navigation_aid_resource_names = args.arguments.at_vector<std::string>(KnownArgs::aeroway_navigation_aid_resource_names, parse_resource_name_func);
+        if (args.arguments.contains_non_null(KnownArgs::generic_aeroway_navigation_aid_resource_names)) {
+            config.generic_aeroway_navigation_aid_resource_names = args.arguments.at_vector<std::string>(KnownArgs::generic_aeroway_navigation_aid_resource_names, parse_resource_name_func);
+        }
+        if (auto ts = args.arguments.try_get_child(KnownArgs::colored_aeroway_navigation_aid_resource_names); ts.has_value()) {
+            for (const auto& [t, _] : ts->items()) {
+                config.colored_aeroway_navigation_aid_resource_names[t] = ts->at_vector<std::string>(t, parse_resource_name_func);
+            }
         }
         if (args.arguments.contains_non_null(KnownArgs::grass_resource_names)) {
             config.grass_resource_names = args.arguments.at_vector<std::string>(KnownArgs::grass_resource_names, parse_resource_name_func);

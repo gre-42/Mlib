@@ -155,7 +155,8 @@ struct OsmResourceConfig {
     std::optional<WaterConfiguration> water;
     std::vector<ParsedResourceName> parking_cars_resource_names;
     std::vector<ParsedResourceName> tree_resource_names;
-    std::vector<ParsedResourceName> aeroway_navigation_aid_resource_names;
+    std::vector<ParsedResourceName> generic_aeroway_navigation_aid_resource_names;
+    std::map<std::string, std::vector<ParsedResourceName>> colored_aeroway_navigation_aid_resource_names;
     std::vector<ParsedResourceName> grass_resource_names;
     TriangleSamplerResourceConfig triangle_sampler_resource_config;
     std::vector<WaysideResourceNamesSurface> waysides_surface;
