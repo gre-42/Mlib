@@ -51,6 +51,13 @@ public:
     {
         mle_(j, local_json_macro_arguments);
     }
+    inline void execute(
+        std::string script_filename,
+        const nlohmann::json& j,
+        JsonMacroArguments* local_json_macro_arguments) const
+    {
+        mle_.changed_script_filename(std::move(script_filename))(j, local_json_macro_arguments);
+    }
 private:
     MacroLineExecutor mle_;
     mutable bool result_may_have_changed_;

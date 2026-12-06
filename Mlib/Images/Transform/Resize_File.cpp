@@ -16,7 +16,9 @@ void Mlib::resize_file(
     const FixedArray<size_t, 2>& target_size,
     FilterExtension filter_extension,
     TargetShapeMode target_shape_mode,
-    int jpg_quality)
+    int jpg_quality,
+    float sigma,
+    bool nearest_neighbor)
 {
     auto atarget_shape = ArrayShape{target_size(1), target_size(0)};
     auto save_8 = [&](const Array<uint8_t>& array){
@@ -25,9 +27,9 @@ void Mlib::resize_file(
         }
         auto resized = [&](){
             if (array.shape(0) == 1) {
-                return resized_singlechannel(array[0].casted<float>() / 255.f, atarget_shape, target_shape_mode, filter_extension);
+                return resized_singlechannel(array[0].casted<float>() / 255.f, atarget_shape, target_shape_mode, filter_extension, sigma, nearest_neighbor);
             } else {
-                return resized_multichannel(array.casted<float>() / 255.f, atarget_shape, target_shape_mode, filter_extension);
+                return resized_multichannel(array.casted<float>() / 255.f, atarget_shape, target_shape_mode, filter_extension, sigma, nearest_neighbor);
             }
         }();
         clip(resized, 0.f, 1.f);
@@ -54,9 +56,9 @@ void Mlib::resize_file(
         }
         auto resized = [&](){
             if (array.shape(0) == 1) {
-                return resized_singlechannel(array[0].casted<float>() / 65535.f, atarget_shape, target_shape_mode, filter_extension);
+                return resized_singlechannel(array[0].casted<float>() / 65535.f, atarget_shape, target_shape_mode, filter_extension, sigma, nearest_neighbor);
             } else {
-                return resized_multichannel(array.casted<float>() / 65535.f, atarget_shape, target_shape_mode, filter_extension);
+                return resized_multichannel(array.casted<float>() / 65535.f, atarget_shape, target_shape_mode, filter_extension, sigma, nearest_neighbor);
             }
         }();
         clip(resized, 0.f, 1.f);

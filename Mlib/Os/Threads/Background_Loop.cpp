@@ -1,5 +1,6 @@
 #include "Background_Loop.hpp"
 #include <Mlib/Os/Os.hpp>
+#include <Mlib/Os/Threads/Termination_Manager.hpp>
 #include <Mlib/Time/Sleep.hpp>
 #include <stdexcept>
 
@@ -33,8 +34,8 @@ BackgroundLoop::BackgroundLoop(std::string thread_name)
                 }
                 done_cv_.notify_one();
             }
-        } catch (const std::exception& e) {
-            verbose_abort("Unhandled exception in background-loop: " + std::string{e.what()});
+        } catch (...) {
+            add_unhandled_exception(std::current_exception());
         }
     } }
 {}

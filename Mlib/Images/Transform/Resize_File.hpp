@@ -15,6 +15,8 @@ void resize_file(
     const FixedArray<size_t, 2>& target_size,
     FilterExtension filter_extension,
     TargetShapeMode target_shape_mode,
-    int jpg_quality);
+    int jpg_quality,
+    float sigma,
+    bool nearest_neighbor);
 
 }

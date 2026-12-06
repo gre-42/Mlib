@@ -49,6 +49,7 @@ DECLARE_ARGUMENT(size);
 DECLARE_ARGUMENT(periodic);
 DECLARE_ARGUMENT(jpg_quality);
 DECLARE_ARGUMENT(file_extension);
+DECLARE_ARGUMENT(nearest_neighbor);
 }
 
 namespace SedArgs {
@@ -130,6 +131,7 @@ struct Resize {
     bool periodic;
     int jpg_quality;
     std::optional<Utf8Path> file_extension;
+    bool nearest_neighbor;
 };
 
 void from_json(const nlohmann::json& j, Resize& resize) {
@@ -139,6 +141,7 @@ void from_json(const nlohmann::json& j, Resize& resize) {
     resize.periodic = jv.at<bool>(ResizeArgs::periodic);
     resize.jpg_quality = jv.at<int>(ResizeArgs::jpg_quality, 95);
     resize.file_extension = jv.try_at<Utf8Path>(ResizeArgs::file_extension);
+    resize.nearest_neighbor = jv.at<bool>(ResizeArgs::nearest_neighbor, false);
     if ((resize.jpg_quality < 0) || (resize.jpg_quality > 100)) {
         throw std::runtime_error("JPG quality must be 0-100");
     }
@@ -289,7 +292,9 @@ void convert(
                 cm.resize->size,
                 filter_extension,
                 TargetShapeMode::SOURCE_WHEN_ZERO,
-                cm.resize->jpg_quality);
+                cm.resize->jpg_quality,
+                0.f,
+                cm.resize->nearest_neighbor);
         }
     }
     if (cm.luma.has_value()) {

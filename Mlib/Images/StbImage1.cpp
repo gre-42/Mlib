@@ -126,12 +126,12 @@ void StbImage1::save_to_file(const Utf8Path& filename, int jpg_quality) const {
         if (!stbi_write_png(filename.c_str(), (int)shape(1), (int)shape(0), 1, flat_begin(), 0)) {
             throw std::runtime_error("Could not save to file: \"" + filename.string() + '"');
         }
-    } else if (filename.ends_with(".jpg")) {
+    } else if (filename.ends_with(".jpg") || filename.ends_with(".jpeg")) {
         if (!stbi_write_jpg(filename.c_str(), (int)shape(1), (int)shape(0), 1, flat_begin(), jpg_quality)) {
             throw std::runtime_error("Could not save to file: \"" + filename.string() + '"');
         }
     } else {
-        throw std::runtime_error("Filename does not have png or jpg extension: \"" + filename.string() + '"');
+        throw std::runtime_error("Filename does not have png, jpg or jpeg extension: \"" + filename.string() + '"');
     }
 }
 

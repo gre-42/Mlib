@@ -8,6 +8,7 @@
 #include <stb/stb_image_resize2.h>
 #include <stb_cpp/stb_array.hpp>
 #include <stb_cpp/stb_image_load.hpp>
+#include <stb_cpp/stb_nearest_neighbor.hpp>
 #include <stdexcept>
 
 using namespace Mlib;
@@ -17,7 +18,8 @@ Array<float> Mlib::resized_multichannel(
     const ArrayShape& target_shape,
     TargetShapeMode target_shape_mode,
     FilterExtension fc,
-    float sigma)
+    float sigma,
+    bool nearest_neighbor)
 {
     if (source.ndim() != 3) {
         throw std::runtime_error("Image does not have 3 dimensions");
@@ -29,7 +31,7 @@ Array<float> Mlib::resized_multichannel(
     if (any(xtarget_shape == 0)) {
         return zeros<float>(ArrayShape{1}.concatenated(xtarget_shape));
     }
-     Array<float> smoothed;
+    Array<float> smoothed;
     if (sigma != 0.f) {
         smoothed = source.copy();
         for (size_t h = 0; h < source.shape(0); ++h) {
@@ -53,19 +55,30 @@ Array<float> Mlib::resized_multichannel(
         integral_cast<int>(xtarget_shape(0)),
         integral_cast<int>(source.shape(0))};
     {
-        TemporarilyIgnoreFloatingPointExeptions ignore_except;
-        if (!stbir_resize_float_linear(
-            stb_smoothed.data(),
-            stb_smoothed.width,
-            stb_smoothed.height,
-            0,
-            result.data(),
-            integral_cast<int>(xtarget_shape(1)),
-            integral_cast<int>(xtarget_shape(0)),
-            0,
-            (stbir_pixel_layout)integral_cast<int>(source.shape(0))))
-        {
-            throw std::runtime_error("could not resize image");
+        if (nearest_neighbor) {
+            stb_nearest_neighbor(
+                stb_smoothed.data(),
+                stb_smoothed.width,
+                stb_smoothed.height,
+                result.data(),
+                integral_cast<int>(xtarget_shape(1)),
+                integral_cast<int>(xtarget_shape(0)),
+                (stbir_pixel_layout)integral_cast<int>(source.shape(0)));
+        } else {
+            TemporarilyIgnoreFloatingPointExeptions ignore_except;
+            if (!stbir_resize_float_linear(
+                stb_smoothed.data(),
+                stb_smoothed.width,
+                stb_smoothed.height,
+                0,
+                result.data(),
+                integral_cast<int>(xtarget_shape(1)),
+                integral_cast<int>(xtarget_shape(0)),
+                0,
+                (stbir_pixel_layout)integral_cast<int>(source.shape(0))))
+            {
+                throw std::runtime_error("could not resize image");
+            }
         }
     }
     return stb_image_2_array(result);
@@ -76,9 +89,12 @@ Array<float> Mlib::resized_singlechannel(
     const ArrayShape& target_shape,
     TargetShapeMode target_shape_mode,
     FilterExtension fc,
-    float sigma)
+    float sigma,
+    bool nearest_neighbor)
 {
-    return resized_multichannel(source.reshaped(ArrayShape{1}.concatenated(source.shape())), target_shape, target_shape_mode, fc)[0];
+    return resized_multichannel(
+        source.reshaped(ArrayShape{1}.concatenated(source.shape())),
+        target_shape, target_shape_mode, fc, sigma, nearest_neighbor)[0];
 }
 
 Array<float> Mlib::enlarged_multichannel_2d(

@@ -35,12 +35,12 @@ static void crop_image(
         if (!stbi_write_png(destination.c_str(), dest.width, dest.height, dest.nrChannels, dest.data(), 0)) {
             throw std::runtime_error("Could not save to file \"" + destination.string() + '"');
         }
-    } else if (destination.extension() == ".jpg") {
+    } else if ((destination.extension() == ".jpg") || (destination.extension() == ".jpeg")) {
         if (!stbi_write_jpg(destination.c_str(), dest.width, dest.height, dest.nrChannels, dest.data(), jpg_quality)) {
             throw std::runtime_error("Could not save to file \"" + destination.string() + '"');
         }
     } else {
-        throw std::runtime_error("Filename does not have png or jpg extension: \"" + destination.string() + '"');
+        throw std::runtime_error("Filename does not have png, jpg or jpeg extension: \"" + destination.string() + '"');
     }
 }
 
