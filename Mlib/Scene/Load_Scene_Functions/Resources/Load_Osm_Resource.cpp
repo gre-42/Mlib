@@ -110,6 +110,7 @@ DECLARE_ARGUMENT(path_bumps_endpoint1_resource_name);
 DECLARE_ARGUMENT(water);
 DECLARE_ARGUMENT(trashcan_resource_names);
 DECLARE_ARGUMENT(trashcan_distances);
+DECLARE_ARGUMENT(parking_cars_resource_names);
 DECLARE_ARGUMENT(tree_resource_names);
 DECLARE_ARGUMENT(aeroway_navigation_aid_resource_names);
 DECLARE_ARGUMENT(grass_resource_names);
@@ -607,6 +608,9 @@ static void load_osm_resource(const LoadSceneJsonUserFunctionArgs& args) {
         }
         if (args.arguments.contains_non_null(KnownArgs::buildingsides_surface)) {
             config.buildingsides_surface = args.arguments.at<std::vector<WaysideResourceNamesSurface>>(KnownArgs::buildingsides_surface);
+        }
+        if (args.arguments.contains_non_null(KnownArgs::parking_cars_resource_names)) {
+            config.parking_cars_resource_names = args.arguments.at_vector<std::string>(KnownArgs::parking_cars_resource_names, parse_resource_name_func);
         }
         if (args.arguments.contains_non_null(KnownArgs::tree_resource_names)) {
             config.tree_resource_names = args.arguments.at_vector<std::string>(KnownArgs::tree_resource_names, parse_resource_name_func);

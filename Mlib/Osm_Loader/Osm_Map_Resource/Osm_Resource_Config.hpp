@@ -153,6 +153,7 @@ struct OsmResourceConfig {
     Map<RoadType, VariableAndHash<std::string>> street_bumps_endpoint0_resource_names;
     Map<RoadType, VariableAndHash<std::string>> street_bumps_endpoint1_resource_names;
     std::optional<WaterConfiguration> water;
+    std::vector<ParsedResourceName> parking_cars_resource_names;
     std::vector<ParsedResourceName> tree_resource_names;
     std::vector<ParsedResourceName> aeroway_navigation_aid_resource_names;
     std::vector<ParsedResourceName> grass_resource_names;
@@ -214,7 +215,9 @@ struct OsmResourceConfig {
     bool remove_backfacing_triangles = true;
     bool with_tree_nodes = true;
     float forest_outline_tree_distance = 10.f * meters;
-    float forest_outline_tree_inwards_distance = 0 * meters;
+    float forest_outline_tree_inwards_distance = 0.f * meters;
+    float parking_cars_distance = 4.f * meters;
+    float parking_cars_inwards_distance = 5.f * meters;
     float much_grass_distance = 5.f * meters;
     float raceway_beacon_distance = INFINITY;
     float min_dist_to_road = 0.5f;

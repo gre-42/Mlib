@@ -1447,7 +1447,9 @@ OsmMapResource::OsmMapResource(
             config.water->heights(1));
     }
 
-    if (config.forest_outline_tree_distance != INFINITY && !config.tree_resource_names.empty()) {
+    if ((config.forest_outline_tree_distance != INFINITY) &&
+        !config.tree_resource_names.empty())
+    {
         ResourceNameCycle rnc{config.tree_resource_names};
         fg.update("Add trees to forest outlines");
         add_trees_to_forest_outlines(
@@ -1461,6 +1463,24 @@ OsmMapResource::OsmMapResource(
             ways,
             config.forest_outline_tree_distance,
             config.forest_outline_tree_inwards_distance,
+            config.scale);
+    }
+    if ((config.parking_cars_distance != INFINITY) &&
+        !config.parking_cars_resource_names.empty())
+    {
+        ResourceNameCycle rnc{config.parking_cars_resource_names};
+        fg.update("Add cars to parking aisles");
+        add_cars_to_parking_aisles(
+            *hri_.bri,
+            // steiner_points,
+            rnc,
+            NAN,    // min_dist_to_road
+            all_holes_bvh,
+            *ground_bvh,
+            nodes,
+            ways,
+            config.parking_cars_distance,
+            config.parking_cars_inwards_distance,
             config.scale);
     }
     for (const auto& [i, ws] : enumerate(config.waysides_surface)) {
