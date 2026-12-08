@@ -32,7 +32,7 @@ void load(
 {
     uint32_t size;
     load(reader, size, "list size");
-    if (size > 100'000) {
+    if (size > 500'000) {
         throw std::runtime_error((std::stringstream() <<
             "List size too large: " << size << ", " << message).str());
     }
