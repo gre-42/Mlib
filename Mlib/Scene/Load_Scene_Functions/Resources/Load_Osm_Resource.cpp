@@ -65,7 +65,6 @@ DECLARE_ARGUMENT(street_mud_textures);
 DECLARE_ARGUMENT(street_texture);
 DECLARE_ARGUMENT(street_textures);
 DECLARE_ARGUMENT(path_texture);
-DECLARE_ARGUMENT(path_textures);
 DECLARE_ARGUMENT(taxiway_textures);
 DECLARE_ARGUMENT(runway_textures);
 DECLARE_ARGUMENT(runway_displaced_threshold_textures);
