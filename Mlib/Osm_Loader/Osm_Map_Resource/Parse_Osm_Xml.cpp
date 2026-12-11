@@ -103,6 +103,7 @@ void Mlib::parse_osm_xml(
     std::string current_relation = "<none>";
     std::map<OrderableFixedArray<CompressedScenePos, 2>, std::string> ordered_node_positions;
     uint32_t nduplicates_remaining = 20;
+    bool nodes_added = false;
 
     std::string line;
     while(std::getline(*ifs, line)) {
@@ -116,28 +117,16 @@ void Mlib::parse_osm_xml(
         if (Mlib::re::regex_match(line, ignored_reg)) {
             // do nothing
         } else if (Mlib::re::regex_match(line, match, bounds_reg)) {
-            [&](){
-                switch (layer_role) {
-                case LayerRole::GLOBAL:
-                {
-                    if (!nodes.empty()) {
-                        throw std::runtime_error("Found bounds section, but nodes were already computed");
-                    }
-                    FixedArray<double, 2> bounds_min{
-                        safe_stod(match[1].str()),
-                        safe_stod(match[2].str())};
-                    FixedArray<double, 2> bounds_max{
-                        safe_stod(match[3].str()),
-                        safe_stod(match[4].str())};
-                    bounds.extend(AxisAlignedBoundingBox<double, 2>::from_min_max(bounds_min, bounds_max));
-                    return;
-                }
-                case LayerRole::REGION:
-                    // Do nothing
-                    return;
-                };
-                throw std::runtime_error("Unknown layer role");
-            }();
+            if (nodes_added) {
+                throw std::runtime_error("Found bounds section, but nodes were already added");
+            }
+            FixedArray<double, 2> bounds_min{
+                safe_stod(match[1].str()),
+                safe_stod(match[2].str())};
+            FixedArray<double, 2> bounds_max{
+                safe_stod(match[3].str()),
+                safe_stod(match[4].str())};
+            bounds.extend(AxisAlignedBoundingBox<double, 2>::from_min_max(bounds_min, bounds_max));
         } else if (Mlib::re::regex_match(line, match, node_reg)) {
             current_way = "<none>";
             current_relation = "<none>";
@@ -166,7 +155,10 @@ void Mlib::parse_osm_xml(
                 } else {
                     ordered_node_positions.insert(std::make_pair(opos, current_node));
                 }
-                nodes.insert(std::make_pair(current_node, Node{.position = pos}));
+                if (!nodes.try_emplace(current_node, Node{.position = pos}).second) {
+                    throw std::runtime_error("Found duplicate node id (1): " + current_node);
+                }
+                nodes_added = true;
                 // float dist = sum(squared(pos - FixedArray<float, 2>{-0.801262, 0.0782831}));
                 // if (dist < 1e-3) {
                 //     lerr() << "err: " << dist << " " << match[1].str();

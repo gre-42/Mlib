@@ -187,9 +187,10 @@ OsmMapResource::OsmMapResource(
                 "");
         }
         for (const auto& insert : config.insert) {
+            OsmBounds inserted_bounds{ config.scale };
             parse_osm_xml(
                 insert.osm.local_path(),
-                osm_bounds,
+                inserted_bounds,
                 naws.nodes,
                 naws.ways,
                 naws.relations,
