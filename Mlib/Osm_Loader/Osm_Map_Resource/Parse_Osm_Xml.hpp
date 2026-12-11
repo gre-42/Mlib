@@ -20,10 +20,15 @@ enum class NodeOutOfBoundsBehavior {
     THROW
 };
 
+enum class LayerRole {
+    GLOBAL,
+    REGION
+};
+
 class OsmBounds {
 public:
     explicit OsmBounds(double scale);
-    void extend(const FixedArray<double, 2>& bounds_min, const FixedArray<double, 2>& bounds_max);
+    void extend(const AxisAlignedBoundingBox<double, 2>& aabb);
     const NormalizedPointsFixed<double>& normalized_points() const;
     const TransformationMatrix<double, double, 2>& normalization_matrix() const;
     inline const AxisAlignedBoundingBox<double, 2>& aabb() const {
@@ -46,6 +51,9 @@ void parse_osm_xml(
     std::map<std::string, Node>& nodes,
     std::map<std::string, Way>& ways,
     std::map<std::string, Relation>& relations,
-    NodeOutOfBoundsBehavior node_out_of_bounds_behavior);
+    NodeOutOfBoundsBehavior node_out_of_bounds_behavior,
+    LayerRole layer_role,
+    const TransformationMatrix<double, double, 2>& layer_transform,
+    const std::string& layer_prefix);
 
 }

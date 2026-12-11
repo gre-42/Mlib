@@ -23,13 +23,12 @@ OsmBounds::OsmBounds(double scale)
     , normalized_points_{ ScaleMode::NONE, OffsetMode::CENTERED }
 {}
 
-void OsmBounds::extend(const FixedArray<double, 2>& bounds_min, const FixedArray<double, 2>& bounds_max)
+void OsmBounds::extend(const AxisAlignedBoundingBox<double, 2>& aabb)
 {
     if (result_obtained_) {
         throw std::runtime_error("OSM bounds extended after results were obtained");
     }
-    bounds_merged_.min = minimum(bounds_min, bounds_merged_.min);
-    bounds_merged_.max = maximum(bounds_max, bounds_merged_.max);
+    bounds_merged_.extend(aabb);
     if (normalization_matrix_.has_value()) {
         linfo() << "merged bounds";
         linfo() << "min lat " << std::setprecision(18) << bounds_merged_.min(0);
@@ -71,7 +70,10 @@ void Mlib::parse_osm_xml(
     std::map<std::string, Node>& nodes,
     std::map<std::string, Way>& ways,
     std::map<std::string, Relation>& relations,
-    NodeOutOfBoundsBehavior node_out_of_bounds_behavior)
+    NodeOutOfBoundsBehavior node_out_of_bounds_behavior,
+    LayerRole layer_role,
+    const TransformationMatrix<double, double, 2>& layer_transform,
+    const std::string& layer_prefix)
 {
     auto compressed_file = CompressedFile{filename};
     auto ifs = compressed_file.decompressed_ifstream();
@@ -114,23 +116,35 @@ void Mlib::parse_osm_xml(
         if (Mlib::re::regex_match(line, ignored_reg)) {
             // do nothing
         } else if (Mlib::re::regex_match(line, match, bounds_reg)) {
-            if (!nodes.empty()) {
-                throw std::runtime_error("Found bounds section, but nodes were already computed");
-            }
-            FixedArray<double, 2> bounds_min{
-                safe_stod(match[1].str()),
-                safe_stod(match[2].str())};
-            FixedArray<double, 2> bounds_max{
-                safe_stod(match[3].str()),
-                safe_stod(match[4].str())};
-            bounds.extend(bounds_min, bounds_max);
+            [&](){
+                switch (layer_role) {
+                case LayerRole::GLOBAL:
+                {
+                    if (!nodes.empty()) {
+                        throw std::runtime_error("Found bounds section, but nodes were already computed");
+                    }
+                    FixedArray<double, 2> bounds_min{
+                        safe_stod(match[1].str()),
+                        safe_stod(match[2].str())};
+                    FixedArray<double, 2> bounds_max{
+                        safe_stod(match[3].str()),
+                        safe_stod(match[4].str())};
+                    bounds.extend(AxisAlignedBoundingBox<double, 2>::from_min_max(bounds_min, bounds_max));
+                    return;
+                }
+                case LayerRole::REGION:
+                    // Do nothing
+                    return;
+                };
+                throw std::runtime_error("Unknown layer role");
+            }();
         } else if (Mlib::re::regex_match(line, match, node_reg)) {
             current_way = "<none>";
             current_relation = "<none>";
             std::string action = match[2].str();
             std::string visible = match[3].str();
             if ((action != "delete") && (visible == "true")) {
-                current_node = match[1].str();
+                current_node = layer_prefix + match[1].str();
                 std::string lat = match[4].str();
                 std::string lon = match[5].str();
                 if (nodes.find(current_node) != nodes.end()) {
@@ -139,7 +153,7 @@ void Mlib::parse_osm_xml(
                 current_node_position = FixedArray<double, 2>{
                     safe_stod(lat),
                     safe_stod(lon)};
-                auto pos = bounds.normalization_matrix().transform(current_node_position).casted<CompressedScenePos>();
+                auto pos = layer_transform.transform(bounds.normalization_matrix().transform(current_node_position)).casted<CompressedScenePos>();
                 auto opos = OrderableFixedArray<CompressedScenePos, 2>{ pos };
                 if (auto it = ordered_node_positions.find(opos); it != ordered_node_positions.end()) {
                     if (nduplicates_remaining > 0) {
@@ -186,7 +200,7 @@ void Mlib::parse_osm_xml(
             std::string visible = match[3].str();
             if ((action != "delete") && (visible == "true")) {
                 std::string way_id = match[1].str();
-                current_way = way_id;
+                current_way = layer_prefix + way_id;
                 ways.insert(std::make_pair(current_way, Way()));
             } else {
                 current_way = "<invisible>";
@@ -200,7 +214,7 @@ void Mlib::parse_osm_xml(
                 if (it == ways.end()) {
                     throw std::runtime_error("Could not find way with ID " + current_way);
                 }
-                it->second.nd.push_back(match[1].str());
+                it->second.nd.push_back(layer_prefix + match[1].str());
             }
         } else if (Mlib::re::regex_match(line, match, relation_reg)) {
             current_node = "<none>";
@@ -208,7 +222,7 @@ void Mlib::parse_osm_xml(
             std::string action = match[2].str();
             std::string visible = match[3].str();
             if ((action != "delete") && (visible == "true")) {
-                std::string relation_id = match[1].str();
+                std::string relation_id = layer_prefix + match[1].str();
                 current_relation = relation_id;
                 relations.insert(std::make_pair(current_relation, Relation()));
             } else {

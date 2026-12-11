@@ -80,6 +80,7 @@
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Load_Racing_Line_Bvh.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Node_Height_Binding.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Normal_Direction.hpp>
+#include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Insert.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Map_Resource_Helpers.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Resource_Config.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Triangle_Lists.hpp>
@@ -169,16 +170,34 @@ OsmMapResource::OsmMapResource(
     FunctionGuard fg{ "OSM map resource" };
 
     fg.update("Parse OSM XML");
-    for (const auto& layer : config.filenames) {
-        parse_osm_xml(
-            layer,
-            osm_bounds,
-            naws.nodes,
-            naws.ways,
-            naws.relations,
-            config.truncate_out_of_bounds
-                ? NodeOutOfBoundsBehavior::IGNORE
-                : NodeOutOfBoundsBehavior::THROW);
+    {
+        auto oobb = config.truncate_out_of_bounds
+            ? NodeOutOfBoundsBehavior::IGNORE
+            : NodeOutOfBoundsBehavior::THROW;
+        for (const auto& layer : config.filenames) {
+            parse_osm_xml(
+                layer,
+                osm_bounds,
+                naws.nodes,
+                naws.ways,
+                naws.relations,
+                oobb,
+                LayerRole::GLOBAL,
+                TransformationMatrix<double, double, 2>::identity(),
+                "");
+        }
+        for (const auto& insert : config.insert) {
+            parse_osm_xml(
+                insert.osm.local_path(),
+                osm_bounds,
+                naws.nodes,
+                naws.ways,
+                naws.relations,
+                oobb,
+                LayerRole::REGION,
+                insert.transform,
+                insert.prefix);
+        }
     }
     normalization_matrix_ = osm_bounds.normalization_matrix();
     triangulation_normalization_matrix_ = normalization_matrix_.pre_scaled(config.triangulation_scale);

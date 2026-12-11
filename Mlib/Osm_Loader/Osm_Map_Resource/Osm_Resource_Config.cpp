@@ -4,6 +4,7 @@
 #include <Mlib/Json/Json_View.hpp>
 #include <Mlib/Misc/Argument_List.hpp>
 #include <Mlib/Misc/FPath_Json.hpp>
+#include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Insert.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Road_Type.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Waysides_Surface.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Waysides_Vertex.hpp>

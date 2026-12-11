@@ -1,5 +1,6 @@
 #include "Add_Models_To_Model_Nodes.hpp"
 #include <Mlib/Geometry/Billboard_Id.hpp>
+#include <Mlib/Hashing/Hash.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Ground_Bvh.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Map_Resource_Helpers.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Steiner_Point_Info.hpp>
@@ -104,7 +105,7 @@ void Mlib::add_models_to_model_nodes(
             } else {
                 if (yit->second == "random") {
                     yangle = FastUniformRandomNumberGenerator<float>(
-                        1523u + (unsigned int)std::abs(safe_stoi(node_id)),
+                        1523u + (unsigned int)hash_combine(node_id),
                         0.f,
                         2.f * float(M_PI))();
                 } else {

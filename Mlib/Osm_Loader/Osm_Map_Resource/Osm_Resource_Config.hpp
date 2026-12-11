@@ -45,6 +45,7 @@ enum class TerrainType: uint32_t;
 enum class WrapMode;
 enum class PhysicsMaterial: uint32_t;
 class FPath;
+struct OsmInsert;
 
 struct RoadStyle {
     std::vector<FPath> textures;
@@ -85,6 +86,7 @@ struct OsmResourceConfig {
     OsmResourceConfig();
     ~OsmResourceConfig();
     std::vector<Utf8Path> filenames;
+    std::vector<OsmInsert> insert;
     bool truncate_out_of_bounds = false;
     std::string heightmap;
     std::string heightmap_mask;

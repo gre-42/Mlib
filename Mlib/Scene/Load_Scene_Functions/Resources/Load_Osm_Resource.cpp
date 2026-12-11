@@ -9,6 +9,7 @@
 #include <Mlib/Os/Os.hpp>
 #include <Mlib/Os/Threads/Thread_Top.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource.hpp>
+#include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Insert.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Resource_Config.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Road_Type.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Waysides_Surface.hpp>
@@ -35,6 +36,7 @@ namespace KnownArgs {
 BEGIN_ARGUMENT_LIST;
 DECLARE_ARGUMENT(name);
 DECLARE_ARGUMENT(filenames);
+DECLARE_ARGUMENT(insert);
 DECLARE_ARGUMENT(cache_filename);
 DECLARE_ARGUMENT(truncate_out_of_bounds);
 DECLARE_ARGUMENT(heightmap);
@@ -370,6 +372,9 @@ static void load_osm_resource(const LoadSceneJsonUserFunctionArgs& args) {
         };
         config.filenames = fpathes(KnownArgs::filenames);
         cache_filename = args.arguments.path(KnownArgs::cache_filename);
+        if (args.arguments.contains(KnownArgs::insert)) {
+            config.insert = args.arguments.at<std::vector<OsmInsert>>(KnownArgs::insert);
+        }
         if (args.arguments.contains(KnownArgs::heightmap)) {
             config.heightmap = args.arguments.path(KnownArgs::heightmap);
         }
