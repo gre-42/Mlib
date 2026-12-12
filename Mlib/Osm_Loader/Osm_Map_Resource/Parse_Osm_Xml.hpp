@@ -11,7 +11,7 @@ namespace Mlib {
 template <class TDir, class TPos, size_t n>
 class TransformationMatrix;
 
-struct Node;
+struct GeoNode;
 struct Way;
 struct Relation;
 
@@ -32,14 +32,17 @@ public:
     const NormalizedPointsFixed<double>& normalized_points() const;
     const TransformationMatrix<double, double, 2>& normalization_matrix() const;
     inline const AxisAlignedBoundingBox<double, 2>& aabb() const {
-        return bounds_merged_;
+        return aabb_;
     }
     inline double scale() const {
         return scale_;
     }
+    inline bool empty() const {
+        return !normalization_matrix_.has_value();
+    }
 private:
     double scale_;
-    AxisAlignedBoundingBox<double, 2> bounds_merged_;
+    AxisAlignedBoundingBox<double, 2> aabb_;
     mutable bool result_obtained_;
     std::optional<TransformationMatrix<double, double, 2>> normalization_matrix_;
     NormalizedPointsFixed<double> normalized_points_;
@@ -48,12 +51,11 @@ private:
 void parse_osm_xml(
     const std::string& filename,
     OsmBounds& bounds,
-    std::map<std::string, Node>& nodes,
+    std::map<std::string, GeoNode>& geo_nodes,
     std::map<std::string, Way>& ways,
     std::map<std::string, Relation>& relations,
     NodeOutOfBoundsBehavior node_out_of_bounds_behavior,
     LayerRole layer_role,
-    const TransformationMatrix<double, double, 2>& layer_transform,
     const std::string& layer_prefix);
 
 }

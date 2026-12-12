@@ -18,7 +18,7 @@ using namespace Mlib;
 
 OsmBounds::OsmBounds(double scale)
     : scale_{ scale }
-    , bounds_merged_{ AxisAlignedBoundingBox<double, 2>::empty() }
+    , aabb_{ AxisAlignedBoundingBox<double, 2>::empty() }
     , result_obtained_{ false }
     , normalized_points_{ ScaleMode::NONE, OffsetMode::CENTERED }
 {}
@@ -26,22 +26,27 @@ OsmBounds::OsmBounds(double scale)
 void OsmBounds::extend(const AxisAlignedBoundingBox<double, 2>& aabb)
 {
     if (result_obtained_) {
-        throw std::runtime_error("OSM bounds extended after results were obtained");
+        auto old_aabb = aabb_;
+        aabb_.extend(aabb);
+        if (!(aabb_ == old_aabb)) {
+            throw std::runtime_error("OSM bounds extended after results were obtained");
+        }
+    } else {
+        aabb_.extend(aabb);
     }
-    bounds_merged_.extend(aabb);
     if (normalization_matrix_.has_value()) {
         linfo() << "merged bounds";
-        linfo() << "min lat " << std::setprecision(18) << bounds_merged_.min(0);
-        linfo() << "min lon " << std::setprecision(18) << bounds_merged_.min(1);
-        linfo() << "max lat " << std::setprecision(18) << bounds_merged_.max(0);
-        linfo() << "max lon " << std::setprecision(18) << bounds_merged_.max(1);
+        linfo() << "min lat " << std::setprecision(18) << aabb_.min(0);
+        linfo() << "min lon " << std::setprecision(18) << aabb_.min(1);
+        linfo() << "max lat " << std::setprecision(18) << aabb_.max(0);
+        linfo() << "max lon " << std::setprecision(18) << aabb_.max(1);
     }
-    auto coords_ref = bounds_merged_.center();
+    auto coords_ref = aabb_.center();
     auto m = latitude_longitude_2_meters_mapping(
         coords_ref(0),
         coords_ref(1)).pre_scaled(scale_);
-    FixedArray<double, 2> min = m.transform(bounds_merged_.min);
-    FixedArray<double, 2> max = m.transform(bounds_merged_.max);
+    FixedArray<double, 2> min = m.transform(aabb_.min);
+    FixedArray<double, 2> max = m.transform(aabb_.max);
     // Scale converts from meters to e.g. kilometers
     normalized_points_.set_min(min);
     normalized_points_.set_max(max);
@@ -67,12 +72,11 @@ const TransformationMatrix<double, double, 2>& OsmBounds::normalization_matrix()
 void Mlib::parse_osm_xml(
     const std::string& filename,
     OsmBounds& bounds,
-    std::map<std::string, Node>& nodes,
+    std::map<std::string, GeoNode>& geo_nodes,
     std::map<std::string, Way>& ways,
     std::map<std::string, Relation>& relations,
     NodeOutOfBoundsBehavior node_out_of_bounds_behavior,
     LayerRole layer_role,
-    const TransformationMatrix<double, double, 2>& layer_transform,
     const std::string& layer_prefix)
 {
     auto compressed_file = CompressedFile{filename};
@@ -101,9 +105,8 @@ void Mlib::parse_osm_xml(
     std::string current_node = "<none>";
     std::string current_way = "<none>";
     std::string current_relation = "<none>";
-    std::map<OrderableFixedArray<CompressedScenePos, 2>, std::string> ordered_node_positions;
+    std::map<OrderableFixedArray<double, 2>, std::string> ordered_node_positions;
     uint32_t nduplicates_remaining = 20;
-    bool nodes_added = false;
 
     std::string line;
     while(std::getline(*ifs, line)) {
@@ -117,9 +120,6 @@ void Mlib::parse_osm_xml(
         if (Mlib::re::regex_match(line, ignored_reg)) {
             // do nothing
         } else if (Mlib::re::regex_match(line, match, bounds_reg)) {
-            if (nodes_added) {
-                throw std::runtime_error("Found bounds section, but nodes were already added");
-            }
             FixedArray<double, 2> bounds_min{
                 safe_stod(match[1].str()),
                 safe_stod(match[2].str())};
@@ -136,29 +136,25 @@ void Mlib::parse_osm_xml(
                 current_node = layer_prefix + match[1].str();
                 std::string lat = match[4].str();
                 std::string lon = match[5].str();
-                if (nodes.find(current_node) != nodes.end()) {
+                if (geo_nodes.find(current_node) != geo_nodes.end()) {
                     throw std::runtime_error("Found duplicate node id: " + current_node);
                 }
                 current_node_position = FixedArray<double, 2>{
                     safe_stod(lat),
                     safe_stod(lon)};
-                auto pos = layer_transform.transform(bounds.normalization_matrix().transform(current_node_position)).casted<CompressedScenePos>();
-                auto opos = OrderableFixedArray<CompressedScenePos, 2>{ pos };
-                if (auto it = ordered_node_positions.find(opos); it != ordered_node_positions.end()) {
+                auto opos = make_orderable(current_node_position);
+                if (auto res = ordered_node_positions.try_emplace(opos, current_node); !res.second) {
                     if (nduplicates_remaining > 0) {
-                        lwarn() << "Detected duplicate points: " + current_node + ", " + it->second;
+                        lwarn() << "Detected duplicate points: " + current_node + ", " + res.first->second;
                         if (nduplicates_remaining == 1) {
                             lwarn() << "Further warnings suppressed";
                         }
                         --nduplicates_remaining;
                     }
-                } else {
-                    ordered_node_positions.insert(std::make_pair(opos, current_node));
                 }
-                if (!nodes.try_emplace(current_node, Node{.position = pos}).second) {
+                if (!geo_nodes.try_emplace(current_node, GeoNode{.position = current_node_position}).second) {
                     throw std::runtime_error("Found duplicate node id (1): " + current_node);
                 }
-                nodes_added = true;
                 // float dist = sum(squared(pos - FixedArray<float, 2>{-0.801262, 0.0782831}));
                 // if (dist < 1e-3) {
                 //     lerr() << "err: " << dist << " " << match[1].str();
@@ -167,7 +163,7 @@ void Mlib::parse_osm_xml(
                 current_node = "<none>";
             }
         } else if (Mlib::re::regex_match(line, match, node_end_reg)) {
-            if ((current_node != "<none>") && !nodes.at(current_node).tags.contains("height_reference", "water")) {
+            if ((current_node != "<none>") && !geo_nodes.at(current_node).tags.contains("height_reference", "water")) {
                 if (any(isnan(current_node_position))) {
                     throw std::runtime_error("Closing node tag with NAN position");
                 }
@@ -229,7 +225,7 @@ void Mlib::parse_osm_xml(
                 if (it == relations.end()) {
                     throw std::runtime_error("Could not find relation with ID " + current_relation);
                 }
-                it->second.members.emplace_back(match[1].str(), match[2].str(), match[3].str());
+                it->second.members.emplace_back(match[1].str(), layer_prefix + match[2].str(), match[3].str());
             }
         } else if (Mlib::re::regex_match(line, match, tag_reg)) {
             if (int(current_node != "<none>") + int(current_way != "<none>") + int(current_relation != "<none>") > 1) {
@@ -237,8 +233,8 @@ void Mlib::parse_osm_xml(
             }
             auto tag = std::make_pair(match[1].str(), match[2].str());
             if (current_node != "<none>") {
-                auto it = nodes.find(current_node);
-                if (it == nodes.end()) {
+                auto it = geo_nodes.find(current_node);
+                if (it == geo_nodes.end()) {
                     throw std::runtime_error("Could not find node with ID " + current_node);
                 }
                 if (!it->second.tags.insert(tag).second) {

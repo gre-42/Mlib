@@ -6,6 +6,11 @@
 
 namespace Mlib {
 
+struct GeoNode {
+    FixedArray<double, 2> position;
+    Map<std::string, std::string> tags;
+};
+
 struct Node {
     FixedArray<CompressedScenePos, 2> position;
     Map<std::string, std::string> tags;

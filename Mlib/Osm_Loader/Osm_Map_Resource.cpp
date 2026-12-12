@@ -98,6 +98,7 @@
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Street_Way_Point.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Styled_Road.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Terrain_Way_Points.hpp>
+#include <Mlib/Osm_Loader/Osm_Map_Resource/Transform_Osm_Nodes.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Triangulate_Terrain_Or_Ceilings.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Triangulate_Water.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Truncate_Out_Of_Bounds.hpp>
@@ -175,36 +176,55 @@ OsmMapResource::OsmMapResource(
             ? NodeOutOfBoundsBehavior::IGNORE
             : NodeOutOfBoundsBehavior::THROW;
         for (const auto& layer : config.filenames) {
+            NodesAndWays layer_naws;
+            OsmBounds layer_bounds{ config.scale };
             parse_osm_xml(
                 layer,
-                osm_bounds,
-                naws.nodes,
-                naws.ways,
-                naws.relations,
+                layer_bounds,
+                layer_naws.geo_nodes,
+                layer_naws.ways,
+                layer_naws.relations,
                 oobb,
                 LayerRole::GLOBAL,
-                TransformationMatrix<double, double, 2>::identity(),
                 "");
+            if (config.truncate_out_of_bounds && !layer_bounds.empty()) {
+                truncate_geo_out_of_bounds(layer_naws, layer_bounds.aabb());
+            }
+            auto old_aabb = osm_bounds.aabb();
+            osm_bounds.extend(layer_bounds.aabb());
+            if (!layer_naws.nodes.empty() && !(old_aabb == osm_bounds.aabb())) {
+                throw std::runtime_error("OSM bounds extended, but nodes were already added");
+            }
+            transform_osm_nodes(layer_naws, osm_bounds.normalization_matrix());
+            naws.merge(layer_naws);
         }
         for (const auto& insert : config.insert) {
+            NodesAndWays inserted_naws;
             OsmBounds inserted_bounds{ config.scale };
             parse_osm_xml(
                 insert.osm.local_path(),
                 inserted_bounds,
-                naws.nodes,
-                naws.ways,
-                naws.relations,
+                inserted_naws.geo_nodes,
+                inserted_naws.ways,
+                inserted_naws.relations,
                 oobb,
                 LayerRole::REGION,
-                insert.transform,
                 insert.prefix);
+            if (inserted_bounds.empty()) {
+                throw std::runtime_error(std::format("Inserted OSM has no bounds: \"{}\"", insert.osm.string()));
+            }
+            if (config.truncate_out_of_bounds) {
+                truncate_geo_out_of_bounds(inserted_naws, inserted_bounds.aabb());
+            }
+            transform_osm_nodes(inserted_naws, insert.transform * inserted_bounds.normalization_matrix());
+            naws.merge(inserted_naws);
         }
     }
     normalization_matrix_ = osm_bounds.normalization_matrix();
     triangulation_normalization_matrix_ = normalization_matrix_.pre_scaled(config.triangulation_scale);
-    
+
     if (config.truncate_out_of_bounds) {
-        truncate_out_of_bounds(naws, osm_bounds.normalized_points().aabb().casted<CompressedScenePos>());
+        truncate_meters_out_of_bounds(naws, osm_bounds.normalized_points().aabb().casted<CompressedScenePos>());
     }
 
     fg.update("Smoothen ways");

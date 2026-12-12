@@ -17,15 +17,17 @@ auto chunks_fulfilling_predicate(const auto& sequence, const auto& predicate) {
         });
 }
 
-void Mlib::truncate_out_of_bounds(
-    NodesAndWays& naws,
-    const AxisAlignedBoundingBox<CompressedScenePos, 2>& aabb)
+template <class TNode, class TPos>
+void truncate_out_of_bounds_generic(
+    Map<std::string, TNode>& nodes,
+    Map<std::string, Way>& ways,
+    const AxisAlignedBoundingBox<TPos, 2>& aabb)
 {
     Map<std::string, Way> new_ways;
     auto node_is_outside = [&](const auto& node){ return !aabb.contains(node.second.position); };
-    auto nd_exists = [&](const auto& nd){ return naws.nodes.contains(nd); };
-    std::erase_if(naws.nodes, node_is_outside);
-    std::erase_if(naws.ways, [&](const auto& way){
+    auto nd_exists = [&](const auto& nd){ return nodes.contains(nd); };
+    std::erase_if(nodes, node_is_outside);
+    std::erase_if(ways, [&](const auto& way){
         if (std::ranges::all_of(way.second.nd, nd_exists)) {
             return false;
         }
@@ -47,12 +49,26 @@ void Mlib::truncate_out_of_bounds(
         }
         return true;
     });
-    naws.ways.merge(new_ways);
-    // for (const auto& w : naws.ways) {
+    ways.merge(new_ways);
+    // for (const auto& w : ways) {
     //     for (const auto& nd : w.second.nd) {
     //         if (!naws.nodes.contains(nd)) {
     //             throw std::runtime_error("Node with name \"" + nd + "\" is missing");
     //         }
     //     }
     // }
+}
+
+void Mlib::truncate_geo_out_of_bounds(
+    NodesAndWays& naws,
+    const AxisAlignedBoundingBox<double, 2>& aabb)
+{
+    truncate_out_of_bounds_generic(naws.geo_nodes, naws.ways, aabb);
+}
+
+void Mlib::truncate_meters_out_of_bounds(
+    NodesAndWays& naws,
+    const AxisAlignedBoundingBox<CompressedScenePos, 2>& aabb)
+{
+    truncate_out_of_bounds_generic(naws.nodes, naws.ways, aabb);
 }

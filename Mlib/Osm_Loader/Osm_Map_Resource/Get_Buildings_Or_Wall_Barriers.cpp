@@ -54,7 +54,7 @@ std::list<BuildingRelation> Mlib::get_buildings_or_wall_barriers(
                             continue;
                         }
                         if (!building_2_relation.try_emplace(member.ref, building_relation, building_role_from_string(member.role)).second) {
-                            throw std::runtime_error("Could not add building relation participant");
+                            throw std::runtime_error(std::format("Could not add building relation participant \"{}\"", member.ref));
                         }
                     }
                 }
