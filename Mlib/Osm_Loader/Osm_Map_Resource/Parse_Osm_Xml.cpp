@@ -167,7 +167,7 @@ void Mlib::parse_osm_xml(
                 if (any(isnan(current_node_position))) {
                     throw std::runtime_error("Closing node tag with NAN position");
                 }
-                if (node_out_of_bounds_behavior == NodeOutOfBoundsBehavior::THROW) {
+                if ((node_out_of_bounds_behavior == NodeOutOfBoundsBehavior::THROW) && !bounds.empty()) {
                     if (any(current_node_position < bounds.aabb().min - FixedArray<double, 2>{0.01, 0.01})) {
                         std::stringstream sstr;
                         sstr << "Node with ID " << current_node << " and coordinates " << current_node_position << " is out of minimum bounds " << bounds.aabb().min;
