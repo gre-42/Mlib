@@ -1,5 +1,5 @@
 #include "Acoustic_Pressure_Subdomain_Logic.hpp"
-#include <Mlib/Geometry/Angle.hpp>
+#include <Mlib/Geometry/Angle/Angle.hpp>
 #include <Mlib/Geometry/Cameras/Camera.hpp>
 #include <Mlib/Geometry/Cameras/Ortho_Camera.hpp>
 #include <Mlib/Images/StbImage1.hpp>

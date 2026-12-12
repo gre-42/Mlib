@@ -1,5 +1,5 @@
 #include "Add_Trees_To_Forest_Outlines.hpp"
-#include <Mlib/Geometry/Angle.hpp>
+#include <Mlib/Geometry/Angle/Angle.hpp>
 #include <Mlib/Math/Lerp.hpp>
 #include <Mlib/Memory/Float_To_Integral.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Compute_Area.hpp>

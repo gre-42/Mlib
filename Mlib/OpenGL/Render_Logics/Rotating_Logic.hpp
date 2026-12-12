@@ -39,14 +39,13 @@ public:
         const LayoutConstraintParameters& lx,
         const LayoutConstraintParameters& ly,
         const RenderedSceneDescriptor& frame_id) const override;
-    virtual void render_with_setup(
+    virtual void render_without_setup(
         const LayoutConstraintParameters& lx,
         const LayoutConstraintParameters& ly,
         const RenderConfig& render_config,
         const SceneGraphConfig& scene_graph_config,
         RenderResults* render_results,
-        const RenderedSceneDescriptor& frame_id,
-        const RenderSetup& setup) override;
+        const RenderedSceneDescriptor& frame_id) override;
     virtual void print(std::ostream& ostr, size_t depth) const override;
 
 private:

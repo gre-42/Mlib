@@ -33,8 +33,8 @@ using namespace Mlib;
 int main(int argc, char** argv) {
 
     const ArgParser parser(
-        "Usage: render_height_map [--rgb <filename.png>] --height <filename.{pgm,jpg,png}> [--xy_scale <scale>] [--z_scale <scale>] [--rotate] [--down_sample <n>] [--normal_type {face,vertex}]",
-        {"--rotate"},
+        "Usage: render_height_map [--rgb <filename.png>] --height <filename.{pgm,jpg,png}> [--xy_scale <scale>] [--z_scale <scale>] [--rotate] [--down_sample <n>] [--normal_type {face,vertex}] [--no_double_buffer]",
+        {"--rotate", "--no_double_buffer"},
         {"--rgb", "--height", "--xy_scale", "--z_scale", "--down_sample", "--normal_type"});
     try {
         const auto args = parser.parsed(argc, argv);
@@ -59,10 +59,16 @@ int main(int argc, char** argv) {
         np.add_point({float(color.shape(1 + id1)) - 1, float(color.shape(1 + id0)) - 1});
 
         std::atomic_size_t num_renderings = SIZE_MAX;
-        RenderConfig render_config;
+        RenderConfig render_config{
+            .double_buffer = !args.has_named("--no_double_buffer")
+        };
         InputConfig input_config;
         FixedTimeSleeper sleeper{ safe_stof(args.named_svalue("--sleep_dt", "0.01667")) };
-        SetFps set_fps{ &sleeper };
+        SetFps set_fps{
+            &sleeper,
+            [](){ return std::chrono::steady_clock::now(); },
+            [](){ return false; } // paused
+        };
         Render render{
             render_config,
             input_config,

@@ -10,6 +10,8 @@
 #include <Mlib/Math/Transformation/Transformation_Matrix.hpp>
 #include <Mlib/OpenGL/CHK.hpp>
 #include <Mlib/OpenGL/Instance_Handles/Render_Guards.hpp>
+#include <Mlib/Geometry/Angle/Angle_Pi_Pi.hpp>
+#include <Mlib/Geometry/Angle/Angle.hpp>
 #include <Mlib/OpenGL/Key_Bindings/Base_Key_Combination.hpp>
 #include <Mlib/OpenGL/Key_Bindings/Key_Configuration.hpp>
 #include <Mlib/OpenGL/Key_Bindings/Lockable_Key_Configurations.hpp>
@@ -107,16 +109,16 @@ static void key_callback(
             user_object.camera_z += 0.1f;
         }
         if (button_states.key_down({.key = Keys::LEFT})) {
-            user_object.angle_y += 0.004f;
+            user_object.angle_y = angle_pi_pi(user_object.angle_y + 0.004f);
         }
         if (button_states.key_down({.key = Keys::RIGHT})) {
-            user_object.angle_y -= 0.004f;
+            user_object.angle_y = angle_pi_pi(user_object.angle_y - 0.004f);
         }
         if (button_states.key_down({.key = Keys::PAGE_UP})) {
-            user_object.angle_x += 0.004f;
+            user_object.angle_x = angle_pi_pi(user_object.angle_x + 0.004f);
         }
         if (button_states.key_down({.key = Keys::PAGE_DOWN})) {
-            user_object.angle_x -= 0.004f;
+            user_object.angle_x = angle_pi_pi(user_object.angle_x - 0.004f);
         }
         if (button_states.key_down({.key = Keys::KP_ADD})) {
             user_object.scale += 0.04f;
@@ -146,7 +148,7 @@ RotatingLogic::RotatingLogic(
     user_object_.scale = scale;
     user_object_.camera_z = camera_z;
     user_object_.beacon_locations = beacon_locations;
-    GLFW_CHK(glfwGetWindowPos(&window, &user_object_.windowed_x, &user_object_.windowed_y));
+    GLFW_WARN(glfwGetWindowPos(&window, &user_object_.windowed_x, &user_object_.windowed_y));
     GLFW_CHK(glfwGetWindowSize(&window, &user_object_.windowed_width, &user_object_.windowed_height));
     GLFW_CHK(glfwSetWindowUserPointer(&window, &user_object_));
 }
@@ -161,14 +163,13 @@ std::optional<RenderSetup> RotatingLogic::try_render_setup(
     return std::nullopt;
 }
 
-void RotatingLogic::render_with_setup(
+void RotatingLogic::render_without_setup(
     const LayoutConstraintParameters& lx,
     const LayoutConstraintParameters& ly,
     const RenderConfig& render_config,
     const SceneGraphConfig& scene_graph_config,
     RenderResults* render_results,
-    const RenderedSceneDescriptor& frame_id,
-    const RenderSetup& setup)
+    const RenderedSceneDescriptor& frame_id)
 {
     LOG_FUNCTION("RotatingLogic::render");
 
@@ -193,7 +194,7 @@ void RotatingLogic::render_with_setup(
         on->set_scale(user_object_.scale);
         on->set_rotation(FixedArray<float, 3>{
             user_object_.angle_x,
-            rotate_ ? (float)glfwGetTime() : user_object_.angle_y,
+            rotate_ ? normalized_radians((float)glfwGetTime()) : user_object_.angle_y,
             0.f},
             SceneTime::initial());
     }

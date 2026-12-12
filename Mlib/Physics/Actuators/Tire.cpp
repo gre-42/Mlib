@@ -1,5 +1,5 @@
 #include "Tire.hpp"
-#include <Mlib/Geometry/Angle.hpp>
+#include <Mlib/Geometry/Angle/Angle.hpp>
 #include <Mlib/Math/Fixed_Math.hpp>
 
 using namespace Mlib;

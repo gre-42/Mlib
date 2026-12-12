@@ -1,5 +1,5 @@
 #pragma once
-#include <Mlib/Math/Angle_Pi_Pi.hpp>
+#include <Mlib/Geometry/Angle/Angle_Pi_Pi.hpp>
 #include <Mlib/Physics/Incremental_Coordinates/Incremental_Config.hpp>
 #include <Mlib/Scene_Config/Physics_Precision.hpp>
 #include <optional>

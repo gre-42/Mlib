@@ -1,5 +1,5 @@
 #include "Pitch_Look_At_Node.hpp"
-#include <Mlib/Geometry/Angle.hpp>
+#include <Mlib/Geometry/Angle/Angle.hpp>
 #include <Mlib/Geometry/Coordinates/Homogeneous.hpp>
 #include <Mlib/Geometry/Coordinates/To_Tait_Bryan_Angles.hpp>
 #include <Mlib/Math/Fixed_Math.hpp>

@@ -25,6 +25,7 @@ void Mlib::render_height_map(
     const SceneGraphConfig& scene_graph_config,
     const PerspectiveCameraConfig& camera_config)
 {
+    auto& rendering_resources = RenderingContextStack::primary_rendering_resources();
     auto& scene_node_resources = RenderingContextStack::primary_scene_node_resources();
     const auto r = std::make_shared<HeightMapResource>(rgb_picture, height_picture, normalization_matrix, normal_type);
     scene_node_resources.add_resource(VariableAndHash<std::string>{"HeightMapResource"}, r);
@@ -32,6 +33,7 @@ void Mlib::render_height_map(
     scene_node_resources.instantiate_child_renderable(
         VariableAndHash<std::string>{"HeightMapResource"},
         ChildInstantiationOptions{
+            .rendering_resources = &rendering_resources,
             .instance_name = VariableAndHash<std::string>{"HeightMapResource"},
             .scene_node = on.ref(CURRENT_SOURCE_LOCATION),
             .interpolation_mode = PoseInterpolationMode::DISABLED,

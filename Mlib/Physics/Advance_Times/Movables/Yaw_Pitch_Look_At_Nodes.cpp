@@ -1,5 +1,5 @@
 #include "Yaw_Pitch_Look_At_Nodes.hpp"
-#include <Mlib/Geometry/Angle.hpp>
+#include <Mlib/Geometry/Angle/Angle.hpp>
 #include <Mlib/Geometry/Coordinates/To_Tait_Bryan_Angles.hpp>
 #include <Mlib/Math/Fixed_Rodrigues.hpp>
 #include <Mlib/Math/Sigmoid/Signed_Min.hpp>
