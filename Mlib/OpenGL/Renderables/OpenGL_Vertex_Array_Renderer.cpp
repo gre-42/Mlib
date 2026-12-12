@@ -1106,14 +1106,27 @@ static GenShaderText fragment_shader_text_textured_rgb_gen = [](
             interior_size(1) << ", " <<
             interior_size(2) << ");" << std::endl;
         sstr << "    vec2 w = interior_size.xy + facade_inner_size;" << std::endl;
-        sstr << "    vec2 fid_bottom = floor(rel_frag_pos / w);" << std::endl;
+        sstr << "    vec2 fbottom = rel_frag_pos / w;" << std::endl;
+        sstr << "    vec2 uv_dx = dFdx(fbottom);" << std::endl;
+        sstr << "    vec2 uv_dy = dFdy(fbottom);" << std::endl;
+        sstr << "    {" << std::endl;
+        sstr << "        float lod = max(length(uv_dx), length(uv_dy));" << std::endl;
+        sstr << "        if (lod > 0.5) {" << std::endl;
+        sstr << "            float k = ceil(lod * 2.0);" << std::endl;
+        sstr << "            facade_inner_size *= k;" << std::endl;
+        sstr << "            interior_size *= k;" << std::endl;
+        sstr << "            w *= k;" << std::endl;
+        sstr << "            fbottom /= k;" << std::endl;
+        sstr << "        }" << std::endl;
+        sstr << "    }" << std::endl;
+        sstr << "    vec2 fid_bottom = floor(fbottom);" << std::endl;
         sstr << "    vec2 bottom = fid_bottom * w;" << std::endl;
         sstr << "    if (any(lessThan(rel_frag_pos, bottom))) {" << std::endl;
         sstr << "        return false;" << std::endl;
-        sstr << "    };" << std::endl;
+        sstr << "    }" << std::endl;
         sstr << "    if (any(greaterThan(rel_frag_pos, bottom + interior_size.xy))) {" << std::endl;
         sstr << "        return false;" << std::endl;
-        sstr << "    };" << std::endl;
+        sstr << "    }" << std::endl;
         for (size_t axis = 0; axis < 2; ++axis) {
             char axis0;
             char axis1;
@@ -1149,12 +1162,12 @@ static GenShaderText fragment_shader_text_textured_rgb_gen = [](
         sstr << "        best_uv = ((rel_view_pos + alpha * rel_view_dir - vec3(bottom, 0)) / interior_size).xy;" << std::endl;
         sstr << "    }" << std::endl;
 #if defined(__ANDROID__) || defined(__EMSCRIPTEN__)
-        sstr << "    int idx = 2 * best_axis + int(best_sign);";
+        sstr << "    int idx = 2 * best_axis + int(best_sign);" << std::endl;
         for (size_t i = 0; i < size(InteriorTextureSet::INTERIOR_COLORS); ++i) {
-            sstr << "    if (idx == " << i << ") frag_color = texture(texture_interior[" << i << "], best_uv);" << std::endl;
+            sstr << "    if (idx == " << i << ") frag_color = textureGrad(texture_interior[" << i << "], best_uv, uv_dx, uv_dy);" << std::endl;
         }
 #else
-        sstr << "    frag_color = texture(texture_interior[2 * best_axis + int(best_sign)], best_uv);" << std::endl;
+        sstr << "    frag_color = textureGrad(texture_interior[2 * best_axis + int(best_sign)], best_uv, uv_dx, uv_dy);" << std::endl;
 #endif
         sstr << "    ivec2 id_bottom = ivec2(fid_bottom);" << std::endl;
         sstr << "    int window_light = window_lights[(id_bottom.y % WINDOWS_Y) * WINDOWS_X + (id_bottom.x % WINDOWS_X)];" << std::endl;
@@ -1169,7 +1182,7 @@ static GenShaderText fragment_shader_text_textured_rgb_gen = [](
             }
             size_t i = index(interior_texture_set, InteriorTextureSet::BACK_SPECULAR);
             sstr << "    if (best_axis == 2) {" << std::endl;
-            sstr << "        vec3 frag_specular = texture(texture_interior[" << i << "], best_uv).rgb;" << std::endl;
+            sstr << "        vec3 frag_specular = textureGrad(texture_interior[" << i << "], best_uv, uv_dx, uv_dy).rgb;" << std::endl;
             sstr << "        vec3 reflectedDir = R * reflect(-viewDir, TBN[2]);" << std::endl;
             sstr << "        vec3 reflectedColor = texture(texture_reflection, vec3(reflectedDir.xy, -reflectedDir.z)).rgb;" << std::endl;
             sstr << "        frag_color.rgb += reflectedColor * frag_specular;" << std::endl;
@@ -1182,7 +1195,7 @@ static GenShaderText fragment_shader_text_textured_rgb_gen = [](
             size_t s = index(interior_texture_set, InteriorTextureSet::FRONT_SPECULAR);
             sstr << "    {" << std::endl;
             sstr << "        vec2 uv = (rel_frag_pos - bottom) / interior_size.xy;" << std::endl;
-            sstr << "        vec3 frag_specular = texture(texture_interior[" << s << "], uv).rgb;" << std::endl;
+            sstr << "        vec3 frag_specular = textureGrad(texture_interior[" << s << "], uv, uv_dx, uv_dy).rgb;" << std::endl;
             sstr << "        vec3 reflectedDir = R * reflect(-viewDir, TBN[2]);" << std::endl;
             sstr << "        vec3 reflectedColor = texture(texture_reflection, vec3(reflectedDir.xy, -reflectedDir.z)).rgb;" << std::endl;
             sstr << "        frag_color.rgb += reflectedColor * frag_specular;" << std::endl;
