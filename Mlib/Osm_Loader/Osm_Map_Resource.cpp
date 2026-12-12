@@ -216,6 +216,9 @@ OsmMapResource::OsmMapResource(
             if (config.truncate_out_of_bounds) {
                 truncate_geo_out_of_bounds(inserted_naws, inserted_bounds.aabb());
             }
+            std::erase_if(
+                inserted_naws.ways,
+                [](const auto& way){ return way.second.tags.contains("name", "map-outer-contour"); });
             transform_osm_nodes(inserted_naws, insert.transform * inserted_bounds.normalization_matrix());
             naws.merge(inserted_naws);
         }
