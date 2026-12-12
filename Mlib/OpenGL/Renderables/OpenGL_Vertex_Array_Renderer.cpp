@@ -1111,8 +1111,8 @@ static GenShaderText fragment_shader_text_textured_rgb_gen = [](
         sstr << "    vec2 uv_dy = dFdy(fbottom);" << std::endl;
         sstr << "    {" << std::endl;
         sstr << "        float lod = max(length(uv_dx), length(uv_dy));" << std::endl;
-        sstr << "        if (lod > 0.5) {" << std::endl;
-        sstr << "            float k = ceil(lod * 2.0);" << std::endl;
+        sstr << "        float k = exp2(ceil(log2(lod * 2.0)));" << std::endl;
+        sstr << "        if (k > 1.0) {" << std::endl;
         sstr << "            facade_inner_size *= k;" << std::endl;
         sstr << "            interior_size *= k;" << std::endl;
         sstr << "            w *= k;" << std::endl;
