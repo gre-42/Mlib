@@ -25,7 +25,6 @@ std::list<PositionAndMeshes<TPos>> Mlib::cluster_triangles_by_bvh(
     size_t max_triangle_count,
     const GroupAndName& prefix)
 {
-    Bvh<TPos, 3, TriangleElement<TPos>> bvh{ {(TPos)100.f, (TPos)100.f, (TPos)100.f}, BVH_LEVELS_100 };
     std::list<PositionAndMeshes<TPos>> result;
     std::map<MaterialAndMorphology, std::list<std::shared_ptr<ColoredVertexArray<TPos>>>> grouped;
     for (const auto& cva : cvas) {
@@ -33,6 +32,7 @@ std::list<PositionAndMeshes<TPos>> Mlib::cluster_triangles_by_bvh(
         grouped[mm].push_back(cva);
     }
     for (const auto& [mm, gcvas] : grouped) {
+        Bvh<TPos, 3, TriangleElement<TPos>> bvh{ {(TPos)100.f, (TPos)100.f, (TPos)100.f}, BVH_LEVELS_100 };
         for (const auto& cva : gcvas) {
             ClusteredColoredVertexArrays<TPos>::check(*cva);
             for (const auto& [i, tri] : enumerate(cva->triangles)) {
@@ -54,7 +54,6 @@ std::list<PositionAndMeshes<TPos>> Mlib::cluster_triangles_by_bvh(
                     c.insert(tri.cva, tri.index);
                 }
                 auto ccva = c.create_cva(mm, prefix + std::to_string(i++));
-                result.emplace_back(PositionAndMeshes<TPos>::from_cva(ccva));
                 if (ccva->meta.material.aggregate_mode != AggregateMode::NODE_BVH_TRIANGLES) {
                     throw std::runtime_error("cluster_triangles_by_bvh: aggregate mode is not \"NODE_BVH_TRIANGLES\"");
                 }
@@ -69,6 +68,7 @@ std::list<PositionAndMeshes<TPos>> Mlib::cluster_triangles_by_bvh(
                     }
                     throw std::runtime_error("cluster_triangles_by_bvh: too many elements: " + std::to_string(nelements));
                 }
+                result.emplace_back(PositionAndMeshes<TPos>::from_cva(ccva));
             });
     }
     return result;
