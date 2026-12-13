@@ -15,7 +15,7 @@ template <class TPos>
 struct PositionAndMeshes;
 
 template <class TPos>
-std::list<PositionAndMeshes<TPos>> cluster_triangles(
+std::list<PositionAndMeshes<TPos>> cluster_triangles_by_grid(
     const std::list<std::shared_ptr<ColoredVertexArray<TPos>>>& cvas,
     const std::function<FixedArray<TPos, 3>(const FixedArray<ColoredVertex<TPos>, 3>&)>& get_cluster_center,
     const GroupAndName& prefix);

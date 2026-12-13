@@ -7,23 +7,24 @@
 using namespace Mlib;
 
 BoundingInfo::BoundingInfo(
+    const AxisAlignedBoundingBox<CompressedScenePos, 2>& aabb,
     const std::vector<FixedArray<CompressedScenePos, 2>>& bounding_contour,
     const std::map<std::string, Node>& nodes,
     CompressedScenePos border_width_explicit,
     CompressedScenePos border_width_auto,
     CompressedScenePos segment_length)
-    : aabb{ AxisAlignedBoundingBox<CompressedScenePos, 2>::empty() }
+    : aabb{ aabb }
     , segment_length{ segment_length }
 {
     if (bounding_contour.empty()) {
         border_width = border_width_auto;
         for (const auto& [_, node] : nodes) {
-            aabb.extend(node.position);
+            this->aabb.extend(node.position);
         }
     } else {
         border_width = border_width_explicit;
         for (const auto& p : bounding_contour) {
-            aabb.extend(p);
+            this->aabb.extend(p);
         }
     }
 }

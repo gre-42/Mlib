@@ -4,6 +4,7 @@
 #include <Mlib/Geometry/Primitives/Point_Triangle_Intersection.hpp>
 #include <Mlib/Geometry/Triangle_Is_Right_Handed.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/PTri.hpp>
+#include <Mlib/Scene_Config/Bvh_Config.hpp>
 #include <Mlib/Stats/Mean.hpp>
 
 namespace Mlib {
@@ -15,7 +16,7 @@ using namespace Mlib;
 
 template <class EntityType>
 RegionBvh<EntityType>::RegionBvh()
-    : bvh_{ {(CompressedScenePos)100.f, (CompressedScenePos)100.f}, 10 }
+    : bvh_{ {(CompressedScenePos)100.f, (CompressedScenePos)100.f}, BVH_LEVELS_100 }
 {}
 
 template <class EntityType>

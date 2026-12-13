@@ -3,6 +3,7 @@
 #include <Mlib/Physics/Containers/Collision_Group.hpp>
 #include <Mlib/Physics/Physics_Engine/Physics_Phase.hpp>
 #include <Mlib/Physics/Units.hpp>
+#include <Mlib/Scene_Config/Bvh_Config.hpp>
 #include <Mlib/Scene_Config/Scene_Precision.hpp>
 #include <cmath>
 #include <cstddef>
@@ -35,7 +36,7 @@ struct PhysicsEngineConfig {
     // BVH
     CompressedScenePos static_radius = (CompressedScenePos)(20.f * meters);
     CompressedScenePos bvh_max_size = (CompressedScenePos)(2.f * meters);
-    size_t bvh_levels = 15;
+    size_t bvh_levels = BVH_LEVELS_1;
     CompressedScenePos supply_depot_attraction_radius = (CompressedScenePos)(10.f * meters);
 
     // Grid

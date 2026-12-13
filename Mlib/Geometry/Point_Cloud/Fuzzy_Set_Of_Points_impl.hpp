@@ -1,5 +1,6 @@
 #include "Fuzzy_Set_Of_Points.hpp"
 #include <Mlib/Geometry/Exceptions/Point_Exception.hpp>
+#include <Mlib/Scene_Config/Bvh_Config.hpp>
 
 namespace Mlib {
 
@@ -7,7 +8,7 @@ template <class TData, class tindex, size_t tndim>
 FuzzySetOfPoints<TData, tindex, tndim>::FuzzySetOfPoints(
     const TData& merge_radius,
     const TData& error_radius)
-    : bvh_{ fixed_full<TData, tndim>(merge_radius), 17 }
+    : bvh_{ fixed_full<TData, tndim>(merge_radius), BVH_LEVELS_01 }
     , bvh_size_{ 0 }
     , merge_radius_{ merge_radius }
     , error_radius_{ error_radius }

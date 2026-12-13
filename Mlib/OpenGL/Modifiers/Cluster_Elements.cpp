@@ -2,9 +2,9 @@
 #include <Mlib/Geometry/Colored_Vertex.hpp>
 #include <Mlib/Geometry/Instance/Instance_Information.hpp>
 #include <Mlib/Geometry/Mesh/Animated_Colored_Vertex_Arrays.hpp>
+#include <Mlib/Geometry/Mesh/Cluster/Cluster_Triangles_By_Grid.hpp>
 #include <Mlib/Geometry/Mesh/Colored_Vertex_Array.hpp>
 #include <Mlib/Geometry/Mesh/Colored_Vertex_Array_Filter.hpp>
-#include <Mlib/Geometry/Mesh/Modifiers/Cluster_Triangles.hpp>
 #include <Mlib/Geometry/Mesh/Modifiers/Position_And_Meshes.hpp>
 #include <Mlib/Iterator/Enumerate.hpp>
 #include <Mlib/OpenGL/Resources/Colored_Vertex_Array_Resource.hpp>
@@ -27,7 +27,7 @@ static void patch(
     std::list<VariableAndHash<std::string>>& added_instantiables)
 {
     std::list<std::shared_ptr<ColoredVertexArray<TPos>>> result;
-    for (const auto& [i, cs] : enumerate(cluster_triangles(
+    for (const auto& [i, cs] : enumerate(cluster_triangles_by_grid(
         cvas,
         cluster_center_by_grid<TPos, TWidth>(width),
         prefix + "_split")))

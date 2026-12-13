@@ -11,9 +11,9 @@
 #include <Mlib/Geometry/Material_Configuration/Material_Colors.hpp>
 #include <Mlib/Geometry/Mesh/Bone.hpp>
 #include <Mlib/Geometry/Mesh/Cleanup/Modulo_Uv.hpp>
+#include <Mlib/Geometry/Mesh/Cluster/Cluster_Meshes.hpp>
 #include <Mlib/Geometry/Mesh/Colored_Vertex_Array.hpp>
 #include <Mlib/Geometry/Mesh/Colored_Vertex_Array_Filter.hpp>
-#include <Mlib/Geometry/Mesh/Modifiers/Cluster_Meshes.hpp>
 #include <Mlib/Geometry/Mesh/Modifiers/Position_And_Meshes.hpp>
 #include <Mlib/Geometry/Mesh/Plot.hpp>
 #include <Mlib/Geometry/Mesh/Save_Obj.hpp>
@@ -188,11 +188,11 @@ OsmMapResource::OsmMapResource(
                 LayerRole::GLOBAL,
                 "");
             if (config.truncate_out_of_bounds && !layer_bounds.empty()) {
-                truncate_geo_out_of_bounds(layer_naws, layer_bounds.aabb());
+                truncate_geo_out_of_bounds(layer_naws, layer_bounds.lat_lon_aabb());
             }
-            auto old_aabb = osm_bounds.aabb();
-            osm_bounds.extend(layer_bounds.aabb());
-            if (!layer_naws.nodes.empty() && !(old_aabb == osm_bounds.aabb())) {
+            auto old_aabb = osm_bounds.lat_lon_aabb();
+            osm_bounds.extend(layer_bounds.lat_lon_aabb());
+            if (!layer_naws.nodes.empty() && !(old_aabb == osm_bounds.lat_lon_aabb())) {
                 throw std::runtime_error("OSM bounds extended, but nodes were already added");
             }
             transform_osm_nodes(layer_naws, osm_bounds.normalization_matrix());
@@ -214,7 +214,7 @@ OsmMapResource::OsmMapResource(
                 throw std::runtime_error(std::format("Inserted OSM has no bounds: \"{}\"", insert.osm.string()));
             }
             if (config.truncate_out_of_bounds) {
-                truncate_geo_out_of_bounds(inserted_naws, inserted_bounds.aabb());
+                truncate_geo_out_of_bounds(inserted_naws, inserted_bounds.lat_lon_aabb());
             }
             std::erase_if(
                 inserted_naws.ways,
@@ -227,7 +227,7 @@ OsmMapResource::OsmMapResource(
     triangulation_normalization_matrix_ = normalization_matrix_.pre_scaled(config.triangulation_scale);
 
     if (config.truncate_out_of_bounds) {
-        truncate_meters_out_of_bounds(naws, osm_bounds.normalized_points().aabb().casted<CompressedScenePos>());
+        truncate_meters_out_of_bounds(naws, osm_bounds.meters_aabb().casted<CompressedScenePos>());
     }
 
     fg.update("Smoothen ways");
@@ -496,7 +496,7 @@ OsmMapResource::OsmMapResource(
             Material{
                 .occluded_pass = ExternalRenderPassType::LIGHTMAP_BLOBS,
                 .occluder_pass = ExternalRenderPassType::LIGHTMAP_BLACK_GLOBAL_STATIC,
-                .aggregate_mode = AggregateMode::NODE_TRIANGLES,
+                .aggregate_mode = AggregateMode::NODE_GRID_TRIANGLES,
                 .shading = material_shading(PhysicsMaterial::SURFACE_BASE_STONE, config.shading_factors),
                 .draw_distance_noperations = 1000},
             Morphology{
@@ -519,7 +519,7 @@ OsmMapResource::OsmMapResource(
                 Material{
                     .occluded_pass = ExternalRenderPassType::LIGHTMAP_BLOBS,
                     .occluder_pass = ExternalRenderPassType::LIGHTMAP_BLACK_GLOBAL_STATIC,
-                    .aggregate_mode = AggregateMode::NODE_TRIANGLES,
+                    .aggregate_mode = AggregateMode::NODE_GRID_TRIANGLES,
                     .shading = material_shading(PhysicsMaterial::SURFACE_BASE_STONE, config.shading_factors),
                     .draw_distance_noperations = 1000},
                 Morphology{
@@ -540,7 +540,9 @@ OsmMapResource::OsmMapResource(
         nodes,
         ways);
     BoundingInfo bounding_info{
-        map_outer_contour, nodes,
+        osm_bounds.meters_aabb().casted<CompressedScenePos>(),
+        map_outer_contour,
+        nodes,
         (CompressedScenePos)100.,   // border_width_explicit
         (CompressedScenePos)10.,    // border_width_auto
         (CompressedScenePos)50. };
@@ -1399,7 +1401,7 @@ OsmMapResource::OsmMapResource(
                 Material{
                     .textures_color = std::move(textures_color),
                     .occluder_pass = ExternalRenderPassType::LIGHTMAP_BLACK_LOCAL_INSTANCES,
-                    .aggregate_mode = AggregateMode::NODE_TRIANGLES,
+                    .aggregate_mode = AggregateMode::NODE_GRID_TRIANGLES,
                     .shading = material_shading(PhysicsMaterial::SURFACE_BASE_STONE, config.shading_factors),
                     .draw_distance_noperations = 1000}.compute_color_mode(),
                 Morphology{
@@ -2125,7 +2127,7 @@ void OsmMapResource::instantiate_root_renderables(const RootInstantiationOptions
             .max_imposter_texture_size = options.max_imposter_texture_size,
             .renderable_resource_filter = options.renderable_resource_filter});
         if (water_animation_duration_ != std::chrono::steady_clock::duration{0}) {
-            // This code is for AggregateMode::NODE_TRIANGLES
+            // This code is for AggregateMode::NODE_GRID_TRIANGLES
             for (const auto& n : instantiated_nodes) {
                 options.scene.get_node(n, CURRENT_SOURCE_LOCATION)->set_animation_state(
                     std::unique_ptr<AnimationState>(new AnimationState{

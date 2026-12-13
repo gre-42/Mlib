@@ -381,6 +381,7 @@ int main(int argc, char** argv) {
         "    [--no_slip <x>]\n"
         "    [--no_avoid_burnout]\n"
         "    [--wheel_penetration_depth <x>]\n"
+        "    [--max_triangle_count <n>]\n"
         "    [--sparse_triangle_cluster_width <width>]\n"
         "    [--medium_triangle_cluster_width <width>]\n"
         "    [--dense_triangle_cluster_width <width>]\n"
@@ -548,6 +549,7 @@ int main(int argc, char** argv) {
          "--longitudinal_friction_steepness",
          "--lateral_friction_steepness",
          "--wheel_penetration_depth",
+         "--max_triangle_count",
          "--sparse_triangle_cluster_width",
          "--medium_triangle_cluster_width",
          "--dense_triangle_cluster_width",
@@ -839,7 +841,7 @@ int main(int argc, char** argv) {
                 {"primary_scene_with_skybox", true},
                 {"primary_scene_with_flying_logic", true},
                 {"primary_scene_save_playback", args.has_named("--save_playback")},
-                {"far_plane", safe_stof(args.named_svalue("--far_plane", "10000"))},
+                {"far_plane", safe_stof(args.named_svalue("--far_plane", "100000"))},
                 {"record_track_basename", (record_track_basename == nullptr)
                     ? nlohmann::json()
                     : nlohmann::json(*record_track_basename)},
@@ -883,6 +885,7 @@ int main(int argc, char** argv) {
                 #else
                 {"remote_role", "server"},
                 #endif
+                {"max_triangle_count", safe_stox<uint32_t>(args.named_svalue("--max_triangle_count", "10000"))},
                 {"sparse_triangle_cluster_width", safe_stof(args.named_svalue("--sparse_triangle_cluster_width", "3e3"))},
                 {"medium_triangle_cluster_width", safe_stof(args.named_svalue("--medium_triangle_cluster_width", "700"))},
                 {"dense_triangle_cluster_width", safe_stof(args.named_svalue("--dense_triangle_cluster_width", "250"))},

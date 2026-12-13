@@ -2,12 +2,13 @@
 #include <Mlib/Geometry/Exceptions/Point_Exception.hpp>
 #include <Mlib/Geometry/Primitives/Distance/Distance_Point_Line.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Map_Resource_Helpers.hpp>
+#include <Mlib/Scene_Config/Bvh_Config.hpp>
 #include <stdexcept>
 
 using namespace Mlib;
 
 WayBvh::WayBvh()
-    : bvh_{{(CompressedScenePos)100.f, (CompressedScenePos)100.f}, 10}
+    : bvh_{{(CompressedScenePos)100.f, (CompressedScenePos)100.f}, BVH_LEVELS_100}
 {}
 
 WayBvh::WayBvh(const std::list<Line2d>& way_segments)

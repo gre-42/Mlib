@@ -52,16 +52,16 @@ public:
     }
 
     GuardedIterable<typename TBaseMap::iterator, std::scoped_lock<TMutex>> scoped() {
-        return { mutex_, elements_.begin(), elements_.end() };
+        return { mutex_, elements_ };
     }
     GuardedIterable<typename TBaseMap::iterator, std::shared_lock<TMutex>> shared() {
-        return { mutex_, elements_.begin(), elements_.end() };
+        return { mutex_, elements_ };
     }
     GuardedIterable<typename TBaseMap::const_iterator, std::scoped_lock<TMutex>> scoped() const {
-        return { mutex_, elements_.begin(), elements_.end() };
+        return { mutex_, elements_ };
     }
     GuardedIterable<typename TBaseMap::const_iterator, std::shared_lock<TMutex>> shared() const {
-        return { mutex_, elements_.begin(), elements_.end() };
+        return { mutex_, elements_ };
     }
 private:
     mutable TMutex mutex_;

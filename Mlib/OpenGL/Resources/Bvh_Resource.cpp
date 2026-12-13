@@ -5,6 +5,7 @@
 #include <Mlib/Geometry/Primitives/Bvh.hpp>
 #include <Mlib/Math/Fixed_Math.hpp>
 #include <Mlib/OpenGL/Resources/Colored_Vertex_Array_Resource.hpp>
+#include <Mlib/Scene_Config/Bvh_Config.hpp>
 #include <Mlib/Scene_Config/Scene_Precision.hpp>
 #include <Mlib/Scene_Graph/Elements/Make_Scene_Node.hpp>
 #include <Mlib/Scene_Graph/Elements/Scene_Node.hpp>
@@ -16,7 +17,7 @@ BvhResource::BvhResource(
     const std::list<std::shared_ptr<ColoredVertexArray<float>>>& cvas)
     : ISceneNodeResource{"BvhResource"}
     , cvas_{ cvas }
-    , bvh_{ {0.5f, 0.5f, 0.5f}, 10 }
+    , bvh_{ {0.5f, 0.5f, 0.5f}, BVH_LEVELS_05 }
 {
     for (const auto& cva : cvas) {
         for (const auto& t : cva->triangles) {

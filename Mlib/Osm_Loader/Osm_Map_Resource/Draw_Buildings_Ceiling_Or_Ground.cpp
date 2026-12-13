@@ -17,6 +17,7 @@
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Region_With_Margin.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Steiner_Point_Info.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Triangulate_Terrain_Or_Ceilings.hpp>
+#include <Mlib/Scene_Config/Bvh_Config.hpp>
 #include <Mlib/Scene_Graph/Resources/Sampler/Triangle_Sampler/Terrain_Type.hpp>
 #include <iostream>
 #include <poly2tri/point_exception.hpp>
@@ -115,6 +116,7 @@ void Mlib::draw_buildings_ceiling_or_ground(
                 tl_terrain.insert(TerrainType::UNDEFINED, tl_undefined);
                 tl_terrain.insert(TerrainType::FLOWERS, tl);
                 BoundingInfo bounding_info{
+                    AxisAlignedBoundingBox<CompressedScenePos, 2>::empty(),
                     outline,
                     {},
                     (CompressedScenePos)5.f,    // border_width_explicit

@@ -13,6 +13,7 @@
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Triangulate_Entity_List.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Water_Type.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Way_Bvh.hpp>
+#include <Mlib/Scene_Config/Bvh_Config.hpp>
 
 using namespace Mlib;
 
@@ -21,13 +22,14 @@ class HoleIndicator {
 public:
     explicit HoleIndicator(
         const std::list<RegionWithMargin<WaterType, std::list<FixedArray<CompressedScenePos, 2>>>>& contours)
-        : bvh_{ {(CompressedScenePos)100.f, (CompressedScenePos)100.f}, 10 }
+        : bvh_{ {(CompressedScenePos)100.f, (CompressedScenePos)100.f}, BVH_LEVELS_100 }
     {
         for (const auto& contour : contours) {
             if (contour.hole_type != WaterType::STEEP_HOLE) {
                 throw std::runtime_error("HoleIndicator: Unexpected hole type");
             }
             BoundingInfo bounding_info{
+                AxisAlignedBoundingBox<CompressedScenePos, 2>::empty(),
                 std::vector(contour.geometry.begin(), contour.geometry.end()),
                 {},
                 (CompressedScenePos)5.f,    // border_width_explicit

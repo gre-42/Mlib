@@ -7,11 +7,11 @@ class GuardedIterable {
     GuardedIterable(const GuardedIterable&) = delete;
     GuardedIterable& operator = (const GuardedIterable&) = delete;
 public:
-    template <class TMutex>
-    GuardedIterable(TMutex& mutex, const TIterator& begin, const TIterator& end)
-        : lock_{ mutex }
-        , begin_{ begin }
-        , end_{ end }
+    template <class TMutex, class TContainer>
+    GuardedIterable(TMutex& mutex, TContainer& container)
+        : lock_{ mutex }                // 1. Obtain lock
+        , begin_{ container.begin() }   // 2. Get iterators
+        , end_{ container.end() }
     {}
     TIterator begin() {
         return begin_;

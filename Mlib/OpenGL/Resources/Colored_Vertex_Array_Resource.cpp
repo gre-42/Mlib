@@ -8,11 +8,12 @@
 #include <Mlib/Geometry/Material/Interior_Texture_Set.hpp>
 #include <Mlib/Geometry/Material/Particle_Type.hpp>
 #include <Mlib/Geometry/Material_Features.hpp>
+#include <Mlib/Geometry/Mesh/Cluster/Cluster_Meshes.hpp>
+#include <Mlib/Geometry/Mesh/Cluster/Cluster_Triangles_By_Bvh.hpp>
+#include <Mlib/Geometry/Mesh/Cluster/Cluster_Triangles_By_Grid.hpp>
 #include <Mlib/Geometry/Mesh/Colored_Vertex_Array.hpp>
 #include <Mlib/Geometry/Mesh/Colored_Vertex_Array_Filter.hpp>
 #include <Mlib/Geometry/Mesh/Import_Bone_Weights.hpp>
-#include <Mlib/Geometry/Mesh/Modifiers/Cluster_Meshes.hpp>
-#include <Mlib/Geometry/Mesh/Modifiers/Cluster_Triangles.hpp>
 #include <Mlib/Geometry/Mesh/Modifiers/Position_And_Meshes.hpp>
 #include <Mlib/Geometry/Mesh/Triangle_Rays.hpp>
 #include <Mlib/Geometry/Mesh/Typed_Mesh.hpp>
@@ -248,7 +249,8 @@ void ColoredVertexArrayResource::instantiate_root_renderables(const RootInstanti
     if (triangles_res_ == nullptr) {
         throw std::runtime_error("instantiate_root_renderables requires triangles_res");
     }
-    std::list<std::shared_ptr<ColoredVertexArray<CompressedScenePos>>> dcvas_node_triangles;
+    std::list<std::shared_ptr<ColoredVertexArray<CompressedScenePos>>> dcvas_node_grid_triangles;
+    std::list<std::shared_ptr<ColoredVertexArray<CompressedScenePos>>> dcvas_node_bvh_triangles;
     std::list<std::shared_ptr<ColoredVertexArray<CompressedScenePos>>> dcvas_node_object;
     auto dcvas_default = triangles_res_->dcvas;
     dcvas_default.remove_if([&](auto& cva){
@@ -256,8 +258,11 @@ void ColoredVertexArrayResource::instantiate_root_renderables(const RootInstanti
             return true;
         }
         switch (cva->meta.material.aggregate_mode) {
-        case AggregateMode::NODE_TRIANGLES:
-            dcvas_node_triangles.push_back(cva);
+        case AggregateMode::NODE_GRID_TRIANGLES:
+            dcvas_node_grid_triangles.push_back(cva);
+            return true;
+        case AggregateMode::NODE_BVH_TRIANGLES:
+            dcvas_node_bvh_triangles.push_back(cva);
             return true;
         case AggregateMode::NODE_OBJECT:
             dcvas_node_object.push_back(cva);
@@ -320,21 +325,39 @@ void ColoredVertexArrayResource::instantiate_root_renderables(const RootInstanti
             options.instantiated_nodes->emplace_back(std::move(node_name));
         }
     };
-    for (const auto& [triangle_cluster_width, dcvas] : triangle_cluster_width_groups(dcvas_node_triangles)) {
+    for (const auto& [triangle_cluster_width, dcvas] : triangle_cluster_width_groups(dcvas_node_grid_triangles)) {
         if (triangle_cluster_width == 0) {
             std::stringstream sstr;
             for (const auto& cva : dcvas) {
                 sstr << '"' << cva->meta.name << "\"\n";
             }
-            throw std::runtime_error("Aggregate-mode is \"node_triangles\", \"triangle_cluster_width\" is zero:\n" + sstr.str());
+            throw std::runtime_error("Aggregate-mode is \"node_grid_triangles\", \"triangle_cluster_width\" is zero:\n" + sstr.str());
         }
-        for (const auto& [i, cs] : enumerate(cluster_triangles(
+        for (const auto& [i, cs] : enumerate(cluster_triangles_by_grid(
             dcvas,
             cluster_center_by_grid<CompressedScenePos, ScenePos>(fixed_full<ScenePos, 3>(triangle_cluster_width)),
             *options.instance_name + "_split")))
         {
             instantiate_position_and_meshes(
-                "_triangle_cluster_" + std::to_string(triangle_cluster_width) + '_' + std::to_string(i),
+                std::format("_triangle_grid_cluster_{}_{}", triangle_cluster_width, i),
+                cs);
+        }
+    }
+    for (const auto& [max_triangle_count, dcvas] : triangle_cluster_count_groups(dcvas_node_bvh_triangles)) {
+        if (max_triangle_count == 0) {
+            std::stringstream sstr;
+            for (const auto& cva : dcvas) {
+                sstr << '"' << cva->meta.name << "\"\n";
+            }
+            throw std::runtime_error("Aggregate-mode is \"node_bvh_triangles\", \"max_triangle_count\" is zero:\n" + sstr.str());
+        }
+        for (const auto& [i, cs] : enumerate(cluster_triangles_by_bvh(
+            dcvas,
+            max_triangle_count,
+            *options.instance_name + "_split")))
+        {
+            instantiate_position_and_meshes(
+                std::format("_triangle_bvh_cluster_{}_{}", max_triangle_count, i),
                 cs);
         }
     }

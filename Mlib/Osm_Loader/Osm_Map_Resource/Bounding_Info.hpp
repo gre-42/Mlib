@@ -14,6 +14,7 @@ struct Node;
 
 struct BoundingInfo {
     BoundingInfo(
+        const AxisAlignedBoundingBox<CompressedScenePos, 2>& aabb,
         const std::vector<FixedArray<CompressedScenePos, 2>>& bounding_contour,
         const std::map<std::string, Node>& nodes,
         CompressedScenePos border_width_explicit,

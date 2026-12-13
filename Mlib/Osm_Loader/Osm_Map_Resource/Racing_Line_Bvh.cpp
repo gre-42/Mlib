@@ -1,11 +1,12 @@
 #include "Racing_Line_Bvh.hpp"
 #include <Mlib/Geometry/Primitives/Distance/Distance_Point_Line.hpp>
 #include <Mlib/Geometry/Primitives/Intersect_Lines.hpp>
+#include <Mlib/Scene_Config/Bvh_Config.hpp>
 
 using namespace Mlib;
 
 RacingLineBvh::RacingLineBvh()
-    : bvh_{ {(CompressedScenePos)100.f, (CompressedScenePos)100.f}, 10 }
+    : bvh_{ {(CompressedScenePos)100.f, (CompressedScenePos)100.f}, BVH_LEVELS_100 }
 {}
 
 void RacingLineBvh::insert(const RacingLineSegment& racing_line_segment) {

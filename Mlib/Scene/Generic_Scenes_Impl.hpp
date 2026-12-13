@@ -56,7 +56,7 @@ GuardedIterable<typename GenericScenes<TScene>::map_type::iterator, std::shared_
     if (shutting_down()) {
         verbose_abort(collection_name_ + "Shutting down");
     }
-    return { mutex_, unsafe_begin(), unsafe_end() };
+    return { mutex_, generic_scenes_ };
 }
 
 template <class TScene>
@@ -66,7 +66,7 @@ GuardedIterable<typename GenericScenes<TScene>::map_type::const_iterator, std::s
     if (shutting_down()) {
         verbose_abort(collection_name_ + "Shutting down");
     }
-    return { mutex_, unsafe_begin(), unsafe_end() };
+    return { mutex_, generic_scenes_ };
 }
 
 template <class TScene>

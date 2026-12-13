@@ -3,6 +3,7 @@
 #include <Mlib/Memory/Recursive_Deletion.hpp>
 #include <Mlib/Os/Threads/Throwing_Lock_Guard.hpp>
 #include <Mlib/Os/Threads/Unlock_Guard.hpp>
+#include <Mlib/Scene_Config/Bvh_Config.hpp>
 #include <Mlib/Scene_Graph/Containers/Scene.hpp>
 #include <Mlib/Scene_Graph/Elements/Scene_Node.hpp>
 #include <iostream>
@@ -23,7 +24,7 @@ RootNodes::RootNodes(const DanglingBaseClassRef<Scene>& scene)
     : scene_{ scene }
     , invisible_static_nodes_{ "Invisible static nodes" }
     , default_nodes_map_{ "Default nodes" }
-    , small_static_nodes_bvh_{ fixed_full<ScenePos, 3>(5), 12 }
+    , small_static_nodes_bvh_{ fixed_full<ScenePos, 3>(5), BVH_LEVELS_5 }
     , node_container_{ "Node container" }
     , emptying_trash_can_{ false }
 {}

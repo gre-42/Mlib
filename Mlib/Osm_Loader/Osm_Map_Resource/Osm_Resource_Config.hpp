@@ -102,6 +102,7 @@ struct OsmResourceConfig {
     double zonemap_multiplier = 1.;
     float zonemap_jitter = 0.9f;
     double zonemap_step_size = 4.;
+    uint32_t max_triangle_count = 0;
     float sparse_triangle_cluster_width = 0.f;
     float medium_triangle_cluster_width = 0.f;
     float dense_triangle_cluster_width = 0.f;

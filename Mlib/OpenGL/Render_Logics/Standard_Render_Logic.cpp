@@ -19,7 +19,7 @@ StandardRenderLogic::StandardRenderLogic(
     RenderLogic& child_logic,
     const FixedArray<float, 3>& background_color,
     ClearMode clear_mode)
-    : scene_{ scene }
+    : scene_{ scene, CURRENT_SOURCE_LOCATION }
     , child_logic_{ child_logic }
     , background_color_{ background_color }
     , clear_mode_{ clear_mode }
@@ -112,7 +112,13 @@ void StandardRenderLogic::render_with_setup(
 
         RenderConfigGuard rcg{ render_config, frame_id.external_render_pass.pass };
 
-        scene_.render(
+        if (scene_ == nullptr) {
+            throw std::runtime_error("Attempt to render a null scene");
+        }
+        if (scene_->shutting_down()) {
+            throw std::runtime_error("Attempt to render scene that is shutting down");
+        }
+        scene_->render(
             setup.vp,
             setup.iv,
             setup.camera_node,
@@ -153,4 +159,8 @@ void StandardRenderLogic::print(std::ostream& ostr, size_t depth) const {
 void StandardRenderLogic::set_background_color(const FixedArray<float, 3>& color) {
     std::scoped_lock lock{ mutex_ };
     background_color_ = color;
+}
+
+void StandardRenderLogic::clear_scene() {
+    scene_ = nullptr;
 }

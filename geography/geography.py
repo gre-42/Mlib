@@ -65,3 +65,9 @@ def latitude_longitude_2_meters_mapping(
     result.R[:, 1] = latitude_longitude_2_meters(
         0, 1, latitude0, longitude0) - result.t
     return result
+
+
+def meters_2_latitude_longitude_mapping(
+        latitude0: float,
+        longitude0: float) -> TransformationMatrix:
+    return latitude_longitude_2_meters_mapping(latitude0, longitude0).inverse

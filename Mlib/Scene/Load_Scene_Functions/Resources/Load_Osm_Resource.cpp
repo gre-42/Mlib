@@ -166,6 +166,7 @@ DECLARE_ARGUMENT(zonemap_multiplier);
 DECLARE_ARGUMENT(zonemap_jitter);
 DECLARE_ARGUMENT(zonemap_step_size);
 DECLARE_ARGUMENT(zone_resource_names);
+DECLARE_ARGUMENT(max_triangle_count);
 DECLARE_ARGUMENT(sparse_triangle_cluster_width);
 DECLARE_ARGUMENT(medium_triangle_cluster_width);
 DECLARE_ARGUMENT(dense_triangle_cluster_width);
@@ -769,6 +770,9 @@ static void load_osm_resource(const LoadSceneJsonUserFunctionArgs& args) {
         }
         if (args.arguments.contains_non_null(KnownArgs::zone_resource_names)) {
             config.zone_resource_names = args.arguments.at_vector<std::string>(KnownArgs::zone_resource_names, parse_resource_name_func);
+        }
+        if (args.arguments.contains_non_null(KnownArgs::max_triangle_count)) {
+            config.max_triangle_count = args.arguments.at<uint32_t>(KnownArgs::max_triangle_count);
         }
         if (args.arguments.contains_non_null(KnownArgs::sparse_triangle_cluster_width)) {
             config.sparse_triangle_cluster_width = args.arguments.at<float>(KnownArgs::sparse_triangle_cluster_width);

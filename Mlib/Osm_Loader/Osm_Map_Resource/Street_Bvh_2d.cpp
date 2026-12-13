@@ -2,11 +2,12 @@
 #include <Mlib/Geometry/Colored_Vertex.hpp>
 #include <Mlib/Geometry/Primitives/Point_Triangle_Intersection.hpp>
 #include <Mlib/Geometry/Triangle_Is_Right_Handed.hpp>
+#include <Mlib/Scene_Config/Bvh_Config.hpp>
 
 using namespace Mlib;
 
 StreetBvh2d::StreetBvh2d(const std::list<FixedArray<ColoredVertex<CompressedScenePos>, 3>>& triangles)
-    : bvh_{ {(CompressedScenePos)100.f, (CompressedScenePos)100.f}, 10 }
+    : bvh_{ {(CompressedScenePos)100.f, (CompressedScenePos)100.f}, BVH_LEVELS_100 }
 {
     for (const auto& t : triangles) {
         Triangle2d tri{

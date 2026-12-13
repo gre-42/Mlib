@@ -9,6 +9,7 @@
 #include <Mlib/Geometry/Primitives/Bvh.hpp>
 #include <Mlib/Math/Transformation/Translation_Matrix.hpp>
 #include <Mlib/OpenGL/Yield.hpp>
+#include <Mlib/Scene_Config/Bvh_Config.hpp>
 #include <Mlib/Scene_Config/Scene_Graph_Config.hpp>
 #include <Mlib/Scene_Graph/Culling/Visibility_Check.hpp>
 #include <Mlib/Scene_Graph/Elements/Rendering_Strategies.hpp>
@@ -155,7 +156,7 @@ void RenderableTriangleSampler::append_sorted_instances_to_queue(
     {
         auto it = bvhs.find(&terrain_style);
         if (it == bvhs.end()) {
-            auto ins = bvhs.try_emplace(&terrain_style, fixed_full<CompressedScenePos, 3>(CompressedScenePos(0.3 * scale_)), 17);
+            auto ins = bvhs.try_emplace(&terrain_style, fixed_full<CompressedScenePos, 3>(CompressedScenePos(0.3 * scale_)), BVH_LEVELS_01);
             if (!ins.second) {
                 verbose_abort("Internal error, could not insert BVH");
             }

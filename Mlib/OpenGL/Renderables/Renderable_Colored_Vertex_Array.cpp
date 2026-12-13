@@ -206,7 +206,7 @@ RenderableColoredVertexArray::RenderableColoredVertexArray(
                         }
                     } else if (
                         (meta.material.aggregate_mode != AggregateMode::NODE_OBJECT) &&
-                        (meta.material.aggregate_mode != AggregateMode::NODE_TRIANGLES))
+                        (meta.material.aggregate_mode != AggregateMode::NODE_GRID_TRIANGLES))
                     {
                         throw std::runtime_error("Unknown aggregate mode: \"" + meta.name.full_name() + '"');
                     }

@@ -4,6 +4,7 @@
 #include <Mlib/Math/Orderable_Fixed_Array.hpp>
 #include <Mlib/Os/Io/Safe_Archiver.hpp>
 #include <compare>
+#include <cstddef>
 
 namespace Mlib {
 
@@ -11,6 +12,7 @@ struct Morphology {
     PhysicsMaterial physics_material = PhysicsMaterial::NONE;
     SquaredStepDistances center_distances2 = default_step_distances2;
     float max_triangle_distance = INFINITY;
+    uint32_t max_triangle_count = 0;
     float object_cluster_width = 0.f;
     float triangle_cluster_width = 0.f;
     std::partial_ordering operator <=> (const Morphology&) const = default;

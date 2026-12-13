@@ -10,11 +10,12 @@
 #include <Mlib/Math/Abs.hpp>
 #include <Mlib/Math/Max.hpp>
 #include <Mlib/Math/Min.hpp>
+#include <Mlib/Scene_Config/Bvh_Config.hpp>
 
 using namespace Mlib;
 
 GroundBvh::GroundBvh()
-    : bvh_{ {(CompressedScenePos)100.f, (CompressedScenePos)100.f}, 10 }
+    : bvh_{ {(CompressedScenePos)100.f, (CompressedScenePos)100.f}, BVH_LEVELS_100 }
 {}
 
 GroundBvh::~GroundBvh() = default;

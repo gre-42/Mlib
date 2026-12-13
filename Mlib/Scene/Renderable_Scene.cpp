@@ -139,6 +139,7 @@ RenderableScene::RenderableScene(
             physics_scene_->physics_engine_.remove_external_force_provider(*key_bindings_);
         }
         render_logics_.remove(physics_scene_->render_logics_);
+        standard_render_logic_->clear_scene();
         counter_user_.reset();
         physics_scene_ = nullptr;
     }, CURRENT_SOURCE_LOCATION);

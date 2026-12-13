@@ -160,12 +160,12 @@ OsmTriangleLists::OsmTriangleLists(
                 .occluded_pass = ExternalRenderPassType::LIGHTMAP_BLACK_NODE,
                 .occluder_pass = ExternalRenderPassType::NONE,
                 .skidmarks = terrain_type_skidmarks(config.terrain_materials, tt),
-                .aggregate_mode = AggregateMode::NODE_TRIANGLES,
+                .aggregate_mode = AggregateMode::NODE_BVH_TRIANGLES,
                 .shading = terrain_type_specularity(config.terrain_materials, tt, config),
                 .draw_distance_noperations = 1000}.compute_color_mode(),
             Morphology{
                 .physics_material = BASE_VISIBLE_GROUND_MATERIAL | physics_meta_material(config.terrain_materials, tt),
-                .triangle_cluster_width = config.medium_triangle_cluster_width
+                .max_triangle_count = config.max_triangle_count
             },
             ModifierBacklog{}));
         tl_terrain_visuals.insert(tt, std::make_shared<TriangleList<CompressedScenePos>>(
@@ -178,12 +178,12 @@ OsmTriangleLists::OsmTriangleLists(
                 .occluded_pass = ExternalRenderPassType::LIGHTMAP_BLACK_NODE,
                 .occluder_pass = ExternalRenderPassType::NONE,
                 .skidmarks = terrain_type_skidmarks(config.terrain_materials, tt),
-                .aggregate_mode = AggregateMode::NODE_TRIANGLES,
+                .aggregate_mode = AggregateMode::NODE_BVH_TRIANGLES,
                 .shading = terrain_type_specularity(config.terrain_materials, tt, config),
                 .draw_distance_noperations = 1000}.compute_color_mode(),
             Morphology{
                 .physics_material = PhysicsMaterial::ATTR_VISIBLE,
-                .triangle_cluster_width = config.medium_triangle_cluster_width
+                .max_triangle_count = config.max_triangle_count
             },
             ModifierBacklog{}));
         tl_terrain_extrusion.insert(tt, std::make_shared<TriangleList<CompressedScenePos>>(
@@ -196,7 +196,7 @@ OsmTriangleLists::OsmTriangleLists(
                 .occluded_pass = ExternalRenderPassType::LIGHTMAP_BLACK_NODE,
                 .occluder_pass = ExternalRenderPassType::NONE,
                 .skidmarks = terrain_type_skidmarks(config.terrain_materials, tt),
-                .aggregate_mode = AggregateMode::NODE_TRIANGLES,
+                .aggregate_mode = AggregateMode::NODE_GRID_TRIANGLES,
                 .shading = terrain_type_specularity(config.terrain_materials, tt, config),
                 .draw_distance_noperations = 1000}.compute_color_mode(),
             Morphology{
@@ -246,7 +246,7 @@ OsmTriangleLists::OsmTriangleLists(
                 .occluded_pass = (tpe != RoadType::WALL) ? ExternalRenderPassType::LIGHTMAP_BLACK_NODE : ExternalRenderPassType::LIGHTMAP_BLOBS,
                 .occluder_pass = (tpe != RoadType::WALL) ? ExternalRenderPassType::NONE : ExternalRenderPassType::LIGHTMAP_BLACK_NODE,
                 .skidmarks = material_skidmarks(pmit->second),
-                .aggregate_mode = AggregateMode::NODE_TRIANGLES,
+                .aggregate_mode = AggregateMode::NODE_GRID_TRIANGLES,
                 .shading = material_shading(pmit->second, config.shading_factors),
                 .draw_distance_noperations = 1000}.compute_color_mode(),
             Morphology{
@@ -305,7 +305,7 @@ OsmTriangleLists::OsmTriangleLists(
                             .skidmarks = material_skidmarks(physics_material),
                             // .wrap_mode_s = (road_properties.type != RoadType::WALL) && (road_style.uvx <= 1) ? WrapMode::CLAMP_TO_EDGE : WrapMode::REPEAT,
                             // depth-func==equal requires aggregation, because the terrain is also aggregated.
-                            .aggregate_mode = AggregateMode::NODE_TRIANGLES,
+                            .aggregate_mode = AggregateMode::NODE_GRID_TRIANGLES,
                             .shading = material_shading(physics_material, config.shading_factors),
                             // .reflect_only_y = true,
                             .draw_distance_noperations = 1000}.compute_color_mode(),
@@ -351,7 +351,7 @@ OsmTriangleLists::OsmTriangleLists(
                     .occluder_pass = ExternalRenderPassType::NONE,
                     // .wrap_mode_s = (road_style.uvx <= 1) ? WrapMode::CLAMP_TO_EDGE : WrapMode::REPEAT,
                     // depth-func==equal requires aggregation, because the terrain is also aggregated.
-                    .aggregate_mode = AggregateMode::NODE_TRIANGLES,
+                    .aggregate_mode = AggregateMode::NODE_GRID_TRIANGLES,
                     .shading = material_shading(RawShading::MUD, config.shading_factors),
                     // .reflect_only_y = true,
                     .draw_distance_noperations = 1000}.compute_color_mode(),
@@ -384,7 +384,7 @@ OsmTriangleLists::OsmTriangleLists(
                 .occluder_pass = (tpe != RoadType::WALL) ? ExternalRenderPassType::NONE : ExternalRenderPassType::LIGHTMAP_BLACK_NODE,
                 .skidmarks = material_skidmarks(pmit->second),
                 // .wrap_mode_s = curb_wrap_mode_s,
-                .aggregate_mode = AggregateMode::NODE_TRIANGLES,
+                .aggregate_mode = AggregateMode::NODE_GRID_TRIANGLES,
                 .shading = material_shading((config.extrude_curb_amount == (CompressedScenePos)0. && tpe != RoadType::WALL) ? RawShading::CURB : RawShading::DEFAULT, config.shading_factors),
                 .draw_distance_noperations = 1000}.compute_color_mode(),
             Morphology{
@@ -411,7 +411,7 @@ OsmTriangleLists::OsmTriangleLists(
                 .occluded_pass = (tpe != RoadType::WALL) ? ExternalRenderPassType::LIGHTMAP_BLACK_NODE : ExternalRenderPassType::LIGHTMAP_BLOBS,
                 .occluder_pass = (tpe != RoadType::WALL) ? ExternalRenderPassType::NONE : ExternalRenderPassType::LIGHTMAP_BLACK_NODE,
                 .skidmarks = material_skidmarks(pmit->second),
-                .aggregate_mode = AggregateMode::NODE_TRIANGLES,
+                .aggregate_mode = AggregateMode::NODE_GRID_TRIANGLES,
                 .shading = material_shading((tpe != RoadType::WALL) ? RawShading::CURB : RawShading::DEFAULT, config.shading_factors),
                 .draw_distance_noperations = 1000}.compute_color_mode(),
             Morphology{
@@ -438,7 +438,7 @@ OsmTriangleLists::OsmTriangleLists(
                 .occluded_pass = ExternalRenderPassType::LIGHTMAP_BLACK_NODE,
                 .occluder_pass = ExternalRenderPassType::NONE,
                 // .wrap_mode_s = curb_wrap_mode_s,
-                .aggregate_mode = AggregateMode::NODE_TRIANGLES,
+                .aggregate_mode = AggregateMode::NODE_GRID_TRIANGLES,
                 .shading = material_shading(RawShading::DEFAULT, config.shading_factors),
                 .draw_distance_noperations = 1000}.compute_color_mode(),
             Morphology{
@@ -467,7 +467,7 @@ OsmTriangleLists::OsmTriangleLists(
                 // .wrap_mode_s = WrapMode::CLAMP_TO_EDGE,
                 // .wrap_mode_t = WrapMode::REPEAT,
                 // depth-func==equal requires aggregation, because the terrain is also aggregated.
-                .aggregate_mode = AggregateMode::NODE_TRIANGLES,
+                .aggregate_mode = AggregateMode::NODE_GRID_TRIANGLES,
                 .shading = material_shading(RawShading::DEFAULT, config.shading_factors),
                 .draw_distance_noperations = 1000}.compute_color_mode(),
             Morphology{
@@ -496,7 +496,7 @@ OsmTriangleLists::OsmTriangleLists(
                 #endif
                 .occluded_pass = ExternalRenderPassType::LIGHTMAP_BLACK_NODE,
                 .occluder_pass = ExternalRenderPassType::NONE,
-                .aggregate_mode = AggregateMode::NODE_TRIANGLES,
+                .aggregate_mode = AggregateMode::NODE_GRID_TRIANGLES,
                 .shading = material_shading(RawShading::DEFAULT, config.shading_factors),
                 .draw_distance_noperations = 1000}.compute_color_mode(),
             Morphology{
@@ -525,7 +525,7 @@ OsmTriangleLists::OsmTriangleLists(
                 #endif
                 .occluded_pass = ExternalRenderPassType::LIGHTMAP_BLACK_NODE,
                 .occluder_pass = ExternalRenderPassType::NONE,
-                .aggregate_mode = AggregateMode::NODE_TRIANGLES,
+                .aggregate_mode = AggregateMode::NODE_GRID_TRIANGLES,
                 .shading = material_shading(RawShading::DEFAULT, config.shading_factors),
                 .draw_distance_noperations = 1000}.compute_color_mode(),
             Morphology{
@@ -541,7 +541,7 @@ OsmTriangleLists::OsmTriangleLists(
                 #endif
                 .occluded_pass = ExternalRenderPassType::LIGHTMAP_BLACK_NODE,
                 .occluder_pass = ExternalRenderPassType::NONE,
-                .aggregate_mode = AggregateMode::NODE_TRIANGLES,
+                .aggregate_mode = AggregateMode::NODE_GRID_TRIANGLES,
                 .shading = material_shading(RawShading::DEFAULT, config.shading_factors),
                 .draw_distance_noperations = 1000}.compute_color_mode(),
             Morphology{
@@ -598,7 +598,7 @@ OsmTriangleLists::OsmTriangleLists(
                     .textures_color = blend_textures_color,
                     .textures_alpha = blend_textures_alpha,
                     .skidmarks = material_skidmarks(PhysicsMaterial::SURFACE_BASE_WATER),
-                    .aggregate_mode = AggregateMode::NODE_TRIANGLES,
+                    .aggregate_mode = AggregateMode::NODE_GRID_TRIANGLES,
                     .has_animated_textures = (config.water->animation_duration != std::chrono::steady_clock::duration{0}),
                     .shading = material_shading(RawShading::DEFAULT, config.shading_factors),
                     .draw_distance_noperations = 1000}.compute_color_mode(),

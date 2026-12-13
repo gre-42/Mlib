@@ -1,5 +1,6 @@
 #pragma once
 #include <Mlib/Array/Fixed_Array.hpp>
+#include <Mlib/Memory/Dangling_Base_Class.hpp>
 #include <Mlib/OpenGL/Render_Logic.hpp>
 #include <Mlib/Os/Threads/Fast_Mutex.hpp>
 #include <mutex>
@@ -33,8 +34,9 @@ public:
     virtual void print(std::ostream& ostr, size_t depth) const override;
 
     void set_background_color(const FixedArray<float, 3>& color);
+    void clear_scene();
 private:
-    const Scene& scene_;
+    DanglingBaseClassPtr<const Scene> scene_;
     RenderLogic& child_logic_;
     FixedArray<float, 3> background_color_;
     ClearMode clear_mode_;

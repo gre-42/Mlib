@@ -5,6 +5,7 @@
 #include <Mlib/Initialization/Default_Uninitialized_Vector.hpp>
 #include <Mlib/Iterator/Enumerate.hpp>
 #include <Mlib/Math/Fixed_Math.hpp>
+#include <Mlib/Scene_Config/Bvh_Config.hpp>
 #include <Mlib/Scene_Config/Scene_Precision.hpp>
 
 namespace Mlib {
@@ -17,7 +18,7 @@ public:
         size_t index;
     };
     EdgeIntersectionVisitor()
-        : bvh_{ {(CompressedScenePos)100., (CompressedScenePos)100.}, 10 }
+        : bvh_{ {(CompressedScenePos)100., (CompressedScenePos)100.}, BVH_LEVELS_100 }
     {}
     template <class TVisitor>
     bool add(const Edge& edge, size_t index, const TVisitor& visitor) {

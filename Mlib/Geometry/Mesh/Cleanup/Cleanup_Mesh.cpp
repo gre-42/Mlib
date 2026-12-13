@@ -5,12 +5,13 @@
 #include <Mlib/Geometry/Mesh/Colored_Vertex_Array.hpp>
 #include <Mlib/Geometry/Physics_Material.hpp>
 #include <Mlib/Os/Threads/Malloc_Map.hpp>
+#include <Mlib/Scene_Config/Bvh_Config.hpp>
 
 using namespace Mlib;
 
 template <class TPos>
 CleanupMesh<TPos>::CleanupMesh()
-    : bvh_{ FixedArray<TPos, 3>{(TPos)0.1f, (TPos)0.1f, (TPos)0.1f}, 17 }
+    : bvh_{ FixedArray<TPos, 3>{(TPos)0.1f, (TPos)0.1f, (TPos)0.1f}, BVH_LEVELS_01 }
 {}
 
 template <class TPos>
