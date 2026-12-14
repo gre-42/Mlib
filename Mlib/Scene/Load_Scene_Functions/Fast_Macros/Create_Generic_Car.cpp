@@ -52,6 +52,7 @@ DECLARE_ARGUMENT(if_with_graphics);
 DECLARE_ARGUMENT(if_with_physics);
 DECLARE_ARGUMENT(if_car_body_renderable_style);
 DECLARE_ARGUMENT(if_damageable);
+DECLARE_ARGUMENT(waiting_for_initial_position);
 DECLARE_ARGUMENT(color);
 DECLARE_ARGUMENT(parking_brake_pulled);
 DECLARE_ARGUMENT(velocity);
@@ -389,6 +390,9 @@ void CreateGenericCar::execute(const JsonView& args)
                         .limit_sources = LimitSources::NONE,
                         .geographic_coordinates = nullptr,
                         .flags = RigidBodyVehicleFlags::NONE,
+                        .flags_local = args.at<bool>(KnownArgs::waiting_for_initial_position)
+                            ? RigidBodyVehicleFlagsLocal::WAITING_FOR_INITIAL_POSITION
+                            : RigidBodyVehicleFlagsLocal::NONE,
                         .waypoint_dy = (CompressedScenePos)0.f,
                         .hitboxes = std::nullopt,
                         .hitbox_filter = ColoredVertexArrayFilter{

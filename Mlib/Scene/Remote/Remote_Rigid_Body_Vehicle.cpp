@@ -140,6 +140,7 @@ DanglingBaseClassPtr<RemoteRigidBodyVehicle> RemoteRigidBodyVehicle::try_create_
                 initial[CarParameters::suffix] = reader.read_string<StringLengthType>("suffix");
                 initial[CarParameters::if_car_body_renderable_style] = reader.read_bool_bit("if_car_body_renderable_style");
                 initial[CarParameters::if_damageable] = reader.read_bool_bit("if_damageable");
+                initial[CarParameters::waiting_for_initial_position] = true;
                 initial[CarParameters::parking_brake_pulled] = reader.read_bool_bit("parking_brake_pulled");
                 initial[CarParameters::color] = reader.read_binary<EFixedArray<float, 3>>("color");
                 initial[CarParameters::velocity] = reader.read_binary<EFixedArray<float, 3>>("velocity");
@@ -157,6 +158,7 @@ DanglingBaseClassPtr<RemoteRigidBodyVehicle> RemoteRigidBodyVehicle::try_create_
                 initial[AvatarParameters::suffix] = reader.read_string<StringLengthType>("suffix");
                 initial[AvatarParameters::if_human_style] = reader.read_bool_bit("if_human_style");
                 initial[AvatarParameters::if_damageable] = reader.read_bool_bit("if_damageable");
+                initial[AvatarParameters::waiting_for_initial_position] = true;
                 initial[AvatarParameters::parking_brake_pulled] = reader.read_bool_bit("parking_brake_pulled");
                 initial[AvatarParameters::color] = reader.read_binary<EFixedArray<float, 3>>("color");
                 initial[AvatarParameters::velocity] = reader.read_binary<EFixedArray<float, 3>>("velocity");

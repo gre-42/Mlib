@@ -155,7 +155,8 @@ bool Bystanders::spawn_for_vip(
         if (spawner_.try_spawn_at_spawn_point(
             spawner,
             n.sp->trafo,
-            AxisAlignedBoundingBox<CompressedScenePos, 3>::zero()))
+            AxisAlignedBoundingBox<CompressedScenePos, 3>::zero(),
+            PositionValidity::VALID))
         {
             if (spotted) {
                 spawner.notify_spotted_by_vip();

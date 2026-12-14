@@ -40,6 +40,7 @@ DECLARE_ARGUMENT(asset_id);
 DECLARE_ARGUMENT(included_names);
 DECLARE_ARGUMENT(excluded_names);
 DECLARE_ARGUMENT(flags);
+DECLARE_ARGUMENT(waiting_for_initial_position);
 DECLARE_ARGUMENT(waypoint_dy);
 }
 
@@ -64,6 +65,9 @@ void CreateRigidDisk::execute(const LoadSceneJsonUserFunctionArgs& args) const
         limit_sources_from_string(args.arguments.at<std::string>(KnownArgs::limit_sources)),
         scene_node_resources.get_geographic_mapping(VariableAndHash<std::string>{"world"}),
         rigid_body_vehicle_flags_from_string(args.arguments.at<std::string>(KnownArgs::flags, "none")),
+        args.arguments.at<bool>(KnownArgs::waiting_for_initial_position, false)
+            ? RigidBodyVehicleFlagsLocal::WAITING_FOR_INITIAL_POSITION
+            : RigidBodyVehicleFlagsLocal::NONE,
         CompressedScenePos::from_float_safe(args.arguments.at<ScenePos>(KnownArgs::waypoint_dy, 0.f) * meters),
         args.arguments.try_at_non_null(KnownArgs::hitboxes),
         ColoredVertexArrayFilter{
@@ -91,6 +95,7 @@ DanglingBaseClassRef<RigidBodyVehicle> CreateRigidDisk::operator () (const Creat
         pl,
         args.geographic_coordinates);
     rb->flags_ = args.flags;
+    rb->flags_local_ = args.flags_local;
     rb->set_waypoint_ofs(args.waypoint_dy);
     std::list<std::shared_ptr<ColoredVertexArray<float>>> s_hitboxes;
     std::list<std::shared_ptr<ColoredVertexArray<CompressedScenePos>>> d_hitboxes;

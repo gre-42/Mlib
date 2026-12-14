@@ -9,6 +9,7 @@ DECLARE_ARGUMENT(if_with_graphics);
 DECLARE_ARGUMENT(if_with_physics);
 DECLARE_ARGUMENT(if_car_body_renderable_style);
 DECLARE_ARGUMENT(if_damageable);
+DECLARE_ARGUMENT(waiting_for_initial_position);
 DECLARE_ARGUMENT(color);
 DECLARE_ARGUMENT(parking_brake_pulled);
 DECLARE_ARGUMENT(velocity);

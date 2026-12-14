@@ -1,6 +1,5 @@
 #include "Download_As_Stb_Image.hpp"
 #include <Mlib/Images/Flip_Mode.hpp>
-#include <Mlib/Images/Revert_Axis.hpp>
 #include <Mlib/Memory/Destruction_Guard.hpp>
 #include <Mlib/OpenGL/CHK.hpp>
 #include <stb_cpp/stb_image_load.hpp>
@@ -40,10 +39,10 @@ StbInfo<uint8_t> Mlib::download_as_stb_image(
     CHK(glReadPixels(0, 0, width, height, format, GL_UNSIGNED_BYTE, res.flat_begin()));
     // Unbinding is done by the "DestructionGuard" above.
     if (any(flip_mode & FlipMode::HORIZONTAL)) {
-        res.ref() = reverted_axis(res, 1);
+        res.ref() = res.reversed(1);
     }
     if (any(flip_mode & FlipMode::VERTICAL)) {
-        res.ref() = reverted_axis(res, 0);
+        res.ref() = res.reversed(0);
     }
     auto result = StbInfo<uint8_t>(
         integral_cast<int>(width),
@@ -71,10 +70,10 @@ Array<float> Mlib::color_to_array(
     CHK(glReadPixels(0, 0, width, height, format, GL_FLOAT, res.flat_begin()));
     // Unbinding is done by the "DestructionGuard" above.
     if (any(flip_mode & FlipMode::HORIZONTAL)) {
-        res.ref() = reverted_axis(res, 1);
+        res.ref() = res.reversed(1);
     }
     if (any(flip_mode & FlipMode::VERTICAL)) {
-        res.ref() = reverted_axis(res, 0);
+        res.ref() = res.reversed(0);
     }
     return res;
 }
@@ -90,10 +89,10 @@ Array<float> Mlib::depth_to_array(
     DestructionGuard g{[](){CHK(glBindFramebuffer(GL_FRAMEBUFFER, 0));}};
     CHK(glReadPixels(0, 0, width, height, GL_DEPTH_COMPONENT, GL_FLOAT, res->flat_begin()));
     if (any(flip_mode & FlipMode::HORIZONTAL)) {
-        res.ref() = reverted_axis(res, 1);
+        res.ref() = res.reversed(1);
     }
     if (any(flip_mode & FlipMode::VERTICAL)) {
-        res.ref() = reverted_axis(res, 0);
+        res.ref() = res.reversed(0);
     }
     return res;
 }

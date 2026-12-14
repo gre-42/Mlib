@@ -1,5 +1,4 @@
 #include "Renderer.hpp"
-#include <Mlib/Images/Revert_Axis.hpp>
 #include <Mlib/Images/Vectorial_Pixels.hpp>
 #include <Mlib/Layout/Layout_Constraint_Parameters.hpp>
 #include <Mlib/Math/Bounded_Atomic_Dec_Equals_Zero.hpp>
@@ -118,7 +117,7 @@ void Renderer::render(RenderLogic& logic, const SceneGraphConfig& scene_graph_co
                 VectorialPixels<float, 3> vp{ ArrayShape{size_t(height), size_t(width)} };
                 CHK(glReadPixels(0, 0, width, height, GL_RGB, GL_FLOAT, vp->flat_iterable().begin()));
                 window_.request_close();
-                *render_results_->output = reverted_axis(vp.to_array(), 1);
+                *render_results_->output = vp.to_array().reversed(1);
             }
             if ((render_results_ != nullptr) && !render_results_->outputs.empty()) {
                 window_.request_close();

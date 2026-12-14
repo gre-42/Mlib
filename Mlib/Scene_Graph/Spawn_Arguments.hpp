@@ -9,7 +9,10 @@ enum class SpawnAction {
     DRY_RUN,
     DO_IT
 };
-
+enum class PositionValidity {
+    VALID,
+    INVALID,
+};
 template <class TDir, class TPos, size_t n>
 class TransformationMatrix;
 template <class TData, size_t tndim>
@@ -20,6 +23,7 @@ struct GeometrySpawnArguments {
     const TransformationMatrix<SceneDir, CompressedScenePos, 3>& spawn_point;
     const AxisAlignedBoundingBox<CompressedScenePos, 3>& swept_aabb;
     const RigidBodyVehicle* ignored;
+    PositionValidity position_validity;
     SpawnAction action;
 };
 

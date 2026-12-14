@@ -38,7 +38,9 @@ void EnterOrExitVehicle::execute(const LoadSceneJsonUserFunctionArgs& args)
     auto seat = args.arguments.at<std::string>(KnownArgs::seat);
     player->set_next_vehicle(destination, destination.get_primary_scene_vehicle().get(), seat);
     if (!game_logic->vehicle_changer.change_vehicle(player->vehicle_spawner().get(), physics_engine.config(), dynamic_world.get_time())) {
-        throw std::runtime_error("Player \"" + *player_name + "\" could not enter \"" + *destination_name + '"');
+        throw std::runtime_error(std::format(
+            "Player \"{}\" could not enter \"{}\"",
+            *player_name, *destination_name));
     }
 }
 

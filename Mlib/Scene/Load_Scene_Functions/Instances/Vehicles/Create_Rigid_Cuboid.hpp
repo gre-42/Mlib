@@ -4,6 +4,7 @@
 #include <Mlib/Hashing/Variable_And_Hash.hpp>
 #include <Mlib/Memory/Dangling_Base_Class.hpp>
 #include <Mlib/Physics/Rigid_Body/Rigid_Body_Vehicle_Flags.hpp>
+#include <Mlib/Physics/Rigid_Body/Rigid_Body_Vehicle_Flags_Local.hpp>
 #include <Mlib/Scene/Load_Physics_Scene_Instance_Function.hpp>
 #include <Mlib/Scene_Config/Scene_Precision.hpp>
 #include <cstddef>
@@ -32,6 +33,7 @@ struct CreateRigidCuboidArgs {
     LimitSources limit_sources;
     const TransformationMatrix<double, double, 3>* geographic_coordinates;
     RigidBodyVehicleFlags flags = RigidBodyVehicleFlags::NONE;
+    RigidBodyVehicleFlagsLocal flags_local = RigidBodyVehicleFlagsLocal::NONE;
     CompressedScenePos waypoint_dy = (CompressedScenePos)0.f;
     std::optional<VariableAndHash<std::string>> hitboxes;
     ColoredVertexArrayFilter hitbox_filter;

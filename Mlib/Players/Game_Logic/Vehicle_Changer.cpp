@@ -3,6 +3,7 @@
 #include <Mlib/Math/Fixed_Rodrigues.hpp>
 #include <Mlib/Os/Threads/Throwing_Lock_Guard.hpp>
 #include <Mlib/Physics/Rigid_Body/Rigid_Body_Vehicle.hpp>
+#include <Mlib/Physics/Rigid_Body/Rigid_Body_Vehicle_Flags_Local.hpp>
 #include <Mlib/Players/Advance_Times/Player.hpp>
 #include <Mlib/Players/Containers/Vehicle_Spawners.hpp>
 #include <Mlib/Players/Scene_Vehicle/Externals_Mode.hpp>
@@ -143,7 +144,7 @@ bool VehicleChanger::enter_vehicle(
         auto swept_aabb = AxisAlignedBoundingBox<CompressedScenePos, 3>::from_min_max(
             { zero, zero, zero },
             { zero, zero, (CompressedScenePos)a_rb_old->door_distance_ });
-        if (!b.try_spawn({b_new_trafo.casted<SceneDir, CompressedScenePos>(), swept_aabb, &a_rb_old.get(), SpawnAction::DRY_RUN})) {
+        if (!b.try_spawn({b_new_trafo.casted<SceneDir, CompressedScenePos>(), swept_aabb, &a_rb_old.get(), PositionValidity::VALID, SpawnAction::DRY_RUN})) {
             return false;
         }
         if (a_rb_old->passengers_.erase(a.get_primary_scene_vehicle()->rb().ptr()) != 1) {
@@ -160,6 +161,7 @@ bool VehicleChanger::enter_vehicle(
             1.f,
             SceneTime::initial(time));
         b_rb->activate_avatar();
+        b_rb->flags_local_ &= ~RigidBodyVehicleFlagsLocal::WAITING_FOR_INITIAL_POSITION_OR_VELOCITY;
         a_rb_old->park_vehicle();
     } else {
         a_rb_old->deactivate_avatar();

@@ -33,6 +33,7 @@ DECLARE_ARGUMENT(y_offset);
 
 namespace KnownLet {
 BEGIN_ARGUMENT_LIST;
+DECLARE_ARGUMENT(waiting_for_initial_position);
 DECLARE_ARGUMENT(human_node_position);
 DECLARE_ARGUMENT(human_node_angle_y);
 DECLARE_ARGUMENT(car_node_position);
@@ -86,7 +87,9 @@ void SetPreferredCarSpawner::execute(const LoadSceneJsonUserFunctionArgs& args)
             auto trafo = TransformationMatrix<float, ScenePos, 3>{
                 g.spawn_point.R,
                 funpack(g.spawn_point.t + dp)};
-            if (!cq.can_spawn_at(trafo, distancebox, g.swept_aabb, g.ignored)) {
+            if ((g.position_validity == PositionValidity::VALID) &&
+                !cq.can_spawn_at(trafo, distancebox, g.swept_aabb, g.ignored))
+            {
                 return false;
             }
             if (g.action == SpawnAction::DRY_RUN) {
@@ -101,6 +104,7 @@ void SetPreferredCarSpawner::execute(const LoadSceneJsonUserFunctionArgs& args)
             auto z = z3_from_3x3(trafo.R);
             auto rotation = matrix_2_tait_bryan_angles(g.spawn_point.R);
             nlohmann::json let{
+                {KnownLet::waiting_for_initial_position, (g.position_validity == PositionValidity::INVALID)},
                 {KnownLet::human_node_position, trafo.t / (ScenePos)meters},
                 {KnownLet::human_node_angle_y, z_to_yaw(z) / degrees},
                 {KnownLet::car_node_position, trafo.t / (ScenePos)meters},

@@ -27,6 +27,7 @@ template <class TDir, class TPos, size_t n>
 class TransformationMatrix;
 template <class TData, size_t tndim>
 class AxisAlignedBoundingBox;
+enum class PositionValidity;
 
 class Spawner {
     friend Bystanders;
@@ -51,7 +52,8 @@ public:
     bool try_spawn_at_spawn_point(
         VehicleSpawner& spawner,
         const TransformationMatrix<SceneDir, CompressedScenePos, 3>& sp,
-        const AxisAlignedBoundingBox<CompressedScenePos, 3>& swept_aabb);
+        const AxisAlignedBoundingBox<CompressedScenePos, 3>& swept_aabb,
+        PositionValidity position_validity);
 private:
     std::vector<SpawnPoint*> shuffled_spawn_points();
     std::vector<SpawnPoint> spawn_points_;

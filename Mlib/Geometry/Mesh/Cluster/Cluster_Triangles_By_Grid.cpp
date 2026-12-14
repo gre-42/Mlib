@@ -46,7 +46,7 @@ std::list<PositionAndMeshes<TPos>> Mlib::cluster_triangles_by_grid(
             }
             nelements += ccva->nelements();
         }
-        if (nelements > 1'000'000) {
+        if (nelements > 2'000'000) {
             for (const auto& [cva, nelements] : cva_nelements) {
                 lerr() << "Name: " << cva->meta.name.full_name() << ", #elements: " << nelements;
             }

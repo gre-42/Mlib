@@ -25,6 +25,7 @@ BEGIN_ARGUMENT_LIST;
 DECLARE_ARGUMENT(spawner);
 DECLARE_ARGUMENT(position);
 DECLARE_ARGUMENT(rotation);
+DECLARE_ARGUMENT(waiting_for_initial_position);
 }
 
 Spawn::Spawn(PhysicsScene& physics_scene)
@@ -41,9 +42,12 @@ void Spawn::execute(const LoadSceneJsonUserFunctionArgs& args)
             tait_bryan_angles_2_matrix(args.arguments.at<EFixedArray<SceneDir, 3>>(KnownArgs::rotation) * degrees),
             parse_position(args.arguments.at(KnownArgs::position), scene_node_resources)
         },
-        AxisAlignedBoundingBox<CompressedScenePos, 3>::zero()))
+        AxisAlignedBoundingBox<CompressedScenePos, 3>::zero(),
+        args.arguments.at<bool>(KnownArgs::waiting_for_initial_position, false)
+            ? PositionValidity::INVALID
+            : PositionValidity::VALID))
     {
-        throw std::runtime_error("Could not spawn \"" + *spawner_name + '"');
+        throw std::runtime_error(std::format("Could not spawn \"{}\"", *spawner_name));
     }
 }
 

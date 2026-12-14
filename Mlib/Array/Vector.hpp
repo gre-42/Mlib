@@ -3,6 +3,7 @@
 #include <Mlib/Os/Os.hpp>
 #include <cassert>
 #include <cstdlib>
+#include <format>
 #include <sstream>
 
 namespace Mlib {
@@ -29,10 +30,13 @@ public:
         if (debug_vector_allocation()) {
             linfo() << "Allocate vector. Size: " << size << ", alignment: " << alignment;
         }
+        if (alignment == 0) {
+            throw std::runtime_error("Alignment cannot be zero");
+        }
         if (alignment % alignof(UData) != 0) {
-            throw std::runtime_error((std::stringstream() << "Alignment is not a multiple of 'alignof'. " <<
-                "Alignment (must be a power of 2): " << alignment <<
-                ", alignof: " << alignof(UData)).str());
+            throw std::runtime_error(std::format(
+                "Alignment is not a multiple of 'alignof'. Alignment (must be a power of 2): {}, alignof: {}",
+                alignment, alignof(UData)));
         }
         data_ = (UData*) ::operator new[](size * sizeof(UData), alignment_);
         if constexpr (!std::is_trivially_constructible_v<UData>) {
@@ -65,8 +69,8 @@ public:
             if (debug_vector_allocation()) {
                 linfo() << "call dtors";
             }
-            for (size_t i = 0; i < size_; ++i) {
-                data_[i].~UData();
+            for (size_t i = size_; i > 0; --i) {
+                data_[i - 1].~UData();
             }
         }
         ::operator delete[](data_, alignment_);

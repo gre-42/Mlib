@@ -1316,7 +1316,8 @@ bool Player::try_reset_vehicle(
     if (!spawner_.try_spawn_at_spawn_point(
         *vs.get(),
         trafo.casted<SceneDir, CompressedScenePos>(),
-        AxisAlignedBoundingBox<CompressedScenePos, 3>::zero()))
+        AxisAlignedBoundingBox<CompressedScenePos, 3>::zero(),
+        PositionValidity::VALID))
     {
         if (vehicle_spawner_ != nullptr) {
             verbose_abort("Vehicle spawner not null after failed spawning");

@@ -1,6 +1,5 @@
 #include "Read_Pixels_Logic.hpp"
 #include <Mlib/Geometry/Cameras/Camera.hpp>
-#include <Mlib/Images/Revert_Axis.hpp>
 #include <Mlib/Images/StbImage3.hpp>
 #include <Mlib/Images/Vectorial_Pixels.hpp>
 #include <Mlib/Layout/Layout_Constraint_Parameters.hpp>
