@@ -178,12 +178,12 @@ OsmTriangleLists::OsmTriangleLists(
                 .occluded_pass = ExternalRenderPassType::LIGHTMAP_BLACK_NODE,
                 .occluder_pass = ExternalRenderPassType::NONE,
                 .skidmarks = terrain_type_skidmarks(config.terrain_materials, tt),
-                .aggregate_mode = AggregateMode::NODE_BVH_TRIANGLES,
+                .aggregate_mode = AggregateMode::NODE_GRID_TRIANGLES,
                 .shading = terrain_type_specularity(config.terrain_materials, tt, config),
                 .draw_distance_noperations = 1000}.compute_color_mode(),
             Morphology{
                 .physics_material = PhysicsMaterial::ATTR_VISIBLE,
-                .max_triangle_count = config.max_triangle_count
+                .triangle_cluster_width = config.medium_triangle_cluster_width  // Must be identical with road clusters for multipass rendering.
             },
             ModifierBacklog{}));
         tl_terrain_extrusion.insert(tt, std::make_shared<TriangleList<CompressedScenePos>>(
