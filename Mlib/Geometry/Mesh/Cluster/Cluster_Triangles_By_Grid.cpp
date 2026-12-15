@@ -23,7 +23,7 @@ std::list<PositionAndMeshes<TPos>> Mlib::cluster_triangles_by_grid(
         ClusteredColoredVertexArrays<TPos>::check(*cva);
         auto mm = MaterialAndMorphology{cva->meta.material, cva->meta.morphology};
         for (const auto& [i, tri] : enumerate(cva->triangles)) {
-            auto center = get_cluster_center(*tri);
+            auto center = get_cluster_center(tri);
             auto& cluster = clustered[make_orderable(center)][mm];
             cluster.insert(*cva, i);
         }

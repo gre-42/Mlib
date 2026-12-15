@@ -1,5 +1,5 @@
 #pragma once
-#include <Mlib/Array/Base_Dense_Fixed_Array.hpp>
+#include <Mlib/Array/Concepts/Dense_Fixed_Array.hpp>
 #include <Mlib/Array/Consteval_Workaround.hpp>
 #include <Mlib/Array/Fixed_Array_Shape.hpp>
 #include <Mlib/Initialization/Default_Nan.hpp>
@@ -29,10 +29,21 @@ class ArrayShape;
 template <typename TData, size_t... tshape>
 class FixedArray;
 
+template <DenseFixedArray TArrayA, DenseFixedArray TArrayB>
+bool less_than(const TArrayA& a, const TArrayB& b) {
+    return a.less_than(b);
+}
+
+template <class A, class B>
+bool less_than(const A& a, const B& b) {
+    return a < b;
+}
+
 template <typename TData, size_t tshape0, size_t... tshape>
-class FixedArray<TData, tshape0, tshape...>: public BaseDenseFixedArray<FixedArray<TData, tshape0, tshape...>, TData, tshape0, tshape...>
-{
+class FixedArray<TData, tshape0, tshape...> {
 public:
+    using dense_array_tag = void;
+    using dense_fixed_array_tag = void;
     using value_type = TData;
     using initializer_type = FixedArray<TData, tshape...>;
 
@@ -258,7 +269,7 @@ PRAGMA_GCC_DIAGNOSTIC_POP
         return const_cast<FixedArray*>(this)->reshaped<tnew_shape...>();
     }
     static consteval FixedArrayShape<tshape0, tshape...> shape() {
-        return FixedArrayShape<tshape0, tshape...>();
+        return {};
     }
     template <size_t N>
     static consteval size_t static_shape() {
@@ -383,9 +394,10 @@ private:
 };
 
 template <typename TData>
-class FixedArray<TData>: public BaseDenseFixedArray<FixedArray<TData>, TData>
-{
+class FixedArray<TData> {
 public:
+    using dense_array_tag = void;
+    using dense_fixed_array_tag = void;
     using value_type = TData;
     using initializer_type = TData;
 
@@ -426,7 +438,7 @@ public:
         return { flat_begin(), flat_end() };
     }
     bool less_than(const FixedArray& rhs) const {
-        return value_ < rhs.value_;
+        return Mlib::less_than(value_, rhs.value_);
     }
     template <class Archive>
     void serialize(Archive& archiver) {

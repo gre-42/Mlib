@@ -154,17 +154,28 @@ constexpr auto outer(
     }
 }
 
-template <class TDerived, class TData, size_t nrows, size_t ncolumns, size_t nsum>
-constexpr FixedArray<TData, nrows, ncolumns> dot2d(
-    const BaseDenseFixedArray<TDerived, TData, nrows, nsum>& a,
-    const FixedArray<TData, nsum, ncolumns>& b)
+template <DenseFixedArray TArrayA, DenseFixedArray TArrayB>
+    requires (std::remove_cvref_t<TArrayA>::ndim() == 2) &&
+             (std::remove_cvref_t<TArrayB>::ndim() == 2) &&
+             std::same_as<typename std::remove_cvref_t<TArrayA>::value_type,
+                          typename std::remove_cvref_t<TArrayB>::value_type> &&
+             (std::remove_cvref_t<TArrayA>::template static_shape<1>() == std::remove_cvref_t<TArrayB>::template static_shape<0>())
+constexpr auto dot2d(const TArrayA& a, const TArrayB& b)
 {
+    using CleanA = std::remove_cvref_t<TArrayA>;
+    using CleanB = std::remove_cvref_t<TArrayB>;
+    using TData  = typename CleanA::value_type;
+
+    constexpr size_t nrows    = CleanA::template static_shape<0>();
+    constexpr size_t nsum     = CleanA::template static_shape<1>();
+    constexpr size_t ncolumns = CleanB::template static_shape<1>();
+
     FixedArray<TData, nrows, ncolumns> result = uninitialized;
     for (size_t r = 0; r < nrows; ++r) {
         for (size_t c = 0; c < ncolumns; ++c) {
             TData v = 0;
             for (size_t i = 0; i < nsum; ++i) {
-                v += (*a)(r, i) * b(i, c);
+                v += a(r, i) * b(i, c);
             }
             result(r, c) = v;
         }
@@ -172,39 +183,40 @@ constexpr FixedArray<TData, nrows, ncolumns> dot2d(
     return result;
 }
 
-template <class TDerived, class TData, size_t... tsize>
-constexpr const auto& rows_as_1D(const BaseDenseFixedArray<TDerived, TData, tsize...>& a) {
-    if constexpr (FixedArrayShape<tsize...>::ndim() == 2) {
-        return *a;
+template <DenseFixedArray TArray>
+constexpr const auto& rows_as_1D(const TArray& a) {
+    if constexpr (TArray::ndim() == 2) {
+        return a;
     } else {
-        return a->rows_as_1D();
+        return a.rows_as_1D();
     }
 }
 
-template <class TDerived, class TData, size_t... tsize>
-constexpr const auto& columns_as_1D(const BaseDenseFixedArray<TDerived, TData, tsize...>& a) {
-    if constexpr (FixedArrayShape<tsize...>::ndim() == 2) {
-        return *a;
+template <DenseFixedArray TArray>
+constexpr const auto& columns_as_1D(const TArray& a) {
+    if constexpr (TArray::ndim() == 2) {
+        return a;
     } else {
-        return a->columns_as_1D();
+        return a.columns_as_1D();
     }
 }
 
-template <class TDerived, class TData, size_t... tsize_a, size_t... tsize_new>
+template <DenseFixedArray TArray, size_t... tsize_new>
 constexpr const auto& reshaped(
-    const BaseDenseFixedArray<TDerived, TData, tsize_a...>& a,
-    const FixedArrayShape<tsize_new...>& new_shape) {
-    if constexpr (FixedArrayShape<tsize_a...>() == FixedArrayShape<tsize_new...>()) {
-        return *a;
+    const TArray& a,
+    const FixedArrayShape<tsize_new...>& new_shape)
+{
+    if constexpr (TArray::fixed_shape() == FixedArrayShape<tsize_new...>()) {
+        return a;
     } else {
-        return a->columns_as_1D();
+        return a.columns_as_1D();
     }
 }
 
-template <class TDerived, class TData, size_t... tsize_a, size_t... tsize_b>
+template <DenseFixedArray TArrayA, DenseFixedArrayOf<typename TArrayA::value_type> TArrayB>
 constexpr auto dot(
-    const BaseDenseFixedArray<TDerived, TData, tsize_a...>& a,
-    const FixedArray<TData, tsize_b...>& b)
+    const TArrayA& a,
+    const TArrayB& b)
 {
     // a.shape = (a_l0, a_l1, n)
     // b.shape = (n, b_l0, b_l1)
@@ -213,18 +225,23 @@ constexpr auto dot(
     const auto& b2 = columns_as_1D(b);
     auto r = dot2d(a2, b2);
     auto r_shape =
-        FixedArrayShape<tsize_a...>()
+        TArrayA::shape()
         .erased_last()
         .concatenated(
-            FixedArrayShape<tsize_b...>()
+            TArrayB::shape()
             .erased_first());
     return r.reshaped(r_shape);
 }
 
-template <class TDerived, class TData, size_t tsize_r, size_t tsize_c>
-constexpr FixedArray<TData, tsize_r> dot1d(
-    const BaseDenseFixedArray<TDerived, TData, tsize_r, tsize_c>& a,
-    const FixedArray<TData, tsize_c>& b)
+template <DenseFixedArray TArrayA, DenseFixedArray TArrayB>
+    requires (std::remove_cvref_t<TArrayA>::ndim() == 2) &&
+             (std::remove_cvref_t<TArrayB>::ndim() == 1) &&
+             std::same_as<typename std::remove_cvref_t<TArrayA>::value_type,
+                          typename std::remove_cvref_t<TArrayB>::value_type> &&
+             (std::remove_cvref_t<TArrayA>::template static_shape<1>() == std::remove_cvref_t<TArrayB>::template static_shape<0>())
+constexpr auto dot1d(
+    const TArrayA& a,
+    const TArrayB& b)
 {
     return dot(a, b);
 }

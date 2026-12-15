@@ -131,7 +131,7 @@ std::optional<FixedArray<TData, tsize>> solve_symm_1d(
 {
     auto res = solve_symm(
         A,
-        B->as_column_vector(),
+        B.as_column_vector(),
         alpha,
         beta,
         x0 != nullptr

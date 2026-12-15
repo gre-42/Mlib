@@ -4,34 +4,34 @@
 
 namespace Mlib {
 
-template <class TDerived, class TData>
-auto maximum(const BaseDenseArray<TDerived, TData>& a, const BaseDenseArray<TDerived, TData>& b) {
-    return a->array_array_binop(*b, [](const TData& x, const TData& y) { return std::max(x, y); });
+template <DenseArray TArrayA, DenseArrayOf<typename TArrayA::value_type> TArrayB>
+auto maximum(const TArrayA& a, const TArrayB& b) {
+    return a.array_array_binop(b, [](const auto& x, const auto& y) { return std::max(x, y); });
 }
 
-template <class TDerived, class TData>
-auto maximum(const BaseDenseArray<TDerived, TData>& a, const TData& b) {
-    return a->applied([&b](const TData& x) { return std::max(x, b); });
+template <DenseArray TArrayA>
+auto maximum(const TArrayA& a, const typename TArrayA::value_type& b) {
+    return a.applied([&b](const auto& x) { return std::max(x, b); });
 }
 
-template <class TDerived, class TData>
-auto maximum(const TData& a, const BaseDenseArray<TDerived, TData>& b) {
-    return b->applied([&a](const TData& x) { return std::max(a, x); });
+template <DenseArray TArrayB>
+auto maximum(const typename TArrayB::value_type& a, const TArrayB& b) {
+    return b.applied([&a](const auto& x) { return std::max(a, x); });
 }
 
-template <class TDerived, class TData>
-auto minimum(const BaseDenseArray<TDerived, TData>& a, const BaseDenseArray<TDerived, TData>& b) {
-    return a->array_array_binop(*b, [](const TData& x, const TData& y) { return std::min(x, y); });
+template <DenseArray TArrayA, DenseArrayOf<typename TArrayA::value_type> TArrayB>
+auto minimum(const TArrayA& a, const TArrayB& b) {
+    return a.array_array_binop(b, [](const auto& x, const auto& y) { return std::min(x, y); });
 }
 
-template <class TDerived, class TData>
-auto minimum(const BaseDenseArray<TDerived, TData>& a, const TData& b) {
-    return a->applied([&b](const TData& x) { return std::min(x, b); });
+template <DenseArray TArrayA>
+auto minimum(const TArrayA& a, const typename TArrayA::value_type& b) {
+    return a.applied([&b](const auto& x) { return std::min(x, b); });
 }
 
-template <class TDerived, class TData>
-auto minimum(const TData& a, const BaseDenseArray<TDerived, TData>& b) {
-    return b->applied([&a](const TData& x) { return std::min(a, x); });
+template <DenseArray TArrayB>
+auto minimum(const typename TArrayB::value_type& a, const TArrayB& b) {
+    return b.applied([&a](const auto& x) { return std::min(a, x); });
 }
 
 template <class TData>
@@ -58,26 +58,26 @@ Array<TData> min(const Array<TData>& x, size_t axis) {
         });
 }
 
-template <class TDerived, class TData>
-TData max(const BaseDenseArray<TDerived, TData>& a) {
-    auto f = a->flat_iterable();
+template <DenseArray TArray>
+auto max(const TArray& a) {
+    auto f = a.flat_iterable();
     if (f.begin() == f.end()) {
         throw std::runtime_error("Cannot determine maximum of array of length 0");
     }
-    TData result = *f.begin();
+    auto result = *f.begin();
     for (auto it = f.begin() + 1; it != f.end(); ++it) {
         result = std::max(result, *it);
     }
     return result;
 }
 
-template <class TDerived, class TData>
-TData min(const BaseDenseArray<TDerived, TData>& a) {
-    auto f = a->flat_iterable();
+template <DenseArray TArray>
+auto min(const TArray& a) {
+    auto f = a.flat_iterable();
     if (f.begin() == f.end()) {
         throw std::runtime_error("Cannot determine minimum of array of length 0");
     }
-    TData result = *f.begin();
+    auto result = *f.begin();
     for (auto it = f.begin() + 1; it != f.end(); ++it) {
         result = std::min(result, *it);
     }

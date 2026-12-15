@@ -40,57 +40,64 @@ template <class TData> void identity_array(Array<TData>& a);
 template <class TData> Array<TData> identity_array(size_t n);
 
 template <class TData> void operator , (const Array<TData>& a, const Array<TData>& b);
-template <class TDerivedA, class TDerivedB, class TData> auto operator + (const BaseDenseArray<TDerivedA, TData>& a, const BaseDenseArray<TDerivedB, TData>& b);
-template <class TDerivedA, class TDerivedB, class TData> auto operator - (const BaseDenseArray<TDerivedA, TData>& a, const BaseDenseArray<TDerivedB, TData>& b);
-template <class TDerivedA, class TDerivedB, class TData> auto operator * (const BaseDenseArray<TDerivedA, TData>& a, const BaseDenseArray<TDerivedB, TData>& b);
-template <class TDerivedA, class TDerivedB, class TData> auto operator / (const BaseDenseArray<TDerivedA, TData>& a, const BaseDenseArray<TDerivedA, TData>& b);
-template <class TDerivedA, class TDerivedB, class TData> auto operator % (const BaseDenseArray<TDerivedA, TData>& a, const BaseDenseArray<TDerivedA, TData>& b);
-template <class TDerivedA, class TDerivedB, class TData> auto operator < (const BaseDenseArray<TDerivedA, TData>& a, const BaseDenseArray<TDerivedB, TData>& b);
-template <class TDerivedA, class TDerivedB, class TData> auto operator > (const BaseDenseArray<TDerivedA, TData>& a, const BaseDenseArray<TDerivedB, TData>& b);
-template <class TDerivedA, class TDerivedB, class TData> auto operator <= (const BaseDenseArray<TDerivedA, TData>& a, const BaseDenseArray<TDerivedB, TData>& b);
-template <class TDerivedA, class TDerivedB, class TData> auto operator >= (const BaseDenseArray<TDerivedA, TData>& a, const BaseDenseArray<TDerivedB, TData>& b);
-template <class TDerivedA, class TDerivedB, class TData> auto operator == (const BaseDenseArray<TDerivedA, TData>& a, const BaseDenseArray<TDerivedB, TData>& b);
-template <class TDerivedA, class TDerivedB, class TData> auto operator != (const BaseDenseArray<TDerivedA, TData>& a, const BaseDenseArray<TDerivedB, TData>& b);
-template <class TDerivedA, class TData> auto operator + (const BaseDenseArray<TDerivedA, TData>& a, const TData& b);
-template <class TDerivedB, class TData> auto operator + (const TData& a, const BaseDenseArray<TDerivedB, TData>& b);
-template <class TDerivedA, class TData> auto operator - (const BaseDenseArray<TDerivedA, TData>& a, const TData& b);
-template <class TDerivedB, class TData> auto operator - (const TData& a, const BaseDenseArray<TDerivedB, TData>& b);
-template <class TDerived, class TData> auto operator * (const BaseDenseArray<TDerived, TData>& a, const TData& b);
-template <class TDerived, class TData> auto operator * (const TData& a, const BaseDenseArray<TDerived, TData>& b);
-template <class TDerived, class TData> auto operator / (const BaseDenseArray<TDerived, TData>& a, const TData& b);
-template <class TDerived, class TData> auto operator / (const TData& a, const BaseDenseArray<TDerived, TData>& b);
-template <class TDerived, class TData> auto operator % (const BaseDenseArray<TDerived, TData>& a, const TData& b);
-template <class TDerived, class TData> auto operator % (const TData& a, const BaseDenseArray<TDerived, TData>& b);
-template <class TDerived, class TData> auto operator < (const BaseDenseArray<TDerived, TData>& a, const TData& b);
-template <class TDerived, class TData> auto operator <= (const BaseDenseArray<TDerived, TData>& a, const TData& b);
-template <class TDerived, class TData> auto operator > (const BaseDenseArray<TDerived, TData>& a, const TData& b);
-template <class TDerived, class TData> auto operator >= (const BaseDenseArray<TDerived, TData>& a, const TData& b);
-template <class TDerived, class TData> auto operator == (const BaseDenseArray<TDerived, TData>& a, const TData& b);
-template <class TDerived, class TData> auto operator != (const BaseDenseArray<TDerived, TData>& a, const TData& b);
-template <class TDerived, class TData> auto operator ! (const BaseDenseArray<TDerived, TData>& a);
+template <DenseArray TArrayA, DenseArrayOf<typename TArrayA::value_type> TArrayB> auto operator + (const TArrayA& a, const TArrayB& b);
+template <DenseArray TArrayA, DenseArrayOf<typename TArrayA::value_type> TArrayB> auto operator - (const TArrayA& a, const TArrayB& b);
+template <DenseArray TArrayA, DenseArrayOf<typename TArrayA::value_type> TArrayB> auto operator * (const TArrayA& a, const TArrayB& b);
+template <DenseArray TArrayA, DenseArrayOf<typename TArrayA::value_type> TArrayB> auto operator / (const TArrayA& a, const TArrayB& b);
+template <DenseArray TArrayA, DenseArrayOf<typename TArrayA::value_type> TArrayB> auto operator % (const TArrayA& a, const TArrayB& b);
+template <DenseArray TArrayA, DenseArrayOf<typename TArrayA::value_type> TArrayB> auto operator < (const TArrayA& a, const TArrayB& b);
+template <DenseArray TArrayA, DenseArrayOf<typename TArrayA::value_type> TArrayB> auto operator > (const TArrayA& a, const TArrayB& b);
+template <DenseArray TArrayA, DenseArrayOf<typename TArrayA::value_type> TArrayB> auto operator <= (const TArrayA& a, const TArrayB& b);
+template <DenseArray TArrayA, DenseArrayOf<typename TArrayA::value_type> TArrayB> auto operator >= (const TArrayA& a, const TArrayB& b);
+template <DenseArray TArrayA, DenseArrayOf<typename TArrayA::value_type> TArrayB> auto operator == (const TArrayA& a, const TArrayB& b);
+template <DenseArray TArrayA, DenseArrayOf<typename TArrayA::value_type> TArrayB> auto operator != (const TArrayA& a, const TArrayB& b);
+template <DenseArray TArrayA> auto operator + (const TArrayA& a, const typename TArrayA::value_type& b);
+template <DenseArray TArrayB> auto operator + (const typename TArrayB::value_type& a, const TArrayB& b);
+template <DenseArray TArrayA> auto operator - (const TArrayA& a, const typename TArrayA::value_type& b);
+template <DenseArray TArrayB> auto operator - (const typename TArrayB::value_type& a, const TArrayB& b);
+template <DenseArray TArrayA, class TB>
+    requires (std::same_as<typename std::remove_cvref_t<TArrayA>::value_type, TB> ||
+              std::integral<TB> ||
+              std::floating_point<TB>)
+auto operator * (const TArrayA& a, const TB& b);
+template <DenseArray TArray> auto operator * (const typename TArray::value_type& a, const TArray& b);
+template <DenseArray TArrayA, class TB>
+    requires (std::same_as<typename std::remove_cvref_t<TArrayA>::value_type, TB> ||
+              Scalar<TB>)
+auto operator / (const TArrayA& a, const TB& b);
+template <DenseArray TArray> auto operator / (const typename TArray::value_type& a, const TArray& b);
+template <DenseArray TArray> auto operator % (const TArray& a, const typename TArray::value_type& b);
+template <DenseArray TArray> auto operator % (const typename TArray::value_type& a, const TArray& b);
+template <DenseArray TArray> auto operator < (const TArray& a, const typename TArray::value_type& b);
+template <DenseArray TArray> auto operator <= (const TArray& a, const typename TArray::value_type& b);
+template <DenseArray TArray> auto operator > (const TArray& a, const typename TArray::value_type& b);
+template <DenseArray TArray> auto operator >= (const TArray& a, const typename TArray::value_type& b);
+template <DenseArray TArray> auto operator == (const TArray& a, const typename TArray::value_type& b);
+template <DenseArray TArray> auto operator != (const TArray& a, const typename TArray::value_type& b);
+template <DenseArray TArray> auto operator ! (const TArray& a);
 
 inline Array<bool> operator < (const ArrayShape& a, const ArrayShape& b);
 inline Array<bool> operator <= (const ArrayShape& a, const ArrayShape& b);
 inline Array<bool> operator == (const ArrayShape& a, size_t b);
 
-template <class TDerived, class TFloat> auto norm(const BaseDenseArray<TDerived, std::complex<TFloat>>& a);
-template <class TDerived, class TFloat> auto norm(const BaseDenseArray<TDerived, TFloat>& a);
+template <ComplexDenseArray TArray> auto norm(const TArray& a);
+template <FloatDenseArray TArray> auto norm(const TArray& a);
 
-template <class TDerived, class TData> auto isnan(const BaseDenseArray<TDerived, TData>& a);
-template <class TDerived, class TData> auto isinf(const BaseDenseArray<TDerived, TData>& a);
-template <class TDerived, class TData> auto isfinite(const BaseDenseArray<TDerived, TData>& a);
+template <DenseArray TArray> auto isnan(const TArray& a);
+template <DenseArray TArray> auto isinf(const TArray& a);
+template <DenseArray TArray> auto isfinite(const TArray& a);
 
-template <class TDerived, class TData> auto abs(const BaseDenseArray<TDerived, TData>& a);
-template <class TDerived, class TFloat> auto abs(const BaseDenseArray<TDerived, std::complex<TFloat>>& a);
+template <FloatDenseArray TArray> auto abs(const TArray& a);
+template <ComplexDenseArray TArray> auto abs(const TArray& a);
 
-template <class TDerived> inline bool any(const BaseDenseArray<TDerived, bool>& a);
+template <DenseArrayOf<bool> TArray> inline bool any(const TArray& a);
 Array<bool> any(const Array<bool>& a, size_t axis);
-template <class TDerived> inline bool all(const BaseDenseArray<TDerived, bool>& a);
+template <DenseArrayOf<bool> TArray> inline bool all(const TArray& a);
 Array<bool> all(const Array<bool>& a, size_t axis);
 
-template <class TData> void randomize_array(Array<TData> a, size_t seed = 0);
+template <DenseArray TArray> void randomize_array(TArray& a, size_t seed = 0);
 template <class TData> Array<TData> random_array(const ArrayShape& shape, size_t seed = 0);
-template <class TData> void randomize_array2(Array<TData> a, unsigned int seed = 0);
+template <DenseArray TArray> void randomize_array2(TArray& a, unsigned int seed = 0);
 template <class TData> Array<TData> random_array2(const ArrayShape& shape, unsigned int seed);
 
 template <class TData>
@@ -198,38 +205,42 @@ std::optional<Array<TData>> cholesky(
  * http://en.wikipedia.org/wiki/Triangular_matrix
  * backward substitution
  */
-template <class TDerivedL, class TDerivedU, class TDerivedB, class TData>
-Array<TData> solve_LU(
-    const BaseDenseArray<TDerivedL, TData>& L,
-    const BaseDenseArray<TDerivedU, TData>& U,
-    const BaseDenseArray<TDerivedB, TData>& B)
+template <
+    DenseArray TArrayL,
+    DenseArrayOf<typename TArrayL::value_type> TArrayU,
+    DenseArrayOf<typename TArrayL::value_type> TArrayB>
+Array<typename TArrayL::value_type> solve_LU(
+    const TArrayL& L,
+    const TArrayU& U,
+    const TArrayB& B)
 {
+    using TData = TArrayL::value_type;
     // Ax = b -> LUx = b. Then y is defined to be Ux
-    assert(L->ndim() == 2);
-    assert(U->ndim() == 2);
-    assert(B->ndim() == 2);
-    assert(L->shape(0) == L->shape(1)); // square
-    assert(all(L->shape() == U->shape()));
-    assert(B->shape(0) == U->shape(1));
+    assert(L.ndim() == 2);
+    assert(U.ndim() == 2);
+    assert(B.ndim() == 2);
+    assert(L.shape(0) == L.shape(1)); // square
+    assert(all(L.shape() == U.shape()));
+    assert(B.shape(0) == U.shape(1));
     Array<TData> x, y;
-    x.resize(B->shape());
-    y.resize(B->shape());
-    for (size_t v = 0; v < B->shape(1); ++v) {
+    x.resize(B.shape());
+    y.resize(B.shape());
+    for (size_t v = 0; v < B.shape(1); ++v) {
         // Forward solve Ly = b
-        for (size_t i = 0; i < B->shape(0); ++i) {
-            y(i, v) = (*B)(i, v);
+        for (size_t i = 0; i < B.shape(0); ++i) {
+            y(i, v) = B(i, v);
             for (size_t j = 0; j < i; ++j) {
-                y(i, v) -= (*L)(i, j) * y(j, v);
+                y(i, v) -= L(i, j) * y(j, v);
             }
-            y(i, v) /= (*L)(i, i);
+            y(i, v) /= L(i, i);
         }
         // Backward solve Ux = y
-        for (size_t i = B->shape(0) - 1; i != SIZE_MAX; --i) {
+        for (size_t i = B.shape(0) - 1; i != SIZE_MAX; --i) {
             x(i, v) = y(i, v);
-            for (size_t j = i + 1; j < B->shape(0); ++j) {
-                x(i, v) -= (*U)(i, j) * x(j, v);
+            for (size_t j = i + 1; j < B.shape(0); ++j) {
+                x(i, v) -= U(i, j) * x(j, v);
             }
-            x(i, v) /= (*U)(i, i);
+            x(i, v) /= U(i, i);
         }
     }
     return x;
@@ -244,82 +255,84 @@ Array<TData> solve_LU(
  * alpha := eps^2
  * (C'C + alpha) * x = C'D + alpha * x0
  */
-template <class TDerivedA, class TDerivedB, class TData>
-std::optional<Array<TData>> solve_symm_inplace(
-    BaseDenseArray<TDerivedA, TData>& A,
-    BaseDenseArray<TDerivedB, TData>& B,
-    const TData& alpha = 0,
-    const TData& beta = 0,
-    const Array<TData>* x0 = nullptr,
-    const typename FloatType<TData>::value_type& diag2_min = 0)
+template <DenseArray TArrayA, DenseArrayOf<typename TArrayA::value_type> TArrayB>
+std::optional<Array<typename TArrayA::value_type>> solve_symm_inplace(
+    TArrayA& A,
+    TArrayB& B,
+    const typename TArrayA::value_type& alpha = 0,
+    const typename TArrayA::value_type& beta = 0,
+    const Array<typename TArrayA::value_type>* x0 = nullptr,
+    const typename FloatType<typename TArrayA::value_type>::value_type& diag2_min = 0)
 {
-    assert(A->ndim() == 2);
-    assert(A->shape(0) == A->shape(1));
-    assert(B->ndim() == 2);
-    assert(B->shape(0) == A->shape(1));
+    using TData = typename TArrayA::value_type;
+    assert(A.ndim() == 2);
+    assert(A.shape(0) == A.shape(1));
+    assert(B.ndim() == 2);
+    assert(B.shape(0) == A.shape(1));
     if (x0 != nullptr) {
-        assert(x0->ndim() == 2);
-        assert(all(x0->shape() == B->shape()));
+        assert(x0.ndim() == 2);
+        assert(all(x0.shape() == B.shape()));
     }
     if (alpha != TData(0) ||
         beta != TData(0))
     {
         // OpenCV Levenberg-Marquardt
-        for (size_t r = 0; r < A->template static_shape<0>(); ++r) {
-            TData dr = alpha + beta * (*A)(r, r);
-            (*A)(r, r) += dr;
+        for (size_t r = 0; r < A.template static_shape<0>(); ++r) {
+            TData dr = alpha + beta * A(r, r);
+            A(r, r) += dr;
             if (x0 != nullptr) {
-                for (size_t c = 0; c < B->template static_shape<1>(); ++c) {
-                    (*B)(r, c) += (*x0)(r, c) * dr;
+                for (size_t c = 0; c < B.template static_shape<1>(); ++c) {
+                    B(r, c) += (*x0)(r, c) * dr;
                 }
             }
         }
     }
-    auto L = cholesky(*A, diag2_min);
+    auto L = cholesky(A, diag2_min);
     if (!L.has_value()) {
         return std::nullopt;
     }
     return solve_LU(*L, L->vH(), B);
 }
 
-template <class TDerivedB, class TData>
-std::optional<Array<TData>> solve_symm(
-    const Array<TData>& A,
-    const BaseDenseArray<TDerivedB, TData>& B,
-    const TData& alpha = 0,
-    const TData& beta = 0,
-    const Array<TData>* x0 = nullptr,
-    const TData& diag2_min = TData(0))
+template <DenseArray TArrayB>
+std::optional<Array<typename TArrayB::value_type>> solve_symm(
+    const Array<typename TArrayB::value_type>& A,
+    const TArrayB& B,
+    const typename TArrayB::value_type& alpha = 0,
+    const typename TArrayB::value_type& beta = 0,
+    const Array<typename TArrayB::value_type>* x0 = nullptr,
+    const typename TArrayB::value_type& diag2_min = (typename TArrayB::value_type)(0))
 {
+    using TData = TArrayB::value_type;
     Array<TData> AI(A);
-    TDerivedB BI(*B);
+    TArrayB BI(B);
     if (alpha != TData(0) ||
         beta != TData(0))
     {
         AI.reassign(A);
         if (x0 != nullptr) {
-            BI.reassign(*B);
+            BI.reassign(B);
         }
     }
     return solve_symm_inplace(AI, BI, alpha, beta, x0, diag2_min);
 }
 
-template <class TDerivedB, class TData>
-std::optional<Array<TData>> solve_symm_1d(
-    const Array<TData>& A,
-    const BaseDenseArray<TDerivedB, TData>& B,
-    const TData& alpha = 0,
-    const TData& beta = 0,
-    const Array<TData>* x0 = nullptr,
-    const typename FloatType<TData>::value_type& diag2_min = TData(0))
+template <DenseArray TDerivedB>
+std::optional<Array<typename TDerivedB::value_type>> solve_symm_1d(
+    const Array<typename TDerivedB::value_type>& A,
+    const TDerivedB& B,
+    const typename TDerivedB::value_type& alpha = 0,
+    const typename TDerivedB::value_type& beta = 0,
+    const Array<typename TDerivedB::value_type>* x0 = nullptr,
+    const typename FloatType<typename TDerivedB::value_type>::value_type& diag2_min = (typename TDerivedB::value_type)(0))
 {
-    assert(B->ndim() == 1);
+    assert(B.ndim() == 1);
     if (x0 != nullptr) {
-        assert(x0->length() == A.shape(0));
+        assert(x0.length() == A.shape(0));
     }
     auto res = solve_symm(
         A,
-        B->as_column_vector(),
+        B.as_column_vector(),
         alpha,
         beta,
         x0 != nullptr
@@ -345,11 +358,11 @@ std::optional<Array<typename TArrayA::value_type>> lstsq_chol(
     auto AT_A = dot2d(A.vH(), A);
     Array<typename TArrayA::value_type> AT_B = dot2d(A.vH(), B);
     if (dAT_A != nullptr) {
-        assert(all(dAT_A->shape() == AT_A.shape()));
+        assert(all(dAT_A.shape() == AT_A.shape()));
         AT_A += *dAT_A;
     }
     if (dAT_B != nullptr) {
-        assert(all(dAT_B->shape() == AT_B.shape()));
+        assert(all(dAT_B.shape() == AT_B.shape()));
         AT_B += *dAT_B;
     }
     return solve_symm_inplace(AT_A, AT_B, alpha, beta, (const Array<typename TArrayA::value_type>*)nullptr, diag2_min);
@@ -528,24 +541,28 @@ Array<TData> dirac_array(const ArrayShape& shape, const ArrayShape& index) {
  * Outer product of two matrices.
  * outer2d(a, b) = dot(a, b.H())
  */
-template <class TDerivedA, class TDerivedB, class TDerivedR, class TData>
+template <
+    DenseDynamicArray TDerivedA,
+    DenseDynamicArrayOf<typename TDerivedA::value_type> TDerivedB,
+    DenseDynamicArrayOf<typename TDerivedA::value_type> TDerivedR>
 void outer2d(
-    const BaseDenseArray<TDerivedA, TData>& a,
-    const BaseDenseArray<TDerivedB, TData>& b,
-    BaseDenseArray<TDerivedR, TData>& result)
+    const TDerivedA& a,
+    const TDerivedB& b,
+    TDerivedR& result)
 {
-    assert_true(CW::ndim(*a) == 2);
-    assert_true(CW::ndim(*b) == 2);
-    assert_true(CW::ndim(*result) == 2);
+    using TData = TDerivedA::value_type;
+    assert_true(CW::ndim(a) == 2);
+    assert_true(CW::ndim(b) == 2);
+    assert_true(CW::ndim(result) == 2);
 
-    size_t aR = CW::static_shape<0>(*a);
-    size_t aC = CW::static_shape<1>(*a);
+    size_t aR = CW::static_shape<0>(a);
+    size_t aC = CW::static_shape<1>(a);
 
-    size_t bR = CW::static_shape<0>(*b);
-    size_t bC = CW::static_shape<1>(*b);
+    size_t bR = CW::static_shape<0>(b);
+    size_t bC = CW::static_shape<1>(b);
 
-    size_t rR = CW::static_shape<0>(*result);
-    size_t rC = CW::static_shape<1>(*result);
+    size_t rR = CW::static_shape<0>(result);
+    size_t rC = CW::static_shape<1>(result);
 
     assert_true(aC == bC);
     assert_true(rR == aR);
@@ -553,14 +570,14 @@ void outer2d(
     if (rR > INT_MAX) {
         throw std::runtime_error("Too many rows in matrix");
     }
-    #pragma omp parallel for if (CW::nelements(*result) > 200 * 200)
+    #pragma omp parallel for if (CW::nelements(result) > 200 * 200)
     for (int r = 0; r < (int)rR; ++r) {
         for (size_t c = 0; c < rC; ++c) {
             TData v = 0;
             for (size_t i = 0; i < aC; ++i) {
-                v += (*a)((size_t)r, i) * conju((*b)(c, i));
+                v += a((size_t)r, i) * conju(b(c, i));
             }
-            (*result)((size_t)r, c) = v;
+            result((size_t)r, c) = v;
         }
     }
 }
@@ -569,19 +586,20 @@ void outer2d(
  * Outer product of two matrices.
  * outer2d(a, b) = dot(a, b.H())
  */
-template <class TDerivedA, class TDerivedB, class TData>
-Array<TData> outer2d(
-    const BaseDenseArray<TDerivedA, TData>& a,
-    const BaseDenseArray<TDerivedB, TData>& b)
+template <DenseDynamicArray TArrayA, DenseDynamicArrayOf<typename TArrayA::value_type> TArrayB>
+Array<typename TArrayA::value_type> outer2d(
+    const TArrayA& a,
+    const TArrayB& b)
 {
-    assert_true(CW::ndim(*a) == 2);
-    assert_true(CW::ndim(*b) == 2);
+    using TData = typename TArrayA::value_type;
+    assert_true(CW::ndim(a) == 2);
+    assert_true(CW::ndim(b) == 2);
 
-    size_t aR = CW::static_shape<0>(*a);
-    size_t aC = CW::static_shape<1>(*a);
+    size_t aR = CW::static_shape<0>(a);
+    size_t aC = CW::static_shape<1>(a);
 
-    size_t bR = CW::static_shape<0>(*b);
-    size_t bC = CW::static_shape<1>(*b);
+    size_t bR = CW::static_shape<0>(b);
+    size_t bC = CW::static_shape<1>(b);
 
     assert_true(aC == bC);
     Array<TData> result{ ArrayShape{aR, bR} };
@@ -594,23 +612,21 @@ Array<TData> outer2d(
  * ND-wrapper around outer2d.
  * 2D: (a, b) = dot(a, b.H())
  */
-template <class TDerivedA, class TDerivedB, class TData>
-Array<TData> outer(
-    const BaseDenseArray<TDerivedA, TData>& a,
-    const BaseDenseArray<TDerivedB, TData>& b)
-{
+template <DenseDynamicArray TArrayA, DenseDynamicArrayOf<typename TArrayA::value_type> TArrayB>
+Array<typename TArrayA::value_type> outer(const TArrayA& a, const TArrayB& b) {
+    using TData = TArrayA::value_type;
     // a.shape = (a_l0, a_l1, n)
     // b.shape = (b_l0, b_l1, n)
     // r.shape = (a_l0, a_l1, b_r0, b_r1)
-    if ((a->ndim() != 2) || (b->ndim() != 2)) {
-        auto a2 = a->rows_as_1D();
-        auto b2 = b->rows_as_1D();
+    if ((a.ndim() != 2) || (b.ndim() != 2)) {
+        auto a2 = a.rows_as_1D();
+        auto b2 = b.rows_as_1D();
         Array<TData> r = outer2d(a2, b2);
         ArrayShape r_shape =
-            a->array_shape()
+            a.array_shape()
             .erased_last()
             .concatenated(
-                b->array_shape()
+                b.array_shape()
                 .erased_last());
         r.do_reshape(r_shape);
         return r;
@@ -627,24 +643,25 @@ void operator , (
     throw std::runtime_error("Use dot/outer instead");
 }
 
-template <class TDerivedA, class TDerivedB, class TDerivedR, class TData>
+template <DenseDynamicArray TArrayA, DenseDynamicArrayOf<typename TArrayA::value_type> TArrayB, DenseDynamicArrayOf<typename TArrayA::value_type> TArrayR>
 void dot2d(
-    const BaseDenseArray<TDerivedA, TData>& a,
-    const BaseDenseArray<TDerivedB, TData>& b,
-    BaseDenseArray<TDerivedR, TData>& result)
+    const TArrayA& a,
+    const TArrayB& b,
+    TArrayR& result)
 {
-    assert_true(CW::ndim(*a) == 2);
-    assert_true(CW::ndim(*b) == 2);
-    assert_true(CW::ndim(*result) == 2);
+    using TData = TArrayA::value_type;
+    assert_true(CW::ndim(a) == 2);
+    assert_true(CW::ndim(b) == 2);
+    assert_true(CW::ndim(result) == 2);
 
-    size_t aR = CW::static_shape<0>(*a);
-    size_t aC = CW::static_shape<1>(*a);
+    size_t aR = CW::static_shape<0>(a);
+    size_t aC = CW::static_shape<1>(a);
 
-    size_t bR = CW::static_shape<0>(*b);
-    size_t bC = CW::static_shape<1>(*b);
+    size_t bR = CW::static_shape<0>(b);
+    size_t bC = CW::static_shape<1>(b);
 
-    size_t rR = CW::static_shape<0>(*result);
-    size_t rC = CW::static_shape<1>(*result);
+    size_t rR = CW::static_shape<0>(result);
+    size_t rC = CW::static_shape<1>(result);
 
     assert_true(aC == bR);
     assert_true(rR == aR);
@@ -652,31 +669,32 @@ void dot2d(
     if (rR > INT_MAX) {
         throw std::runtime_error("Too many rows in matrix");
     }
-    #pragma omp parallel for if (CW::nelements(*result) > 200 * 200)
+    #pragma omp parallel for if (CW::nelements(result) > 200 * 200)
     for (int r = 0; r < (int)rR; ++r) {
         for (size_t c = 0; c <rC; ++c) {
             TData v = 0;
             for (size_t i = 0; i < aC; ++i) {
-                v += (*a)((size_t)r, i) * (*b)(i, c);
+                v += a((size_t)r, i) * b(i, c);
             }
-            (*result)((size_t)r, c) = v;
+            result((size_t)r, c) = v;
         }
     }
 }
 
-template <class TDerivedA, class TDerivedB, class TData>
-Array<TData> dot2d(
-    const BaseDenseArray<TDerivedA, TData>& a,
-    const BaseDenseArray<TDerivedB, TData>& b)
+template <DenseDynamicArray TArrayA, DenseDynamicArrayOf<typename TArrayA::value_type> TArrayB>
+Array<typename TArrayA::value_type> dot2d(
+    const TArrayA& a,
+    const TArrayB& b)
 {
-    assert_true(CW::ndim(*a) == 2);
-    assert_true(CW::ndim(*b) == 2);
+    using TData = TArrayA::value_type;
+    assert_true(CW::ndim(a) == 2);
+    assert_true(CW::ndim(b) == 2);
 
-    size_t aR = CW::static_shape<0>(*a);
-    size_t aC = CW::static_shape<1>(*a);
+    size_t aR = CW::static_shape<0>(a);
+    size_t aC = CW::static_shape<1>(a);
 
-    size_t bR = CW::static_shape<0>(*b);
-    size_t bC = CW::static_shape<1>(*b);
+    size_t bR = CW::static_shape<0>(b);
+    size_t bC = CW::static_shape<1>(b);
 
     assert_true(aC == bR);
 
@@ -685,42 +703,44 @@ Array<TData> dot2d(
     return result;
 }
 
-template <class TDerivedA, class TDerivedB, class TData>
-Array<TData> dot1d(
-    const BaseDenseArray<TDerivedA, TData>& a,
-    const BaseDenseArray<TDerivedB, TData>& b)
+template <DenseDynamicArray TArrayA, DenseDynamicArrayOf<typename TArrayA::value_type> TArrayB>
+Array<typename TArrayA::value_type> dot1d(
+    const TArrayA& a,
+    const TArrayB& b)
 {
-    assert_true(CW::ndim(*a) == 2);
-    assert_true(CW::ndim(*b) == 1);
+    using TData = TArrayA::value_type;
+    assert_true(CW::ndim(a) == 2);
+    assert_true(CW::ndim(b) == 1);
 
-    size_t aR = CW::static_shape<0>(*a);
-    size_t aC = CW::static_shape<1>(*a);
+    size_t aR = CW::static_shape<0>(a);
+    size_t aC = CW::static_shape<1>(a);
 
-    size_t bR = CW::static_shape<0>(*b);
+    size_t bR = CW::static_shape<0>(b);
 
     assert_true(aC == bR);
     Array<TData> result{ ArrayShape{ aR, 1 } };
-    dot2d(a, b->reshaped(ArrayShape{ b->length(), 1 }), result);
+    dot2d(a, b.reshaped(ArrayShape{ b.length(), 1 }), result);
     return result.flattened();
 }
 
-template <class TDerivedA, class TDerivedB, class TData>
-Array<TData> dot(
-    const BaseDenseArray<TDerivedA, TData>& a,
-    const BaseDenseArray<TDerivedB, TData>& b)
+template <DenseDynamicArray TArrayA, DenseDynamicArrayOf<typename TArrayA::value_type> TArrayB>
+Array<typename TArrayA::value_type> dot(
+    const TArrayA& a,
+    const TArrayB& b)
 {
+    using TData = TArrayA::value_type;
     // a.shape = (a_l0, a_l1, n)
     // b.shape = (n, b_l0, b_l1)
     // r.shape = (a_l0, a_l1, b_r0, b_r1)
-    if ((CW::ndim(*a) != 2) || (CW::ndim(*b) != 2)) {
-        decltype(auto) a2 = a->rows_as_1D();
-        decltype(auto) b2 = b->columns_as_1D();
+    if ((CW::ndim(a) != 2) || (CW::ndim(b) != 2)) {
+        decltype(auto) a2 = a.rows_as_1D();
+        decltype(auto) b2 = b.columns_as_1D();
         Array<TData> r = dot2d(a2, b2);
         ArrayShape r_shape =
-            a->array_shape()
+            a.array_shape()
             .erased_last()
             .concatenated(
-                b->array_shape()
+                b.array_shape()
                 .erased_first());
         r.do_reshape(r_shape);
         return r;
@@ -729,16 +749,13 @@ Array<TData> dot(
     }
 }
 
-template <class TDerivedA, class TDerivedB, class TData>
-TData dot0d(
-    const BaseDenseArray<TDerivedA, TData>& a,
-    const BaseDenseArray<TDerivedB, TData>& b)
-{
-    assert_true(CW::ndim(*a) == 1);
-    assert_true(CW::ndim(*b) == 1);
+template <DenseDynamicArray TArrayA, DenseDynamicArrayOf<typename TArrayA::value_type> TArrayB>
+typename TArrayA::value_type dot0d(const TArrayA& a, const TArrayB& b) {
+    assert_true(CW::ndim(a) == 1);
+    assert_true(CW::ndim(b) == 1);
 
-    size_t aC = CW::static_shape<0>(*a);
-    size_t bR = CW::static_shape<0>(*b);
+    size_t aC = CW::static_shape<0>(a);
+    size_t bR = CW::static_shape<0>(b);
 
     assert_true(aC == bR);
     return dot(a, b)();
@@ -774,165 +791,162 @@ Array<TFloat> imag(const Array<std::complex<TFloat>>& a) {
     return a.template applied<TFloat>([](const std::complex<TFloat>& v){ return v.imag(); });
 }
 
-template <class TDerived, class TFloat>
-auto norm(const BaseDenseArray<TDerived, std::complex<TFloat>>& a) {
-    return a->template applied<TFloat>([](const std::complex<TFloat>& v){ return std::norm(v); });
+template <ComplexDenseArray TArray>
+auto norm(const TArray& a) {
+    using TFloat = TArray::value_type::value_type;
+    return a.template applied<TFloat>([](const auto& v){ return std::norm(v); });
 }
 
-template <class TDerived, class TFloat>
-auto norm(const BaseDenseArray<TDerived, TFloat>& a) {
-    return a->applied([](const TFloat&v){ return std::norm(v); });
+template <FloatDenseArray TArray>
+auto norm(const TArray& a) {
+    return a.applied([](const auto&v){ return std::norm(v); });
 }
 
-template <class TDerived, class TFloat>
-auto abs(const BaseDenseArray<TDerived, std::complex<TFloat>>& a) {
-    return a->template applied<TFloat>([](const std::complex<TFloat>& v){ return std::abs(v); });
+template <FloatDenseArray TArray>
+auto abs(const TArray& a) {
+    return a.applied([](const auto& v){ return std::abs(v); });
 }
 
-template <class TDerived, class TFloat>
-auto log(const BaseDenseArray<TDerived, TFloat>& a) {
-    return a->applied([](const TFloat& v){ return std::log(v); });
+template <ComplexDenseArray TArray>
+auto abs(const TArray& a) {
+    using TFloat = TArray::value_type::value_type;
+    return a.template applied<TFloat>([](const std::complex<TFloat>& v){ return std::abs(v); });
 }
 
-template <class TDerived, class TFloat>
-auto round(const BaseDenseArray<TDerived, TFloat>& a) {
-    return a->applied([](const TFloat& v){ return std::round(v); });
+template <FloatDenseArray TArray>
+auto log(const TArray& a) {
+    return a.applied([](const auto& v){ return std::log(v); });
+}
+
+template <FloatDenseArray TArray>
+auto round(const TArray& a) {
+    return a.applied([](const auto& v){ return std::round(v); });
 }
 
 /**
  * Computes x ** y
  */
-template <class TDerived, class TFloat>
-auto pow(const TFloat& x, const BaseDenseArray<TDerived, TFloat>& y) {
-    return y->applied([&](const TFloat& v){ return std::pow(x, v); });
+template <FloatDenseArray TArray>
+auto pow(const typename TArray::value_type& x, const TArray& y) {
+    return y.applied([&](const auto& v){ return std::pow(x, v); });
 }
 
 /**
  * Computes x ** y
  */
-template <class TDerived, class TFloat>
-auto pow(const BaseDenseArray<TDerived, TFloat>& x, const TFloat& y) {
-    return x->applied([&](const TFloat& v){ return std::pow(v, y); });
+template <FloatDenseArray TArray>
+auto pow(const TArray& x, const typename TArray::value_type& y) {
+    return x.applied([&](const auto& v){ return std::pow(v, y); });
 }
 
-template <class TDerivedA, class TDerivedB, class TData>
-auto operator + (const BaseDenseArray<TDerivedA, TData>& a, const BaseDenseArray<TDerivedB, TData>& b) {
-    return a->array_array_binop(*b, [](const TData& x, const TData& y) { return x + y; });
+template <DenseArray TArrayA, DenseArrayOf<typename TArrayA::value_type> TArrayB>
+auto operator + (const TArrayA& a, const TArrayB& b) {
+    return a.array_array_binop(b, [](const auto& x, const auto& y) { return x + y; });
 }
 
-template <class TDerivedA, class TDerivedB, class TData>
-auto operator - (const BaseDenseArray<TDerivedA, TData>& a, const BaseDenseArray<TDerivedB, TData>& b) {
-    return a->array_array_binop(*b, [](const TData& x, const TData& y) { return x - y; });
+template <DenseArray TArrayA, DenseArrayOf<typename TArrayA::value_type> TArrayB>
+auto operator - (const TArrayA& a, const TArrayB& b) {
+    return a.array_array_binop(b, [](const auto& x, const auto& y) { return x - y; });
 }
 
-template <class TDerivedA, class TDerivedB, class TData>
-auto operator * (const BaseDenseArray<TDerivedA, TData>& a, const BaseDenseArray<TDerivedB, TData>& b) {
-    return a->array_array_binop(*b, [](const TData& x, const TData& y) { return x * y; });
+template <DenseArray TArrayA, DenseArrayOf<typename TArrayA::value_type> TArrayB>
+auto operator * (const TArrayA& a, const TArrayB& b) {
+    return a.array_array_binop(b, [](const auto& x, const auto& y) { return x * y; });
 }
 
-template <class TDerivedA, class TDerivedB, class TData>
-auto operator / (const BaseDenseArray<TDerivedA, TData>& a, const BaseDenseArray<TDerivedB, TData>& b) {
-    return a->array_array_binop(*b, [](const TData& x, const TData& y) { return x / y; });
+template <DenseArray TArrayA, DenseArrayOf<typename TArrayA::value_type> TArrayB>
+auto operator / (const TArrayA& a, const TArrayB& b) {
+    return a.array_array_binop(b, [](const auto& x, const auto& y) { return x / y; });
 }
 
-template <class TDerivedA, class TDerivedB, class TData>
-auto operator % (const BaseDenseArray<TDerivedA, TData>& a, const BaseDenseArray<TDerivedB, TData>& b) {
-    return a->array_array_binop(*b, [](const TData& x, const TData& y) { return x % y; });
+template <DenseArray TArrayA, DenseArrayOf<typename TArrayA::value_type> TArrayB>
+auto operator % (const TArrayA& a, const TArrayB& b) {
+    return a.array_array_binop(b, [](const auto& x, const auto& y) { return x % y; });
 }
 
-template <class TDerivedA, class TDerivedB, class TData>
-auto operator < (const BaseDenseArray<TDerivedA, TData>& a, const BaseDenseArray<TDerivedB, TData>& b) {
-    return a->template array_array_binop<bool>(*b, [](const TData& x, const TData& y) { return x < y; });
+template <DenseArray TArrayA, DenseArrayOf<typename TArrayA::value_type> TArrayB>
+auto operator < (const TArrayA& a, const TArrayB& b) {
+    return a.template array_array_binop<bool>(b, [](const auto& x, const auto& y) { return x < y; });
 }
 
-template <class TDerivedA, class TDerivedB, class TData>
-auto operator > (const BaseDenseArray<TDerivedA, TData>& a, const BaseDenseArray<TDerivedB, TData>& b) {
-    return a->template array_array_binop<bool>(*b, [](const TData& x, const TData& y) { return x > y; });
+template <DenseArray TArrayA, DenseArrayOf<typename TArrayA::value_type> TArrayB>
+auto operator > (const TArrayA& a, const TArrayB& b) {
+    return a.template array_array_binop<bool>(b, [](const auto& x, const auto& y) { return x > y; });
 }
 
-template <class TDerivedA, class TDerivedB, class TData>
-auto operator <= (const BaseDenseArray<TDerivedA, TData>& a, const BaseDenseArray<TDerivedB, TData>& b) {
-    return a->template array_array_binop<bool>(*b, [](const TData& x, const TData& y) { return x <= y; });
+template <DenseArray TArrayA, DenseArrayOf<typename TArrayA::value_type> TArrayB>
+auto operator <= (const TArrayA& a, const TArrayB& b) {
+    return a.template array_array_binop<bool>(b, [](const auto& x, const auto& y) { return x <= y; });
 }
 
-template <class TDerivedA, class TDerivedB, class TData>
-auto operator >= (const BaseDenseArray<TDerivedA, TData>& a, const BaseDenseArray<TDerivedB, TData>& b) {
-    return a->template array_array_binop<bool>(*b, [](const TData& x, const TData& y) { return x >= y; });
+template <DenseArray TArrayA, DenseArrayOf<typename TArrayA::value_type> TArrayB>
+auto operator >= (const TArrayA& a, const TArrayB& b) {
+    return a.template array_array_binop<bool>(b, [](const auto& x, const auto& y) { return x >= y; });
 }
 
-template <class TDerivedA, class TDerivedB, class TData>
-auto operator == (const BaseDenseArray<TDerivedA, TData>& a, const BaseDenseArray<TDerivedB, TData>& b) {
-    return a->template array_array_binop<bool>(*b, [](const TData& x, const TData& y) { return x == y; });
+template <DenseArray TArrayA, DenseArrayOf<typename TArrayA::value_type> TArrayB>
+auto operator == (const TArrayA& a, const TArrayB& b) {
+    return a.template array_array_binop<bool>(b, [](const auto& x, const auto& y) { return x == y; });
 }
 
-template <class TDerivedA, class TDerivedB, class TData>
-auto operator != (const BaseDenseArray<TDerivedA, TData>& a, const BaseDenseArray<TDerivedB, TData>& b) {
-    return a->template array_array_binop<bool>(*b, [](const TData& x, const TData& y) { return x != y; });
+template <DenseArray TArrayA, DenseArrayOf<typename TArrayA::value_type> TArrayB>
+auto operator != (const TArrayA& a, const TArrayB& b) {
+    return a.template array_array_binop<bool>(b, [](const auto& x, const auto& y) { return x != y; });
 }
 
 template <class TData>
 Array<TData> operator && (const Array<TData>& a, const Array<TData>& b) {
-    return a.array_array_binop(b, [](const TData& x, const TData& y) { return x && y; });
+    return a.array_array_binop(b, [](const auto& x, const auto& y) { return x && y; });
 }
 
 template <class TData>
 Array<TData> operator || (const Array<TData>& a, const Array<TData>& b) {
-    return a.array_array_binop(b, [](const TData& x, const TData& y) { return x || y; });
+    return a.array_array_binop(b, [](const auto& x, const auto& y) { return x || y; });
 }
 
-template <class TDerivedA, class TData>
-auto operator + (const BaseDenseArray<TDerivedA, TData>& a, const TData& b) {
-    return a->applied([&](const TData& x){ return x + b; });
+template <DenseArray TArrayA>
+auto operator + (const TArrayA& a, const typename TArrayA::value_type& b) {
+    return a.applied([&](const auto& x){ return x + b; });
 }
 
-template <class TDerivedB, class TData>
-auto operator + (const TData& a, const BaseDenseArray<TDerivedB, TData>& b) {
-    return b->applied([&](const TData& x){ return a + x; });
+template <DenseArray TArrayB>
+auto operator + (const typename TArrayB::value_type& a, const TArrayB& b) {
+    return b.applied([&](const auto& x){ return a + x; });
 }
 
-template <class TDerivedA, class TData>
-auto operator - (const BaseDenseArray<TDerivedA, TData>& a, const TData& b) {
-    return a->applied([&](const TData& x){ return x - b; });
+template <DenseArray TArrayA>
+auto operator - (const TArrayA& a, const typename TArrayA::value_type& b) {
+    return a.applied([&](const auto& x){ return x - b; });
 }
 
-template <class TDerivedB, class TData>
-auto operator - (const TData& a, const BaseDenseArray<TDerivedB, TData>& b) {
-    return b->applied([&](const TData& x){ return a - x; });
+template <DenseArray TArrayB>
+auto operator - (const typename TArrayB::value_type& a, const TArrayB& b) {
+    return b.applied([&](const auto& x){ return a - x; });
 }
 
-template <class TDerived, class TData>
-auto operator * (const BaseDenseArray<TDerived, TData>& a, const TData& b) {
-    return a->applied([&](const TData& x){ return x * b; });
+template <DenseArray TArrayA, class TB>
+    requires (std::same_as<typename std::remove_cvref_t<TArrayA>::value_type, TB> ||
+              std::integral<TB> ||
+              std::floating_point<TB>)
+auto operator * (const TArrayA& a, const TB& b) {
+    return a.applied([&](const auto& x){ return x * b; });
 }
 
-template <class TDerived, class TData, std::integral I>
-auto operator * (const BaseDenseArray<TDerived, TData>& a, I b) {
-    return a->applied([&](const TData& x){ return x * b; });
-}
-
-template <class TDerived, class TData, std::floating_point F>
-auto operator * (const BaseDenseArray<TDerived, TData>& a, F b) {
-    return a->applied([&](const TData& x){ return x * b; });
-}
-
-template <class TDerived, class TData>
-auto operator * (const TData& a, const BaseDenseArray<TDerived, TData>& b) {
+template <DenseArray TArrayB>
+auto operator * (const typename TArrayB::value_type& a, const TArrayB& b) {
     return b * a;
 }
 
-template <class TDerived, class TData>
-auto operator / (const BaseDenseArray<TDerived, TData>& a, const TData& b) {
-    return a->applied([&](const TData& x){ return x / b; });
+template <DenseArray TArrayA, class TB>
+    requires (std::same_as<typename std::remove_cvref_t<TArrayA>::value_type, TB> ||
+              Scalar<TB>)
+auto operator / (const TArrayA& a, const TB& b) {
+    return a.applied([&](const auto& x){ return x / b; });
 }
 
-template <class TDerived, class TData, Scalar S>
-auto operator / (const BaseDenseArray<TDerived, TData>& a, S b) {
-    return a->applied([&](const TData& x){ return x / b; });
-}
-
-template <class TDerived, class TData>
-auto operator / (const TData& a, const BaseDenseArray<TDerived, TData>& b) {
-    return b->applied([&](const TData& x){ return a / x; });
+template <DenseArray TArrayB>
+auto operator / (const typename TArrayB::value_type& a, const TArrayB& b) {
+    return b.applied([&](const auto& x){ return a / x; });
 }
 
 template <class TFloat>
@@ -945,29 +959,29 @@ Array<std::complex<TFloat>> operator / (const std::complex<TFloat>& a, const Arr
     return b.applied([&](const std::complex<TFloat>& x){ return a / x; });
 }
 
-template <class TDerived, class TData>
-auto operator % (const TData& a, const BaseDenseArray<TDerived, TData>& b) {
-    return b->applied([&](const TData& x){ return a % x; });
+template <DenseArray TArrayB>
+auto operator % (const typename TArrayB::value_type& a, const TArrayB& b) {
+    return b.applied([&](const auto& x){ return a % x; });
 }
 
-template <class TDerived, class TData>
-auto operator % (const BaseDenseArray<TDerived, TData>& a, const TData& b) {
-    return a->applied([&](const TData& x){ return x % b; });
+template <DenseArray TArrayA>
+auto operator % (const TArrayA& a, const typename TArrayA::value_type& b) {
+    return a.applied([&](const auto& x){ return x % b; });
 }
 
-template <class TDerived, class TData>
-auto abs(const BaseDenseArray<TDerived, TData>& a) {
-    return a->applied([&](const TData& x){ return abs(x); });
+template <DenseArray TArray>
+auto abs(const TArray& a) {
+    return a.applied([&](const auto& x){ return abs(x); });
 }
 
-template <class TDerived, class TData>
-auto sqrt(const BaseDenseArray<TDerived, TData>& a) {
-    return a->applied([&](const TData& x){ return std::sqrt(x); });
+template <DenseArray TArray>
+auto sqrt(const TArray& a) {
+    return a.applied([&](const auto& x){ return std::sqrt(x); });
 }
 
-template <class TDerived, class TData>
-auto exp(const BaseDenseArray<TDerived, TData>& a) {
-    return a->applied([&](const TData& x){ return std::exp(x); });
+template <DenseArray TArray>
+auto exp(const TArray& a) {
+    return a.applied([&](const auto& x){ return std::exp(x); });
 }
 
 template <Scalar T>
@@ -975,44 +989,44 @@ inline T sign(const T& a) {
     return (T)(a == 0 ? 0 : a < 0 ? -1 : 1);
 }
 
-template <class TDerived, class TData>
-inline auto sign(const BaseDenseArray<TDerived, TData>& a) {
-    return a->applied([&](const TData& x){ return sign(x); });
+template <DenseArray TArray>
+inline auto sign(const TArray& a) {
+    return a.applied([&](const auto& x){ return sign(x); });
 }
 
-template <class TDerived, class TData>
-auto operator < (const BaseDenseArray<TDerived, TData>& a, const TData& b){
-    return a->template applied<bool>([&](const TData& x){ return x < b; });
+template <DenseArray TArrayA>
+auto operator < (const TArrayA& a, const typename TArrayA::value_type& b){
+    return a.template applied<bool>([&](const auto& x){ return x < b; });
 }
 
-template <class TDerived, class TData>
-auto operator <= (const BaseDenseArray<TDerived, TData>& a, const TData& b) {
-    return a->template applied<bool>([&](const TData& x){ return x <= b; });
+template <DenseArray TArrayA>
+auto operator <= (const TArrayA& a, const typename TArrayA::value_type& b) {
+    return a.template applied<bool>([&](const auto& x){ return x <= b; });
 }
 
-template <class TDerived, class TData>
-auto operator > (const BaseDenseArray<TDerived, TData>& a, const TData& b){
-    return a->template applied<bool>([&](const TData& x){ return x > b; });
+template <DenseArray TArrayA>
+auto operator > (const TArrayA& a, const typename TArrayA::value_type& b){
+    return a.template applied<bool>([&](const auto& x){ return x > b; });
 }
 
-template <class TDerived, class TData>
-auto operator >= (const BaseDenseArray<TDerived, TData>& a, const TData& b) {
-    return a->template applied<bool>([&](const TData& x){ return x >= b; });
+template <DenseArray TArrayA>
+auto operator >= (const TArrayA& a, const typename TArrayA::value_type& b) {
+    return a.template applied<bool>([&](const auto& x){ return x >= b; });
 }
 
-template <class TDerived, class TData>
-auto operator == (const BaseDenseArray<TDerived, TData>& a, const TData& b) {
-    return a->template applied<bool>([&](const TData& x){ return x == b; });
+template <DenseArray TArrayA>
+auto operator == (const TArrayA& a, const typename TArrayA::value_type& b) {
+    return a.template applied<bool>([&](const auto& x){ return x == b; });
 }
 
-template <class TDerived, class TData>
-auto operator != (const BaseDenseArray<TDerived, TData>& a, const TData& b) {
-    return a->template applied<bool>([&](const TData& x){ return x != b; });
+template <DenseArray TArrayA>
+auto operator != (const TArrayA& a, const typename TArrayA::value_type& b) {
+    return a.template applied<bool>([&](const auto& x){ return x != b; });
 }
 
-template <class TDerived, class TData>
-auto operator ! (const BaseDenseArray<TDerived, TData>& a) {
-    return a->template applied<bool>([&](const TData& x){ return !x; });
+template <DenseArray TArray>
+auto operator ! (const TArray& a) {
+    return a.template applied<bool>([&](const auto& x){ return !x; });
 }
 
 template <class TCompare>
@@ -1084,9 +1098,9 @@ inline Array<bool> operator >= (const ArrayShape& a, size_t b) {
     return shape_comparison(a, [&](size_t x){ return x >= b; });
 }
 
-template <class TDerived>
-inline bool any(const BaseDenseArray<TDerived, bool>& a) {
-    for (bool value : a->flat_iterable()) {
+template <DenseArrayOf<bool> TArray>
+inline bool any(const TArray& a) {
+    for (bool value : a.flat_iterable()) {
         if (value) {
             return true;
         }
@@ -1105,9 +1119,9 @@ inline Array<bool> any(const Array<bool>& a, size_t axis) {
         });
 }
 
-template <class TDerived>
-inline bool all(const BaseDenseArray<TDerived, bool>& a) {
-    for (bool value : a->flat_iterable()) {
+template <DenseArrayOf<bool> TArray>
+inline bool all(const TArray& a) {
+    for (bool value : a.flat_iterable()) {
         if (!value) {
             return false;
         }
@@ -1126,10 +1140,11 @@ inline Array<bool> all(const Array<bool>& a, size_t axis) {
         });
 }
 
-template <class TDerived, class TData>
-inline size_t count_nonzero(const BaseDenseArray<TDerived, TData>& a) {
+template <DenseArray TArray>
+inline size_t count_nonzero(const TArray& a) {
+    using TData = TArray::value_type;
     size_t result = 0;
-    for (const TData& value : a->flat_iterable()) {
+    for (const TData& value : a.flat_iterable()) {
         if (value) {
             ++result;
         }
@@ -1137,11 +1152,12 @@ inline size_t count_nonzero(const BaseDenseArray<TDerived, TData>& a) {
     return result;
 }
 
-template <class TDerived, class TData>
-TData sum(const BaseDenseArray<TDerived, TData>& a) {
+template <DenseNonBatchArray TArray>    // Math/Batch_Math.hpp is used for dynamic value_types
+typename TArray::value_type sum(const TArray& a) {
+    using TData = TArray::value_type;
     using ScalarType = scalar_type_t<TData>;
     TData result((ScalarType)0);
-    for (const TData& v : a->flat_iterable()) {
+    for (const TData& v : a.flat_iterable()) {
         result += v;
     }
     return result;
@@ -1159,10 +1175,11 @@ Array<TData> sum(const Array<TData>& x, size_t axis) {
         });
 }
 
-template <class TDerived, class TData>
-TData prod(const BaseDenseArray<TDerived, TData>& a) {
+template <DenseArray TArray>
+typename TArray::value_type prod(const TArray& a) {
+    using TData = TArray::value_type;
     TData result(1);
-    for (const TData& v : a->flat_iterable()) {
+    for (const TData& v : a.flat_iterable()) {
         result *= v;
     }
     return result;
@@ -1261,19 +1278,19 @@ inline void assert_shape_equals(const ArrayShape& shape1, const ArrayShape& shap
         Array<float>::from_shape(shape2));
 }
 
-template <class TDerived, class TData>
-auto isnan(const BaseDenseArray<TDerived, TData>& a) {
-    return a->template applied<bool>([](const TData& v){ return std::isnan(v); });
+template <DenseArray TArray>
+auto isnan(const TArray& a) {
+    return a.template applied<bool>([](const auto& v){ return std::isnan(v); });
 }
 
-template <class TDerived, class TData>
-auto isinf(const BaseDenseArray<TDerived, TData>& a) {
-    return a->template applied<bool>([](const TData& v){ return std::isinf(v); });
+template <DenseArray TArray>
+auto isinf(const TArray& a) {
+    return a.template applied<bool>([](const auto& v){ return std::isinf(v); });
 }
 
-template <class TDerived, class TData>
-auto isfinite(const BaseDenseArray<TDerived, TData>& a) {
-    return a->template applied<bool>([](const TData& v){ return is_finite(v); });
+template <DenseArray TArray>
+auto isfinite(const TArray& a) {
+    return a.template applied<bool>([](const auto& v){ return is_finite(v); });
 }
 
 template <class TData>

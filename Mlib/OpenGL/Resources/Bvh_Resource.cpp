@@ -58,7 +58,7 @@ static void instantiate_bvh(
             UUVector<FixedArray<ColoredVertex<float>, 3>> vcva(cva.size());
             for (const auto& tri : cva) {
                 auto t = *tri;
-                for (auto& p : t->flat_iterable()) {
+                for (auto& p : t.flat_iterable()) {
                     p.position -= center;
                 }
                 vcva.emplace_back(t);

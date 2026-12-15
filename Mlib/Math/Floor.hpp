@@ -1,11 +1,11 @@
 #pragma once
-#include <Mlib/Array/Base_Dense_Array.hpp>
+#include <Mlib/Array/Concepts/Dense_Array.hpp>
 
 namespace Mlib {
 
-template <class TDerived, class TData>
-auto floor(const BaseDenseArray<TDerived, TData>& a) {
-    return a->applied([](const TData& v){ return std::floor(v); });
+template <DenseArray TArray>
+auto floor(const TArray& a) {
+    return a.applied([](const auto& v){ return std::floor(v); });
 }
 
 }

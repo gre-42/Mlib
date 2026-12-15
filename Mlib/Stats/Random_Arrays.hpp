@@ -14,10 +14,11 @@ Array<std::complex<TFloat>> uniform_random_complex_array(const ArrayShape& shape
     return ar + std::complex<TFloat>(0, 1) * ai;
 }
 
-template <class TDerived, class TData>
-void randomize_array_uniform(BaseDenseArray<TDerived, TData>& a, unsigned int seed) {
+template <DenseArray TArray>
+void randomize_array_uniform(TArray& a, unsigned int seed) {
+    using TData = TArray::value_type;
     UniformRandomNumberGenerator<TData> r{seed};
-    for (TData& v : a->flat_iterable()) {
+    for (TData& v : a.flat_iterable()) {
         v = r();
     }
 }
@@ -39,10 +40,11 @@ Array<std::complex<TFloat>> normal_random_complex_array(const ArrayShape& shape,
     return ar + std::complex<TFloat>(0, 1) * ai;
 }
 
-template <class TDerived, class TData>
-void randomize_array_normal(BaseDenseArray<TDerived, TData>& a, unsigned int seed) {
+template <DenseArray TArray>
+void randomize_array_normal(TArray& a, unsigned int seed) {
+    using TData = TArray::value_type;
     NormalRandomNumberGenerator<TData> r{seed};
-    for (TData& v : a->flat_iterable()) {
+    for (TData& v : a.flat_iterable()) {
         v = r();
     }
 }

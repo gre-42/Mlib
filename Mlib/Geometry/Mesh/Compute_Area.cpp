@@ -31,7 +31,7 @@ double compute_area_ccw_generic(
         auto s = it;
         ++s;
         const auto& a = *it;
-        const auto& b = (s != polygon.end()) ? **s : *polygon.front();
+        const auto& b = (s != polygon.end()) ? *s : polygon.front();
         area2 += funpack(a(0) - b(0)) * funpack(b(1) + a(1));
     }
     return area2 / 2. / squared(scale);

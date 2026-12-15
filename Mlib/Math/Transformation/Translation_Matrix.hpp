@@ -14,16 +14,30 @@ public:
 };
 
 template <class TData, size_t n>
-class LeftArray: public BaseDenseFixedArray<LeftArray<TData, n>, TData, n+1, n> {
+class LeftArray {
 public:
-    LeftArray(const FixedArray<TData, n+1, n+1>& a)
+    using dense_array_tag = void;
+    using dense_fixed_array_tag = void;
+    using value_type = TData;
+    using A = FixedArray<TData, n+1, n+1>;
+    LeftArray(const A& a)
         : a_{ a }
     {}
     const TData& operator () (size_t r, size_t c) const {
         return a_(r, c);
     }
+    static consteval size_t ndim() {
+        return A::ndim();
+    }
+    static consteval FixedArrayShape<n+1, n> shape() {
+        return {};
+    }
+    template <size_t N>
+    static consteval size_t static_shape() {
+        return shape().template get<N>();
+    }
 private:
-    const FixedArray<TData, n+1, n+1>& a_;
+    const A& a_;
 };
 
 template <class T, size_t n>

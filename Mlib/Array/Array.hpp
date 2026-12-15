@@ -3,7 +3,9 @@
 #include <Mlib/Array/Array_Forward.hpp>
 #include <Mlib/Array/Array_Shape.hpp>
 #include <Mlib/Array/Array_Resizer.hpp>
-#include <Mlib/Array/Base_Dense_Array.hpp>
+#include <Mlib/Array/Concepts/Dense_Dynamic_Batch_Array.hpp>
+#include <Mlib/Array/Concepts/Dense_Array.hpp>
+#include <Mlib/Array/Concepts/Dense_Dynamic_Array.hpp>
 #include <Mlib/Array/Conjugate_Transpose_Array.hpp>
 #include <Mlib/Array/Range.hpp>
 #include <Mlib/Array/Vector.hpp>
@@ -41,9 +43,9 @@ std::ostream& operator << (std::ostream& ostream, const Array<TData>& a);
 inline Array<bool> operator == (const ArrayShape& a, const ArrayShape& b);
 inline Array<bool> operator != (const ArrayShape& a, const ArrayShape& b);
 
-template <class TDerived, class TData> inline size_t count_nonzero(const BaseDenseArray<TDerived, TData>& a);
-template <class TDerived> inline bool any(const BaseDenseArray<TDerived, bool>& a);
-template <class TDerived> inline bool all(const BaseDenseArray<TDerived, bool>& a);
+template <DenseArray TDerived> inline size_t count_nonzero(const TDerived& a);
+template <DenseArrayOf<bool> TDerived> inline bool any(const TDerived& a);
+template <DenseArrayOf<bool> TDerived> inline bool all(const TDerived& a);
 
 template <class TData>
 Array<TData> full(const ArrayShape& shape, const TData& value);
@@ -203,7 +205,7 @@ concept FixedArraySizedSizedIterable = requires()
 };
 
 template <class TData>
-class Array: public BaseDenseArray<Array<TData>, TData> {
+class Array {
     friend ArrayAxisView<TData>;
     friend ArrayRefAssigner<TData>;
     friend ArrayMoveAssigner<TData>;
@@ -211,7 +213,9 @@ class Array: public BaseDenseArray<Array<TData>, TData> {
     std::shared_ptr<ArrayShape> shape_;
     size_t offset_;
 public:
-    typedef TData value_type;
+    using dense_array_tag = void;
+    using dense_dynamic_array_tag = void;
+    using value_type = TData;
     ArrayResizer resize;
     ArrayResizer reshape;
     Array(Uninitialized)
@@ -396,25 +400,24 @@ public:
         do_resize(shape);
     }
     ~Array() {}
-    template <class TDerived>
-    Array& operator = (const BaseDenseArray<TDerived, TData>& rhs) {
-        if (!rhs->initialized()) {
+    Array& operator = (const Array& rhs) {
+        if (!rhs.initialized()) {
             destroy();
         } else {
             if (shape_ == nullptr) {
-                do_resize(rhs->shape());
+                do_resize(rhs.shape());
             }
-            assert(all(shape() == rhs->shape()));
+            assert(all(shape() == rhs.shape()));
             if (ndim() == 0) {
-                (*this)() = (*rhs)();
+                (*this)() = rhs();
             } else if (ndim() == 1) {
                 // for (size_t i=0; i<length(); i++) {
                 //     (*this)(i) = (*rhs)(i);
                 // }
-                std::copy(rhs->flat_begin(), rhs->flat_end(), flat_begin());
+                std::copy(rhs.flat_begin(), rhs.flat_end(), flat_begin());
             } else {
                 Array f = flattened();
-                Array g = rhs->flattened();
+                Array g = rhs.flattened();
                 f = g;
             }
         }
@@ -430,11 +433,6 @@ public:
         for (auto& lhs : flat_iterable()) {
             lhs = *rit++;
         }
-        return *this;
-    }
-    Array& operator = (const Array& rhs) {
-        const BaseDenseArray<Array<TData>, TData>& b_rhs = rhs;
-        *this = b_rhs;
         return *this;
     }
     ArrayRefAssigner<TData> ref() {
@@ -1263,15 +1261,15 @@ public:
         }
         return res.reshaped(shape());
     }
-    template <class TDerived>
-    Array appended(const BaseDenseArray<TDerived, TData>& rhs) const {
-        Array res{ArrayShape{length() + rhs->length()}};
+    template <DenseArray TRhs>
+    Array appended(const TRhs& rhs) const {
+        Array res{ArrayShape{length() + rhs.length()}};
         res.row_range(0, length()) = *this;
-        res.row_range(length(), res.length()) = *rhs;
+        res.row_range(length(), res.length()) = rhs;
         return res;
     }
-    template <class TDerived>
-    void append(const BaseDenseArray<TDerived, TData>& rhs) {
+    template <DenseArray TRhs>
+    void append(const TRhs& rhs) {
         this->move() = appended(rhs);
     }
     void append(const TData& value) {

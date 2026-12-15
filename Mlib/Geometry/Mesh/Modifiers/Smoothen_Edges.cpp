@@ -16,8 +16,8 @@ void Mlib::smoothen_edges(
     float decay)
 {
     for (size_t i = 0; i < niterations; ++i) {
-        typedef OrderableFixedArray<TPos, 3> Vertex3;
-        typedef OrderableFixedArray<Vertex3, 2> Edge3;
+        using Vertex3 = OrderableFixedArray<TPos, 3>;
+        using Edge3 = OrderableFixedArray<Vertex3, 2>;
         std::map<Edge3, Vertex3> edge_neighbors;
         std::map<Vertex3, FixedArray<float, 3>> vertex_movement;
         for (const auto& l : cvas) {

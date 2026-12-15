@@ -5,8 +5,11 @@
 namespace Mlib {
 
 template <class TData>
-class ConjugateTransposeArray: public BaseDenseArray<ConjugateTransposeArray<TData>, TData> {
+class ConjugateTransposeArray {
 public:
+    using dense_array_tag = void;
+    using dense_dynamic_array_tag = void;
+    using value_type = TData;
     explicit ConjugateTransposeArray(const Array<TData>& a)
     : a_{a},
       shape_{a.shape(1), a.shape(0)}

@@ -663,8 +663,8 @@ void TriangleList<TPos>::smoothen_edges(
                     const auto& ej = t(j).position;
                     const auto& nn = t(n).position;
                     Vertex2 ei2{ ei(0), ei(1) };
-                    Edge3 esi{ make_orderable(*ej), make_orderable(*ei) };
-                    Edge3 esj{ make_orderable(*ei), make_orderable(*ej) };
+                    Edge3 esi{ make_orderable(ej), make_orderable(ei) };
+                    Edge3 esj{ make_orderable(ei), make_orderable(ej) };
                     auto it = adjacent_triangles.find(esj);
                     if (it == adjacent_triangles.end()) {
                         const auto at = adjacent_triangles.try_emplace(esi, AdjacentTriangles<TPos>{

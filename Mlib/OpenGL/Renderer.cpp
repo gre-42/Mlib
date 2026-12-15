@@ -115,7 +115,7 @@ void Renderer::render(RenderLogic& logic, const SceneGraphConfig& scene_graph_co
 
             if ((render_results_ != nullptr) && (render_results_->output != nullptr)) {
                 VectorialPixels<float, 3> vp{ ArrayShape{size_t(height), size_t(width)} };
-                CHK(glReadPixels(0, 0, width, height, GL_RGB, GL_FLOAT, vp->flat_iterable().begin()));
+                CHK(glReadPixels(0, 0, width, height, GL_RGB, GL_FLOAT, vp.flat_iterable().begin()));
                 window_.request_close();
                 *render_results_->output = vp.to_array().reversed(1);
             }

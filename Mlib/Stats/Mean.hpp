@@ -39,8 +39,8 @@ Array<TData> mean(const Array<TData>& a, size_t axis) {
     return sum(a, axis) / a.shape(axis);
 }
 
-template <class TDerived, class TData>
-TData nanmean(const BaseDenseArray<TDerived, TData>& a) {
+template <DenseArray TArray>
+auto nanmean(const TArray& a) {
     return mean((*a)[!Mlib::isnan(a)]);
 }
 

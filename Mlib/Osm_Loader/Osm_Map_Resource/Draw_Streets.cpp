@@ -431,10 +431,10 @@ static void draw_terrain_fan_hole(
         throw std::runtime_error("Fan has less than 3 corners");
     }
     FixedArray<CompressedScenePos, 2> center_position =
-        mean(hv->template applied<FixedArray<ScenePos, 2>>([&](auto& v){return funpack(v.position);}))
+        mean(hv.template applied<FixedArray<ScenePos, 2>>([&](auto& v){return funpack(v.position);}))
         .casted<CompressedScenePos>();
     FixedArray<float, 3> center_color =
-        mean(hv->template applied<FixedArray<float, 3>>([&](auto& v){return way_infos.at(v.way_id).colors[0];}));
+        mean(hv.template applied<FixedArray<float, 3>>([&](auto& v){return way_infos.at(v.way_id).colors[0];}));
     for (size_t i = 0; i < hv.length(); ++i) {
         size_t j = (i + 1) % hv.length();
         triangles.draw_triangle_wo_normals(

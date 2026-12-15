@@ -1,11 +1,11 @@
 #pragma once
-#include <Mlib/Array/Base_Dense_Array.hpp>
+#include <Mlib/Array/Concepts/Dense_Array.hpp>
 
 namespace Mlib {
 
-template <class TDerived, class TData>
-auto nan_to_num(const BaseDenseArray<TDerived, TData>& a, const TData& num) {
-    return a->applied([&num](const TData& v){ return std::isnan(v) ? num : v ; });
+template <DenseArray TArray>
+auto nan_to_num(const TArray& a, const typename TArray::value_type& num) {
+    return a.applied([&num](const auto& v){ return std::isnan(v) ? num : v ; });
 }
 
 }

@@ -96,7 +96,7 @@ Array<float> Mlib::assemble_tiles_compute_ols(
             if (fa.add && (coeff_cache != nullptr)) {
                 auto key = CoeffConfig{
                     {upsampled_height, upsampled_width},
-                    {fragment->shape(1), fragment->shape(2)}};
+                    {fragment.shape(1), fragment.shape(2)}};
                 auto it = coeff_cache->find(key);
                 if (it == coeff_cache->end()) {
                     auto res = coeff_cache->try_emplace(key, key.canvas_size, key.fragment_size);

@@ -87,7 +87,7 @@ Array<float> Mlib::depth_to_array(
     Array<float> res{ ArrayShape{ size_t(height), size_t(width) } };
     CHK(glBindFramebuffer(GL_READ_FRAMEBUFFER, frame_buffer));
     DestructionGuard g{[](){CHK(glBindFramebuffer(GL_FRAMEBUFFER, 0));}};
-    CHK(glReadPixels(0, 0, width, height, GL_DEPTH_COMPONENT, GL_FLOAT, res->flat_begin()));
+    CHK(glReadPixels(0, 0, width, height, GL_DEPTH_COMPONENT, GL_FLOAT, res.flat_begin()));
     if (any(flip_mode & FlipMode::HORIZONTAL)) {
         res.ref() = res.reversed(1);
     }
