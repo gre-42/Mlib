@@ -475,7 +475,7 @@ static inline std::ostream& operator << (std::ostream& ostr, TestPointFlags f) {
 void test_subdivide_points_and_adjacency() {
     using TPos = FixedArray<float, 2>;
     using TPoint = PointAndFlags<TPos, TestPointFlags>;
-    using UPoint = DefaultUnitialized<TPoint>;
+    using UPoint = DefaultUninitialized<TPoint>;
     PointsAndAdjacency<TPoint> pa;
     pa.points = { UPoint{TPos{0.1f, 0.2f}, TestPointFlags::A }, UPoint{TPos{0.78f, 0.56f}, TestPointFlags::B} };
     pa.adjacency = SparseArrayCcs<float, uint32_t>(2, 2);
@@ -498,7 +498,7 @@ void test_subdivide_points_and_adjacency() {
 void test_combine_points_and_adjacency() {
     using TPos = FixedArray<float, 2>;
     using TPoint = PointAndFlags<TPos, TestPointFlags>;
-    using UPoint = DefaultUnitialized<TPoint>;
+    using UPoint = DefaultUninitialized<TPoint>;
     PointsAndAdjacency<TPoint> pa;
     pa.points = {
         UPoint{TPos{0.1f, 0.2f}, TestPointFlags::A },

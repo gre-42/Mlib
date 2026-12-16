@@ -22,7 +22,7 @@ void Mlib::triangulate_terrain_or_ceilings(
     const std::string& contour_filename,
     const std::string& triangle_filename,
     TerrainType bounding_terrain_type,
-    TerrainType default_terrain_type,
+    const std::function<TerrainType(const std::list<FixedArray<CompressedScenePos, 2>>& contour)>& get_default_terrain_type,
     const std::set<TerrainType>& excluded_terrain_types,
     ContourDetectionStrategy contour_detection_strategy,
     const std::map<OrderableFixedArray<CompressedScenePos, 2>, CompressedScenePos>& garden_margin)
@@ -45,7 +45,7 @@ void Mlib::triangulate_terrain_or_ceilings(
         contour_filename,
         triangle_filename,
         bounding_terrain_type,
-        default_terrain_type,
+        get_default_terrain_type,
         excluded_terrain_types,
         contour_detection_strategy,
         garden_margin);

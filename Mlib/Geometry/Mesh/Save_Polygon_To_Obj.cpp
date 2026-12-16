@@ -15,7 +15,7 @@ void Mlib::save_polygon_to_obj(
     const std::string& filename,
     const FixedArray<double, 3, 3>& triangle)
 {
-    DefaultUnitialized<FixedArray<ColoredVertex<double>, 3>> ctri{
+    DefaultUninitialized<FixedArray<ColoredVertex<double>, 3>> ctri{
         ColoredVertex<double>{
             triangle[0],
             Colors::RED},
@@ -33,7 +33,7 @@ void Mlib::save_polygon_to_obj(
     const std::string& filename,
     const FixedArray<double, 4, 3>& quad)
 {
-    DefaultUnitialized<FixedArray<ColoredVertex<double>, 4>> cquad{
+    DefaultUninitialized<FixedArray<ColoredVertex<double>, 4>> cquad{
         ColoredVertex<double>{
             quad[0],
             Colors::RED},

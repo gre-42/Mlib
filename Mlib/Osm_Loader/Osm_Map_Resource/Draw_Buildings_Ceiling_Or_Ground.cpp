@@ -147,7 +147,7 @@ void Mlib::draw_buildings_ceiling_or_ground(
                         contour_filename,                                                // contour_filename
                         triangle_filename,                                               // triangle_filename
                         TerrainType::UNDEFINED,                                          // bounding_terrain_type
-                        TerrainType::UNDEFINED,                                          // default_terrain_type
+                        [](const auto&){ return TerrainType::UNDEFINED; },               // default_terrain_type
                         {},                                                              // excluded_terrain_types
                         contour_detection_strategy,
                         {});                                                             // garden_margin

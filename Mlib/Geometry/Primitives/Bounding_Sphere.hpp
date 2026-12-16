@@ -131,7 +131,7 @@ std::ostream& operator << (std::ostream& ostr, const BoundingSphere<TPos, tndim>
 }
 
 template <class TPos, size_t tndim>
-using UBoundingSphere = DefaultUnitialized<BoundingSphere<TPos, tndim>>;
+using UBoundingSphere = DefaultUninitialized<BoundingSphere<TPos, tndim>>;
 
 }
 

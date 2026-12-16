@@ -91,7 +91,7 @@ OrderableFixedArray<TData, tshape...> make_orderable(const FixedArray<TData, tsh
 }
 
 template <class TData, size_t... tshape>
-using UOrderableFixedArray = DefaultUnitialized<OrderableFixedArray<TData, tshape...>>;
+using UOrderableFixedArray = DefaultUninitialized<OrderableFixedArray<TData, tshape...>>;
 
 template <class TData, size_t... tshape>
 using EOrderableFixedArray = DefaultUnitializedElement<OrderableFixedArray<TData, tshape...>>;

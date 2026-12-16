@@ -12,7 +12,7 @@ DECLARE_ARGUMENT(max);
 }
 
 template <class TData, size_t tndim>
-void from_json(const nlohmann::json& j, DefaultUnitialized<AxisAlignedBoundingBox<TData, tndim>>& aabb) {
+void from_json(const nlohmann::json& j, DefaultUninitialized<AxisAlignedBoundingBox<TData, tndim>>& aabb) {
     JsonView jv{ j };
     jv.validate(AabbArgs::options);
     aabb.base().min = jv.at<EFixedArray<TData, tndim>>(AabbArgs::min);

@@ -61,7 +61,7 @@ void CreateAcousticPressureSubdomain::execute(const LoadSceneJsonUserFunctionArg
         skidmark,
         args.arguments.at<float>(KnownArgs::inner_pressure),
         args.arguments.at<float>(KnownArgs::inner_angular_velocity) * degrees,
-        args.arguments.at<DefaultUnitialized<AxisAlignedBoundingBox<float, 2>>>(KnownArgs::inner_region),
+        args.arguments.at<DefaultUninitialized<AxisAlignedBoundingBox<float, 2>>>(KnownArgs::inner_region),
         args.arguments.at<float>(KnownArgs::wind_amplitude),
         args.arguments.at<float>(KnownArgs::wind_angular_velocity) * degrees,
         args.arguments.at<float>(KnownArgs::wind_cutoff),

@@ -48,7 +48,7 @@ public:
                 ModifierBacklog{});
             tl_holes.insert(WaterType::STEEP_HOLE, tl_steep_holes);
             tl_holes.insert(WaterType::UNDEFINED, tl_undefined);
-            triangulate_entity_list(
+            triangulate_entity_list<WaterType>(
                 tl_holes,                                       // tl_terrain
                 bounding_info,                                  // bounding_info
                 {},                                             // steiner_points
@@ -67,7 +67,7 @@ public:
                 "",                                             // contour_filename
                 "",                                             // triangle_filename
                 WaterType::UNDEFINED,                           // bounding_terrain_type
-                WaterType::UNDEFINED,                           // default_terrain_type
+                [](const auto&){ return WaterType::UNDEFINED; },// get_default_terrain_type
                 {},                                             // excluded_terrain_types
                 ContourDetectionStrategy::EDGE_NEIGHBOR,
                 {});                                            // garden_margin
@@ -223,7 +223,7 @@ void Mlib::triangulate_water(
     WaterType default_water_type,
     ContourDetectionStrategy contour_detection_strategy)
 {
-    triangulate_entity_list(
+    triangulate_entity_list<WaterType>(
         tl_water,
         bounding_info,
         steiner_points,
@@ -241,7 +241,7 @@ void Mlib::triangulate_water(
         contour_filename,
         triangle_filename,
         bounding_water_type,
-        default_water_type,
+        [&](const auto&){ return default_water_type; },
         { WaterType::SHALLOW_HOLE, WaterType::STEEP_HOLE }, // excluded_entitities
         contour_detection_strategy,
         {});                                                // garden_margin

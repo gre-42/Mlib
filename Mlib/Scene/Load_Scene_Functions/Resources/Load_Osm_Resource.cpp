@@ -140,7 +140,8 @@ DECLARE_ARGUMENT(buildingsides_surface);
 DECLARE_ARGUMENT(extrusion_ambient_occlusion);
 DECLARE_ARGUMENT(laplace_ambient_occlusion);
 DECLARE_ARGUMENT(bounding_terrain_type);
-DECLARE_ARGUMENT(default_terrain_type);
+DECLARE_ARGUMENT(ditch_terrain_type);
+DECLARE_ARGUMENT(styles);
 DECLARE_ARGUMENT(default_street_width);
 DECLARE_ARGUMENT(default_lane_width);
 DECLARE_ARGUMENT(default_tunnel_pipe_width);
@@ -695,8 +696,11 @@ static void load_osm_resource(const LoadSceneJsonUserFunctionArgs& args) {
         if (args.arguments.contains(KnownArgs::bounding_terrain_type)) {
             config.bounding_terrain_type = terrain_type_from_string(args.arguments.at<std::string>(KnownArgs::bounding_terrain_type));
         }
-        if (args.arguments.contains(KnownArgs::default_terrain_type)) {
-            config.default_terrain_type = terrain_type_from_string(args.arguments.at<std::string>(KnownArgs::default_terrain_type));
+        if (args.arguments.contains(KnownArgs::ditch_terrain_type)) {
+            config.ditch_terrain_type = terrain_type_from_string(args.arguments.at<std::string>(KnownArgs::ditch_terrain_type));
+        }
+        if (args.arguments.contains(KnownArgs::styles)) {
+            config.styles = args.arguments.at<std::vector<OsmStyle>>(KnownArgs::styles);
         }
         if (auto ts = args.arguments.try_get_child(KnownArgs::default_street_width); ts.has_value()) {
             for (const auto& [t, _] : ts->items()) {

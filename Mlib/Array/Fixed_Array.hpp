@@ -89,9 +89,9 @@ PRAGMA_GCC_DIAGNOSTIC_POP
         static_assert(sizeof(a) == sizeof(*this));
         *reinterpret_cast<FixedArray<FixedArray<TData, tshape0>, tshape...>*>(this) = a;
     }
-    explicit FixedArray(const DefaultUnitialized<FixedArray<DefaultUnitialized<FixedArray<TData, tshape0>>, tshape...>>& a) {
+    explicit FixedArray(const DefaultUninitialized<FixedArray<DefaultUninitialized<FixedArray<TData, tshape0>>, tshape...>>& a) {
         static_assert(sizeof(a) == sizeof(*this));
-        *reinterpret_cast<DefaultUnitialized<FixedArray<DefaultUnitialized<FixedArray<TData, tshape0>>, tshape...>>*>(this) = a;
+        *reinterpret_cast<DefaultUninitialized<FixedArray<DefaultUninitialized<FixedArray<TData, tshape0>>, tshape...>>*>(this) = a;
     }
     static FixedArray<TData, tshape0, tshape...> from_buffer(const TData* data, size_t nelements)
     {
@@ -495,7 +495,7 @@ template <typename TData, size_t... tshape>
 using NFixedArray = DefaultNan<FixedArray<TData, tshape...>>;
 
 template <typename TData, size_t... tshape>
-using UFixedArray = DefaultUnitialized<FixedArray<TData, tshape...>>;
+using UFixedArray = DefaultUninitialized<FixedArray<TData, tshape...>>;
 
 template <typename TData, size_t... tshape>
 using EFixedArray = DefaultUnitializedElement<FixedArray<TData, tshape...>>;

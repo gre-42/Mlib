@@ -13,6 +13,7 @@
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Barrier_Style.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Elements/Building_Relation.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Facade_Texture.hpp>
+#include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Style.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Road_Type.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Socle_Texture.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Vertical_Subdivision.hpp>
@@ -166,7 +167,8 @@ struct OsmResourceConfig {
     std::vector<WaysideResourceNamesVertex> waysides_vertex;
     std::vector<WaysideResourceNamesSurface> buildingsides_surface;
     TerrainType bounding_terrain_type = TerrainType::UNDEFINED;
-    TerrainType default_terrain_type = TerrainType::UNDEFINED;
+    TerrainType ditch_terrain_type = TerrainType::UNDEFINED;
+    std::vector<OsmStyle> styles;
     UnorderedMap<RoadType, float> default_street_width = {
         { RoadType::PATH, 7 * meters },
         { RoadType::STREET, 7 * meters },

@@ -60,7 +60,7 @@ void CreateAcousticVelocitySubdomain::execute(const LoadSceneJsonUserFunctionArg
         args.arguments.at<EFixedArray<SceneDir, 2>>(KnownArgs::directional_velocity),
         args.arguments.at<float>(KnownArgs::radial_velocity),
         args.arguments.at<float>(KnownArgs::angular_velocity) * degrees,
-        args.arguments.at<DefaultUnitialized<AxisAlignedBoundingBox<float, 2>>>(KnownArgs::velocity_region),
+        args.arguments.at<DefaultUninitialized<AxisAlignedBoundingBox<float, 2>>>(KnownArgs::velocity_region),
         args.arguments.at<int>(KnownArgs::texture_width),
         args.arguments.at<int>(KnownArgs::texture_height),
         args.arguments.at_non_null<std::chrono::steady_clock::duration>(

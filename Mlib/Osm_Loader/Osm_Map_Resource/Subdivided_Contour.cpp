@@ -40,7 +40,7 @@ UUInterp<double, FixedArray<double, tndim>> Mlib::interpolated_contour(
                     positions.emplace_back(funpack(current_position));
                 }
             }
-            return Interp<double, DefaultUnitialized<FixedArray<double, tndim>>>{ distance_to_origin, positions };
+            return Interp<double, DefaultUninitialized<FixedArray<double, tndim>>>{ distance_to_origin, positions };
         }
     }
     throw std::runtime_error("Unknown contour closedness");

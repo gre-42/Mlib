@@ -55,7 +55,7 @@ void Mlib::from_json(const nlohmann::json& j, WaterConfiguration& water) {
     jv.validate(WaterArgs::options);
     water.textures = jv.at<WaterTextureConfiguration>(WaterArgs::textures);
     water.animation_duration = jv.at<std::chrono::steady_clock::duration>(WaterArgs::animation_duration);
-    water.aabb = jv.at<DefaultUnitialized<AxisAlignedBoundingBox<CompressedScenePos, 2>>>(WaterArgs::aabb);
+    water.aabb = jv.at<DefaultUninitialized<AxisAlignedBoundingBox<CompressedScenePos, 2>>>(WaterArgs::aabb);
     water.cell_size = jv.at<EFixedArray<CompressedScenePos, 2>>(WaterArgs::cell_size);
     water.duplicate_distance = jv.at<CompressedScenePos>(WaterArgs::duplicate_distance);
     water.heights = jv.at<EFixedArray<CompressedScenePos, 2>>(WaterArgs::heights);

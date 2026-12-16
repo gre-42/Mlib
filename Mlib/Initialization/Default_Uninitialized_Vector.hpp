@@ -8,7 +8,7 @@ template <class T>
 using UVector = std::vector<default_uninitialized_t<T>>;
 
 template <class T>
-using UUVector = std::vector<DefaultUnitialized<T>>;
+using UUVector = std::vector<DefaultUninitialized<T>>;
 
 template <class TIterable>
 inline auto uuvector(const TIterable& begin, const TIterable& end) {

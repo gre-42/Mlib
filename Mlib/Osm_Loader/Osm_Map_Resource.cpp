@@ -670,7 +670,32 @@ OsmMapResource::OsmMapResource(
                 getenv_default("TERRAIN_CONTOUR_FILENAME", ""),
                 getenv_default("TERRAIN_TRIANGLE_FILENAME", ""),
                 config.bounding_terrain_type,
-                config.default_terrain_type,
+                [&](const auto& c){
+                    if (config.styles.empty()) {
+                        throw std::runtime_error("No terrain styles given");
+                    }
+                    if (c.empty()) {
+                        throw std::runtime_error("Contour is empty");
+                        // return config.styles.front().default_terrain_type;
+                    }
+                    const OsmStyle* best_style = nullptr;
+                    double best_distance2;
+                    const auto& p = c.front();
+                    for (const auto& v : config.styles) {
+                        auto dist2 = sum(squared(p - v.bounding_sphere.center));
+                        if (dist2 > squared(v.bounding_sphere.radius)) {
+                            continue;
+                        }
+                        if ((best_style == nullptr) || (dist2 < best_distance2)) {
+                            best_style = &v;
+                            best_distance2 = dist2;
+                        }
+                    }
+                    if (best_style == nullptr) {
+                        throw PointException<CompressedScenePos, 2>(p, "Could not determine terrain style");
+                    }
+                    return best_style->default_terrain_type;
+                },
                 // Delete street holes because their untriangulated version is
                 // used for terrain smoothing.
                 { TerrainType::STREET_HOLE },
@@ -706,7 +731,7 @@ OsmMapResource::OsmMapResource(
         }
         // Note that ditch is in the group OsmTriangleLists::tls_terrain_nosmooth().
         draw_terrain_triangles(
-            *(*osm_triangle_lists.tl_terrain)[config.default_terrain_type],
+            *(*osm_triangle_lists.tl_terrain)[config.ditch_terrain_type],
             osm_triangle_lists.ditch_triangles());
         // save_obj("/tmp/tl_terrain.obj", IndexedFaceSet<float, size_t>{tl_terrain_->triangles_});
     }
@@ -1120,7 +1145,7 @@ OsmMapResource::OsmMapResource(
         check_curb_validity(config.curb_alpha, config.curb2_alpha);
         if (!osm_triangle_lists.has_curb_or_curb2()) {  // "if (config.curb_alpha == 1)" not working for curbs from obj-models
             TriangleList<CompressedScenePos>::extrude(
-                *osm_triangle_lists.tl_terrain_extrusion[config.default_terrain_type],
+                *osm_triangle_lists.tl_terrain_extrusion[config.ditch_terrain_type],
                 osm_triangle_lists.tls_street_wo_curb(),
                 rvalue_address(osm_triangle_lists.tls_street_wo_curb_follower()),
                 nullptr,
@@ -1624,7 +1649,7 @@ OsmMapResource::OsmMapResource(
         for (const auto& [road_type, blend] : config.blend_street) {
             if (blend) {
                 draw_terrain_triangles(
-                    *osm_triangle_lists.tl_terrain_visuals[config.default_terrain_type],
+                    *osm_triangle_lists.tl_terrain_visuals[config.ditch_terrain_type],
                     osm_triangle_lists.street_triangles(road_type));
             }
         }

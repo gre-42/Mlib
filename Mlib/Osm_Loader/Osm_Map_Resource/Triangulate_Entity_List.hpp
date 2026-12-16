@@ -13,12 +13,14 @@
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Compute_Area.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Get_Region_Margin_Contour.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Normal_Direction.hpp>
+#include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Style.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Triangle_Lists.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/PTri.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Region_Bvh.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Region_With_Margin.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Steiner_Point_Info.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Subdivided_Contour.hpp>
+#include <functional>
 #include <list>
 #include <poly2tri/point_exception.hpp>
 #include <string>
@@ -65,7 +67,7 @@ void triangulate_entity_list(
     const std::string& contour_filename,
     const std::string& triangle_filename,
     EntityType bounding_terrain_type,
-    EntityType default_terrain_type,
+    const std::function<EntityType(const std::list<FixedArray<CompressedScenePos, 2>>& contour)>& get_default_terrain_type,
     const std::set<EntityType>& excluded_entitities,
     ContourDetectionStrategy contour_detection_strategy,
     const std::map<OrderableFixedArray<CompressedScenePos, 2>, CompressedScenePos>& garden_margin)
@@ -205,7 +207,7 @@ void triangulate_entity_list(
                     }
                 } else {
                     c.reverse();
-                    add_contour(default_terrain_type, c);
+                    add_contour(get_default_terrain_type(c), c);
                 }
             } catch (const p2t::PointException& e) {
                 throw p2t::PointException(e.point, "Could not add hole contour: " + std::string(e.what()));
@@ -354,7 +356,7 @@ void triangulate_entity_list(
         }
     };
     if (ncontours == 0) {
-        draw_tris(tl_terrain[default_terrain_type], tris);
+        draw_tris(tl_terrain[bounding_terrain_type], tris);
     } else {
         if (inner_triangles.empty()) {
             throw std::runtime_error("Triangulate internal error");
