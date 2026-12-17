@@ -1,5 +1,6 @@
 #pragma once
 #include <Mlib/Geometry/Primitives/Axis_Aligned_Bounding_Box.hpp>
+#include <Mlib/Geometry/Primitives/Transformed_Aabb.hpp>
 #include <cstdint>
 #include <list>
 #include <vector>
@@ -16,6 +17,9 @@ class GenericBvh;
 
 template <class TPosition, size_t tndim, class TPayload>
 class AabbAndPayload;
+
+template <class TInner, class TOuter, size_t tndim, class TPayload>
+class TransformedAabbAndPayload;
 
 template <class TPosition, size_t tndim, class TPayload>
 class PointAndPayload;
@@ -34,6 +38,13 @@ using Bvh = GenericBvh<
     TPosition,
     tndim,
     PayloadContainer<std::list<AabbAndPayload<TPosition, tndim, TPayload>>>,
+    thread_safety>;
+
+template <class TInner, class TOuter, size_t tndim, class TPayload, BvhThreadSafety thread_safety = BvhThreadSafety::NOT_THREAD_SAFE>
+using TransformedBvh = GenericBvh<
+    TOuter,
+    tndim,
+    PayloadContainer<std::list<TransformedAabbAndPayload<TInner, TOuter, tndim, TPayload>>>,
     thread_safety>;
 
 template <class TPosition, size_t tndim, class TPayload>

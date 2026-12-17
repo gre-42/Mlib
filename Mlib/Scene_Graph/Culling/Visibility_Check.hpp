@@ -1,6 +1,6 @@
 #pragma once
 #include <Mlib/Geometry/Billboard_Id.hpp>
-#include <Mlib/Geometry/Primitives/Frustum3.hpp>
+#include <Mlib/Geometry/Primitives/Frustum_3D.hpp>
 #include <cmath>
 #include <cstdint>
 

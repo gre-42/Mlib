@@ -9,7 +9,7 @@ namespace Mlib {
 template <class TData, size_t tndim>
 class ExtremalAxisAlignedBoundingBox;
 template <class TData>
-class Frustum3;
+class Frustum3D;
 struct Material;
 struct Morphology;
 struct SceneGraphConfig;
@@ -28,7 +28,7 @@ bool is_visible(
     BillboardId billboard_id,
     const SceneGraphConfig& scene_graph_config,
     ExternalRenderPassType external_render_pass,
-    const Frustum3<TData>* frustum,
+    const Frustum3D<TData>* frustum,
     const ExtremalAxisAlignedBoundingBox<TData, 3>* aabb);
 
 }

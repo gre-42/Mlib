@@ -1,7 +1,7 @@
 #pragma once
 #include <Mlib/Geometry/Primitives/Axis_Aligned_Bounding_Box.hpp>
 #include <Mlib/Geometry/Primitives/Bounding_Sphere.hpp>
-#include <Mlib/Geometry/Primitives/Convex_Polygon.hpp>
+#include <Mlib/Geometry/Primitives/Convex_Polygon_3D.hpp>
 #include <Mlib/Geometry/Primitives/Plane_Nd.hpp>
 #include <Mlib/Math/Transformation/Transformation_Matrix.hpp>
 #include <Mlib/Misc/Pragma_Gcc.hpp>

@@ -2,7 +2,7 @@
 #include <Mlib/Geometry/Coordinates/Homogeneous.hpp>
 #include <Mlib/Geometry/Material.hpp>
 #include <Mlib/Geometry/Material/Render_Pass.hpp>
-#include <Mlib/Geometry/Primitives/Frustum3.hpp>
+#include <Mlib/Geometry/Primitives/Frustum_3D.hpp>
 #include <Mlib/Math/Fixed_Math.hpp>
 #include <Mlib/Scene_Config/Scene_Graph_Config.hpp>
 #include <Mlib/Scene_Graph/Culling/Is_Visible.hpp>

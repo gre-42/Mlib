@@ -22,7 +22,7 @@
 #include <Mlib/Geometry/Primitives/Bvh.hpp>
 #include <Mlib/Geometry/Primitives/Bvh_Grid.hpp>
 #include <Mlib/Geometry/Primitives/Distance/Distance_Polygon_Aabb.hpp>
-#include <Mlib/Geometry/Primitives/Frustum3.hpp>
+#include <Mlib/Geometry/Primitives/Frustum_3D.hpp>
 #include <Mlib/Geometry/Primitives/Intersect_Lines.hpp>
 #include <Mlib/Geometry/Primitives/Intersectors/Ray_Segment_3D_For_Aabb.hpp>
 #include <Mlib/Geometry/Primitives/Lines_To_Rectangles.hpp>
@@ -257,6 +257,27 @@ void test_inverse_rodrigues() {
             (float)1e-4);
         assert_allclose(k2a(a2k(a)), a, (float)1e-4);
     }
+}
+
+void test_transformed_bvh() {
+    using Payload = int;
+    using BVH = TransformedBvh<float, double, 3, Payload>;
+    using InnerAABB = AxisAlignedBoundingBox<float, 3>;
+    using Trafo = TransformationMatrix<float, double, 3>;
+    BVH bvh{ {3.f, 4.f, 5.f}, 2 };
+    auto insert = [&](const AxisAlignedBoundingBox<float, 3>& aabb, Payload payload){
+        bvh.insert(Trafo::identity(), aabb, payload);
+    };
+    insert(InnerAABB::from_min_max({1.f, 2.f, 3.f}, {2.f, 3.f, 4.f}), 42);
+    insert(InnerAABB::from_min_max({1.f, 2.f, 3.f}, {2.f, 3.f, 4.f}), 43);
+    insert(InnerAABB::from_min_max({1.f, 20.f, 3.f}, {2.f, 23.f, 4.f}), 44);
+    insert(InnerAABB::from_min_max({1.f, 6.f, 3.f}, {2.f, 7.f, 4.f}), 45);
+    insert(InnerAABB::from_min_max({1.f, 3.f, 3.f}, {2.f, 4.f, 4.f}), 46);
+    bvh.visit(FixedArray<double, 3>{0.f, 1.f, 2.f}, [](const int& data){
+        linfo() << data;
+        return true;
+    });
+    linfo() << bvh;
 }
 
 void test_bvh() {
@@ -577,7 +598,7 @@ void test_frustum3() {
         .bottom = -2.f,
         .top = 2.f};
     FrustumCamera camera{cfg, FrustumCamera::Postprocessing::DISABLED};
-    auto frustum3 = Frustum3<float>::from_projection_matrix(camera.projection_matrix());
+    auto frustum3 = Frustum3D<float>::from_projection_matrix(camera.projection_matrix());
     frustum3.normalize();
     assert_allclose(frustum3.near_plane().normal, FixedArray<float, 3>{0.f, 0.f, -1.f});
     assert_isclose(frustum3.near_plane().intercept, -2.f);
@@ -734,6 +755,7 @@ int main(int argc, const char** argv) {
         test_intersect_lines();
         test_lines_to_rectangles();
         test_inverse_rodrigues();
+        test_transformed_bvh();
         test_bvh();
         // test_bvh_performance();
         test_interesection_grid();

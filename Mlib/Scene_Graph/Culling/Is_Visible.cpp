@@ -19,7 +19,7 @@ bool Mlib::is_visible(
     BillboardId billboard_id,
     const SceneGraphConfig& scene_graph_config,
     ExternalRenderPassType external_render_pass,
-    const Frustum3<TData>* frustum,
+    const Frustum3D<TData>* frustum,
     const ExtremalAxisAlignedBoundingBox<TData, 3>* aabb)
 {
     if ((billboard_id == BILLBOARD_ID_NONE) != material.billboard_atlas_instances.empty()) {
@@ -87,7 +87,7 @@ template bool Mlib::is_visible<float>(
     BillboardId billboard_id,
     const SceneGraphConfig& scene_graph_config,
     ExternalRenderPassType external_render_pass,
-    const Frustum3<float>* frustum,
+    const Frustum3D<float>* frustum,
     const ExtremalAxisAlignedBoundingBox<float, 3>* aabb);
 
 template bool Mlib::is_visible<double>(
@@ -98,5 +98,5 @@ template bool Mlib::is_visible<double>(
     BillboardId billboard_id,
     const SceneGraphConfig& scene_graph_config,
     ExternalRenderPassType external_render_pass,
-    const Frustum3<double>* frustum,
+    const Frustum3D<double>* frustum,
     const ExtremalAxisAlignedBoundingBox<double, 3>* aabb);

@@ -1,7 +1,7 @@
 #pragma once
 #include <Mlib/Geometry/Primitives/Axis_Aligned_Bounding_Box.hpp>
 #include <Mlib/Geometry/Primitives/Collision_Polygon.hpp>
-#include <Mlib/Geometry/Primitives/Convex_Polygon.hpp>
+#include <Mlib/Geometry/Primitives/Convex_Polygon_3D.hpp>
 #include <Mlib/Geometry/Primitives/Distance/Distance_Line_Line.hpp>
 #include <Mlib/Geometry/Primitives/Distance/Distance_Point_Line.hpp>
 #include <Mlib/Geometry/Primitives/Intersectors/Closest_Point_On_Intersection.hpp>

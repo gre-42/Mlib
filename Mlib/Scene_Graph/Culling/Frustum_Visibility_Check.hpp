@@ -15,7 +15,7 @@ enum class ExternalRenderPassType: uint32_t;
 template <class TData, size_t tndim>
 class ExtremalAxisAlignedBoundingBox;
 template <class TData>
-class Frustum3;
+class Frustum3D;
 template <class T>
 class VariableAndHash;
 
@@ -33,7 +33,7 @@ public:
         const ExtremalAxisAlignedBoundingBox<TData, 3>& aabb) const;
 private:
     const VisibilityCheck<TData>& vc_;
-    Frustum3<TData> frustum_;
+    Frustum3D<TData> frustum_;
 };
 
 }

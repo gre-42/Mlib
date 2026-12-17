@@ -70,6 +70,10 @@ public:
         return insert(AabbAndPayload{aabb, payload});
     }
 
+    decltype(auto) insert(const auto& transformation, const auto& aabb, const auto& payload) {
+        return insert(TransformedAabbAndPayload{transformation, aabb, payload});
+    }
+
     decltype(auto) insert(const auto& entry) {
         if (level_ == 0) {
             return data_.add(entry);
@@ -475,6 +479,9 @@ public:
     inline const auto& primitive() const {
         return aabb_;
     }
+    inline const auto& shape() const {
+        return aabb_;
+    }
     inline const auto& payload() const {
         return payload_;
     }
@@ -490,6 +497,46 @@ private:
     TPayload payload_;
 };
 
+template <class TInner, class TOuter, size_t tndim, class TPayload>
+class TransformedAabbAndPayload {
+public:
+    TransformedAabbAndPayload(
+        const TransformedAabb<TInner, TOuter, tndim>& taabb,
+        const TPayload& payload)
+        : outer_aabb_{ taabb.outer_aabb() }
+        , taabb_{ taabb }
+        , payload_{ payload }
+    {}
+    TransformedAabbAndPayload(
+        const TransformationMatrix<TInner, TOuter, tndim>& transformation,
+        const AxisAlignedBoundingBox<TInner, tndim>& aabb,
+        const TPayload& payload)
+        : TransformedAabbAndPayload{
+            TransformedAabb<TInner, TOuter, tndim>::from_model(transformation, aabb),
+            payload}
+    {}
+    inline const auto& primitive() const {
+        return outer_aabb_;
+    }
+    inline const auto& shape() const {
+        return taabb_;
+    }
+    inline const auto& payload() const {
+        return payload_;
+    }
+    inline auto& payload() {
+        return payload_;
+    }
+    bool operator == (const TransformedAabbAndPayload& other) const {
+        return (taabb_ == other.taabb_) &&
+               (payload_ == other.payload_);
+    }
+private:
+    AxisAlignedBoundingBox<TOuter, tndim> outer_aabb_;
+    TransformedAabb<TInner, TOuter, tndim> taabb_;
+    TPayload payload_;
+};
+
 template <class TPosition, size_t tndim>
 class PointWithoutPayload {
 public:
@@ -497,6 +544,9 @@ public:
         : point_{ point }
     {}
     inline auto primitive() const {
+        return point_;
+    }
+    inline auto shape() const {
         return point_;
     }
     inline const auto& payload() const {
@@ -518,6 +568,9 @@ public:
         : point_{ point }
     {}
     inline const auto& primitive() const {
+        return point_;
+    }
+    inline const auto& shape() const {
         return point_;
     }
     inline const auto& payload() const {
@@ -545,7 +598,7 @@ public:
     }
     bool visit(const auto& aabb, const auto& visitor) const {
         for (const auto& d : data_) {
-            if (intersects(aabb, d.primitive())) {
+            if (intersects(aabb, d.shape())) {
                 if (!visitor(d.payload())) {
                     return false;
                 }
@@ -555,7 +608,7 @@ public:
     }
     bool visit_pairs(const auto& aabb, const auto& visitor) const {
         for (const auto& d : data_) {
-            if (intersects(aabb, d.primitive())) {
+            if (intersects(aabb, d.shape())) {
                 if (!visitor(d)) {
                     return false;
                 }
@@ -573,7 +626,7 @@ public:
     }
     void print(std::ostream& ostr, size_t rec = 0) const {
         for (const auto& d : data_) {
-            Mlib::print(d.primitive(), ostr, rec + 1);
+            Mlib::print(d.shape(), ostr, rec + 1);
             ostr << '\n';
         }
     }
@@ -616,14 +669,14 @@ public:
     bool visit(const auto& aabb, const auto& visitor) const {
         for (const auto& d : small_data_) {
             auto ud = decompress(d, reference_point_);
-            if (intersects(aabb, ud.primitive())) {
+            if (intersects(aabb, ud.shape())) {
                 if (!visitor(ud.payload())) {
                     return false;
                 }
             }
         }
         for (const auto& d : large_data_) {
-            if (intersects(aabb, d.primitive())) {
+            if (intersects(aabb, d.shape())) {
                 if (!visitor(d.payload())) {
                     return false;
                 }
@@ -647,14 +700,14 @@ public:
     bool visit_pairs(const auto& aabb, const auto& visitor) const {
         for (const auto& d : small_data_) {
             auto ud = decompress(d, reference_point_);
-            if (intersects(aabb, ud.primitive())) {
+            if (intersects(aabb, ud.shape())) {
                 if (!visitor(ud)) {
                     return false;
                 }
             }
         }
         for (const auto& d : large_data_) {
-            if (intersects(aabb, d.primitive())) {
+            if (intersects(aabb, d.shape())) {
                 if (!visitor(d)) {
                     return false;
                 }

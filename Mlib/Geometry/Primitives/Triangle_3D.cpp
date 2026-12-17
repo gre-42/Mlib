@@ -1,7 +1,7 @@
 #include "Triangle_3D.hpp"
 #include <Mlib/Geometry/Colored_Vertex.hpp>
 #include <Mlib/Geometry/Primitives/Axis_Aligned_Bounding_Box.hpp>
-#include <Mlib/Geometry/Primitives/Convex_Polygon.hpp>
+#include <Mlib/Geometry/Primitives/Convex_Polygon_3D.hpp>
 #include <Mlib/Geometry/Primitives/Plane_Nd.hpp>
 #include <Mlib/Geometry/Welzl.hpp>
 #include <Mlib/Math/Transformation/Transformation_Matrix.hpp>

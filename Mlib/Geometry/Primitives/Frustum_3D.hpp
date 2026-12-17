@@ -6,7 +6,7 @@
 namespace Mlib {
 
 template <class TData>
-class Frustum3 {
+class Frustum3D {
 public:
     static const size_t NEAR = 0;
     static const size_t FAR = 1;
@@ -14,12 +14,12 @@ public:
     static const size_t BOTTOM = 3;
     static const size_t LEFT = 4;
     static const size_t RIGHT = 5;
-    static Frustum3 from_projection_matrix(const FixedArray<TData, 4, 4>& mvp) {
+    static Frustum3D from_projection_matrix(const FixedArray<TData, 4, 4>& mvp) {
         // From: https://stackoverflow.com/questions/11770262/glm-calculating-the-frustum-from-the-projection-matrix
         //       http://web.archive.org/web/20120531231005/http://crazyjoke.free.fr/doc/3D/plane%20extraction.pdf
         //       https://cgvr.cs.uni-bremen.de/teaching/cg_literatur/lighthouse3d_view_frustum_culling/index.html
 
-        Frustum3 result{ .planes = uninitialized };
+        Frustum3D result{ .planes = uninitialized };
         // Near
         result.planes(NEAR).normal = {    mvp(2, 0) + mvp(3, 0),
                                           mvp(2, 1) + mvp(3, 1),
@@ -100,7 +100,7 @@ public:
 };
 
 template <class TData>
-std::ostream& operator << (std::ostream& ostr, const Frustum3<TData>& frustum) {
+std::ostream& operator << (std::ostream& ostr, const Frustum3D<TData>& frustum) {
     ostr << "frustum: " << frustum.planes;
     return ostr;
 }

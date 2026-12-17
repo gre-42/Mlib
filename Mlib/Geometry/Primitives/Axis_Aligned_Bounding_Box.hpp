@@ -1,5 +1,5 @@
 #pragma once
-#include <Mlib/Geometry/Primitives/Convex_Polygon.hpp>
+#include <Mlib/Geometry/Primitives/Convex_Polygon_3D.hpp>
 #include <Mlib/Initialization/Uninitialized.hpp>
 #include <Mlib/Math/Fixed_Math.hpp>
 #include <Mlib/Math/Simd.hpp>
@@ -409,6 +409,11 @@ inline bool intersects(const AxisAlignedBoundingBox<TData, tndim>& a, const Axis
 template <class TData, size_t tndim>
 inline bool intersects(const AxisAlignedBoundingBox<TData, tndim>& a, const FixedArray<TData, tndim>& b) {
     return a.contains(b);
+}
+
+template <class TData, size_t tndim>
+inline bool intersects(const FixedArray<TData, tndim>& a, const AxisAlignedBoundingBox<TData, tndim>& b) {
+    return b.contains(a);
 }
 
 template <class TData, size_t tndim>

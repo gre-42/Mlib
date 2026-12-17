@@ -8,7 +8,7 @@
 #include <Mlib/Geometry/Morphology.hpp>
 #include <Mlib/Geometry/Physics_Material.hpp>
 #include <Mlib/Geometry/Primitives/Extremal_Axis_Aligned_Bounding_Box.hpp>
-#include <Mlib/Geometry/Primitives/Frustum3.hpp>
+#include <Mlib/Geometry/Primitives/Frustum_3D.hpp>
 #include <Mlib/Geometry/Texture/ITexture_Handle.hpp>
 #include <Mlib/Images/StbImage4.hpp>
 #include <Mlib/Images/Vectorial_Pixels.hpp>
@@ -232,7 +232,7 @@ void ImposterLogic::render_without_setup(
             delete_imposter_if_exists();
             return;
         }
-        auto frustum = Frustum3<ScenePos>::from_projection_matrix(mvp);
+        auto frustum = Frustum3D<ScenePos>::from_projection_matrix(mvp);
         if (!frustum.intersects(obj_relative_aabb_)) {
             return;
         }

@@ -1,7 +1,7 @@
 #pragma once
 #include <Mlib/Geometry/Primitives/Axis_Aligned_Bounding_Box.hpp>
 #include <Mlib/Geometry/Primitives/Collision_Polygon.hpp>
-#include <Mlib/Geometry/Primitives/Convex_Polygon.hpp>
+#include <Mlib/Geometry/Primitives/Convex_Polygon_3D.hpp>
 #include <Mlib/Geometry/Primitives/Intersectors/Ray_Segment_3D_For_Aabb.hpp>
 #include <Mlib/Misc/Pragma_Gcc.hpp>
 
