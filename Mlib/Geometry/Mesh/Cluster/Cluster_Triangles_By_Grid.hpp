@@ -28,7 +28,7 @@ inline std::function<FixedArray<TPos, 3>(const FixedArray<ColoredVertex<TPos>, 3
         if (any(width == (TWidth)0.f)) {
             throw std::runtime_error("Cluster width is zero (1)");
         }
-        auto m = [](const ColoredVertex<TPos>& e){ return &e.position; };
+        auto m = [](const ColoredVertex<TPos>& e) -> const auto& { return e.position; };
         auto s = BoundingSphere<TPos, 3>::from_iterator(
             MappedIterator{triangle.flat_begin(), m},
             MappedIterator{triangle.flat_end(), m});

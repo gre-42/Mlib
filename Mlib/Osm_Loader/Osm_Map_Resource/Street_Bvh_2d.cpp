@@ -20,6 +20,8 @@ StreetBvh2d::StreetBvh2d(const std::list<FixedArray<ColoredVertex<CompressedScen
     }
 }
 
+StreetBvh2d::~StreetBvh2d() = default;
+
 std::optional<CompressedScenePos> StreetBvh2d::min_dist(
     const FixedArray<CompressedScenePos, 2>& pt,
     CompressedScenePos max_dist,

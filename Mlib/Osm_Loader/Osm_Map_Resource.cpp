@@ -49,6 +49,7 @@
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Apply_Displacement_Map.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Apply_Heightmap_And_Smoothen.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Bounding_Info.hpp>
+#include <Mlib/Osm_Loader/Osm_Map_Resource/Bounds_Bvh.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Calculate_Street_Spawn_Points.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Calculate_Terrain_Spawn_Points.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Calculate_Waypoint_Adjacency.hpp>
@@ -172,6 +173,7 @@ OsmMapResource::OsmMapResource(
 
     fg.update("Parse OSM XML");
     {
+        BoundsBvh bounds_bvh;
         auto oobb = config.truncate_out_of_bounds
             ? NodeOutOfBoundsBehavior::IGNORE
             : NodeOutOfBoundsBehavior::THROW;
@@ -187,15 +189,20 @@ OsmMapResource::OsmMapResource(
                 oobb,
                 LayerRole::GLOBAL,
                 "");
-            if (config.truncate_out_of_bounds && !layer_bounds.empty()) {
-                truncate_geo_out_of_bounds(layer_naws, layer_bounds.lat_lon_aabb());
-            }
             auto old_aabb = osm_bounds.lat_lon_aabb();
             osm_bounds.extend(layer_bounds.lat_lon_aabb());
-            if (!layer_naws.nodes.empty() && !(old_aabb == osm_bounds.lat_lon_aabb())) {
-                throw std::runtime_error("OSM bounds extended, but nodes were already added");
+            if (!layer_naws.nodes.empty()) {
+                if (!(old_aabb == osm_bounds.lat_lon_aabb())) {
+                    throw std::runtime_error("OSM bounds extended, but nodes were already added");
+                }
+                if (config.truncate_out_of_bounds && !layer_bounds.empty()) {
+                    truncate_geo_out_of_bounds(layer_naws, layer_bounds.lat_lon_aabb());
+                }
             }
             transform_osm_nodes(layer_naws, osm_bounds.normalization_matrix());
+            if (config.truncate_out_of_bounds && !layer_bounds.empty()) {
+                bounds_bvh.insert(TransformationMatrix<double, double, 2>::identity(), layer_bounds.meters_aabb(), config.truncation_margin);
+            }
             naws.merge(layer_naws);
         }
         for (const auto& insert : config.insert) {
@@ -220,6 +227,10 @@ OsmMapResource::OsmMapResource(
                 inserted_naws.ways,
                 [](const auto& way){ return way.second.tags.contains("name", "map-outer-contour"); });
             transform_osm_nodes(inserted_naws, insert.transform * inserted_bounds.normalization_matrix());
+            if (config.truncate_out_of_bounds) {
+                truncate_meters_out_of_bounds(inserted_naws, inserted_bounds.meters_aabb().casted<CompressedScenePos>(), &bounds_bvh);
+                bounds_bvh.insert(insert.transform, inserted_bounds.meters_aabb(), config.truncation_margin);
+            }
             naws.merge(inserted_naws);
         }
     }
@@ -227,7 +238,7 @@ OsmMapResource::OsmMapResource(
     triangulation_normalization_matrix_ = normalization_matrix_.pre_scaled(config.triangulation_scale);
 
     if (config.truncate_out_of_bounds) {
-        truncate_meters_out_of_bounds(naws, osm_bounds.meters_aabb().casted<CompressedScenePos>());
+        truncate_meters_out_of_bounds(naws, osm_bounds.meters_aabb().casted<CompressedScenePos>(), nullptr);
     }
 
     fg.update("Smoothen ways");

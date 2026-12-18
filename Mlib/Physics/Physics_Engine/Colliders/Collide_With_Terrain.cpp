@@ -18,12 +18,12 @@
 
 namespace Mlib {
     
-inline bool intersects(
-    const AxisAlignedBoundingBox<ScenePos, 3>& a,
-    const AxisAlignedBoundingBox<CompressedScenePos, 3>& b)
-{
-    return a.intersects(b.casted<ScenePos>());
-}
+template<>
+struct Intersects<AxisAlignedBoundingBox<ScenePos, 3>, AxisAlignedBoundingBox<CompressedScenePos, 3>> {
+    static inline bool apply(const auto& a, const auto& b) {
+        return a.intersects(b.template casted<ScenePos>());
+    }
+};
 
 }
 

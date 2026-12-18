@@ -11,6 +11,7 @@ class StreetBvh3d {
     using Triangle3d = FixedArray<CompressedScenePos, 3, 3>;
 public:
     explicit StreetBvh3d();
+    ~StreetBvh3d();
     template <class Archive>
     void serialize(Archive& archiver) {
         SafeArchiver archive{archiver};

@@ -9,6 +9,9 @@ PRAGMA_GCC_O3_BEGIN
 namespace Mlib {
 
 template <class TData, size_t tndim>
+class AxisAlignedBoundingBox;
+
+template <class TData, size_t tndim>
 class IntersectablePoint {
 public:
     IntersectablePoint(Uninitialized)
@@ -27,14 +30,6 @@ public:
 private:
     FixedArray<TData, tndim> coordinates_;
 };
-
-template <class TData, size_t tndim>
-inline bool intersects(
-    const IntersectablePoint<TData, tndim>& a,
-    const AxisAlignedBoundingBox<TData, tndim>& b)
-{
-    return a.intersects(b);
-}
 
 template <class TData, size_t tndim>
 std::ostream& operator << (std::ostream& ostr, const IntersectablePoint<TData, tndim>& aabb) {

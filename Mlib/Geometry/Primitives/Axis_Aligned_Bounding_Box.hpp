@@ -1,5 +1,6 @@
 #pragma once
 #include <Mlib/Geometry/Primitives/Convex_Polygon_3D.hpp>
+#include <Mlib/Geometry/Primitives/Intersects.hpp>
 #include <Mlib/Initialization/Uninitialized.hpp>
 #include <Mlib/Math/Fixed_Math.hpp>
 #include <Mlib/Math/Simd.hpp>
@@ -129,6 +130,9 @@ public:
         min = (Bound)minimum(min, point);
         max = (Bound)maximum(max, point);
     }
+    AxisAlignedBoundingBox swept(const AxisAlignedBoundingBox& other) {
+        return *this + other;
+    }
     template <class TTDir, class TTPos>
     AxisAlignedBoundingBox<TData, tndim> transformed(
         const TransformationMatrix<TTDir, TTPos, tndim>& transformation_matrix) const
@@ -142,7 +146,7 @@ public:
     }
     AxisAlignedBoundingBox translated(const FixedArray<TData, tndim>& translation) const
     {
-        return AxisAlignedBoundingBox(min + translation, max + translation);
+        return *this + translation;
     }
     FixedArray<TData, tndim> center() const {
         return (min + max) / (uint16_t)2;
@@ -367,6 +371,10 @@ public:
     AxisAlignedBoundingBox operator - (const FixedArray<TData, tndim>& p) const {
         return { min - p, max - p };
     }
+    // Minkowski sum
+    AxisAlignedBoundingBox operator + (const AxisAlignedBoundingBox& other) const {
+        return {min + other.min, max + other.max};
+    }
     bool operator == (const AxisAlignedBoundingBox& other) const {
         return all(min == other.min) &&
                all(max == other.max);
@@ -400,21 +408,6 @@ private:
         }
     }
 };
-
-template <class TData, size_t tndim>
-inline bool intersects(const AxisAlignedBoundingBox<TData, tndim>& a, const AxisAlignedBoundingBox<TData, tndim>& b) {
-    return a.intersects(b);
-}
-
-template <class TData, size_t tndim>
-inline bool intersects(const AxisAlignedBoundingBox<TData, tndim>& a, const FixedArray<TData, tndim>& b) {
-    return a.contains(b);
-}
-
-template <class TData, size_t tndim>
-inline bool intersects(const FixedArray<TData, tndim>& a, const AxisAlignedBoundingBox<TData, tndim>& b) {
-    return b.contains(a);
-}
 
 template <class TData, size_t tndim>
 inline auto aabb(const FixedArray<TData, tndim>& p)

@@ -89,6 +89,7 @@ struct OsmResourceConfig {
     std::vector<Utf8Path> filenames;
     std::vector<OsmInsert> insert;
     bool truncate_out_of_bounds = false;
+    double truncation_margin = 1. * meters;
     std::string heightmap;
     std::string heightmap_mask;
     size_t heightmap_extension = 0;

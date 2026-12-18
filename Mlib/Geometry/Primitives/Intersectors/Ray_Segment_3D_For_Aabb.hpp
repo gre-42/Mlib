@@ -45,19 +45,11 @@ private:
     FixedArray<TDir, 3> inv_direction;
 };
 
-template <class TDir, class TPos>
-inline bool intersects(
-    const RaySegment3DForAabb<TDir, TPos>& a,
-    const AxisAlignedBoundingBox<TPos, 3>& b)
-{
-    return a.intersects(b);
-}
-
-inline bool intersects(
-    const RaySegment3DForAabb<ScenePos, ScenePos>& a,
-    const AxisAlignedBoundingBox<CompressedScenePos, 3>& b)
-{
-    return a.intersects(b.casted<ScenePos>());
-}
+template<>
+struct Intersects<AxisAlignedBoundingBox<CompressedScenePos, 3>, RaySegment3DForAabb<ScenePos, ScenePos>> {
+    static inline bool apply(const auto& a, const auto& b) {
+        return b.intersects(a.template casted<ScenePos>());
+    }
+};
 
 }

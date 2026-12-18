@@ -12,6 +12,7 @@ class StreetBvh2d {
     using Triangle2d = FixedArray<CompressedScenePos, 3, 2>;
 public:
     explicit StreetBvh2d(const std::list<FixedArray<ColoredVertex<CompressedScenePos>, 3>>& triangles);
+    ~StreetBvh2d();
     std::optional<CompressedScenePos> min_dist(
         const FixedArray<CompressedScenePos, 2>& pt,
         CompressedScenePos max_dist,

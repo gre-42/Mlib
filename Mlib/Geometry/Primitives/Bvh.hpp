@@ -1,5 +1,6 @@
 #pragma once
 #include <Mlib/Geometry/Primitives/Bvh_Fwd.hpp>
+#include <Mlib/Geometry/Primitives/Intersects.hpp>
 #include <Mlib/List_Of_Pairs/List_Of_Pair_Adapters.hpp>
 #include <Mlib/List_Of_Pairs/Thread_Safe_List_Of_Shared_Pairs.hpp>
 #include <Mlib/Math/Fixed_Math.hpp>
@@ -145,7 +146,7 @@ public:
             return false;
         }
         for (const auto& c : children_.iterable()) {
-            if (intersects(aabb, c->first)) {
+            if (intersects(c->first, aabb)) {
                 if (!c->second.visit(aabb, visitors...)) {
                     return false;
                 }
@@ -160,7 +161,7 @@ public:
             return false;
         }
         for (const auto& c : children_.iterable()) {
-            if (intersects(aabb, c->first)) {
+            if (intersects(c->first, aabb)) {
                 if (!c->second.visit_pairs(aabb, visitors...)) {
                     return false;
                 }
@@ -525,8 +526,8 @@ public:
         return payload_;
     }
     inline bool intersects(const auto& other) const {
-        return Mlib::intersects(outer_aabb_, other) &&
-               Mlib::intersects(taabb_, other);
+        return Mlib::intersects(other, outer_aabb_) &&
+               Mlib::intersects(other, taabb_);
     }
     bool operator == (const TransformedAabbAndPayload& other) const {
         return (taabb_ == other.taabb_) &&
@@ -551,7 +552,7 @@ public:
         return point_;
     }
     inline bool intersects(const auto& other) const {
-        return Mlib::intersects(point_, other);
+        return Mlib::intersects(other, point_);
     }
     bool operator == (const PointWithoutPayload& other) const {
         return all(point_ == other.point_);
@@ -575,7 +576,7 @@ public:
         return payload_;
     }
     inline bool intersects(const auto& other) const {
-        return Mlib::intersects(point_, other);
+        return Mlib::intersects(other, point_);
     }
     bool operator == (const PointAndPayload& other) const {
         return all(point_ == other.point_);
