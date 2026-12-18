@@ -479,14 +479,14 @@ public:
     inline const auto& primitive() const {
         return aabb_;
     }
-    inline const auto& shape() const {
-        return aabb_;
-    }
     inline const auto& payload() const {
         return payload_;
     }
     inline auto& payload() {
         return payload_;
+    }
+    inline bool intersects(const auto& other) const {
+        return Mlib::intersects(aabb_, other);
     }
     bool operator == (const AabbAndPayload& other) const {
         return (aabb_ == other.aabb_) &&
@@ -518,14 +518,15 @@ public:
     inline const auto& primitive() const {
         return outer_aabb_;
     }
-    inline const auto& shape() const {
-        return taabb_;
-    }
     inline const auto& payload() const {
         return payload_;
     }
     inline auto& payload() {
         return payload_;
+    }
+    inline bool intersects(const auto& other) const {
+        return Mlib::intersects(outer_aabb_, other) &&
+               Mlib::intersects(taabb_, other);
     }
     bool operator == (const TransformedAabbAndPayload& other) const {
         return (taabb_ == other.taabb_) &&
@@ -546,11 +547,11 @@ public:
     inline auto primitive() const {
         return point_;
     }
-    inline auto shape() const {
-        return point_;
-    }
     inline const auto& payload() const {
         return point_;
+    }
+    inline bool intersects(const auto& other) const {
+        return Mlib::intersects(point_, other);
     }
     bool operator == (const PointWithoutPayload& other) const {
         return all(point_ == other.point_);
@@ -570,11 +571,11 @@ public:
     inline const auto& primitive() const {
         return point_;
     }
-    inline const auto& shape() const {
-        return point_;
-    }
     inline const auto& payload() const {
         return payload_;
+    }
+    inline bool intersects(const auto& other) const {
+        return Mlib::intersects(point_, other);
     }
     bool operator == (const PointAndPayload& other) const {
         return all(point_ == other.point_);
@@ -598,7 +599,7 @@ public:
     }
     bool visit(const auto& aabb, const auto& visitor) const {
         for (const auto& d : data_) {
-            if (intersects(aabb, d.shape())) {
+            if (d.intersects(aabb)) {
                 if (!visitor(d.payload())) {
                     return false;
                 }
@@ -608,7 +609,7 @@ public:
     }
     bool visit_pairs(const auto& aabb, const auto& visitor) const {
         for (const auto& d : data_) {
-            if (intersects(aabb, d.shape())) {
+            if (d.intersects(aabb)) {
                 if (!visitor(d)) {
                     return false;
                 }
@@ -626,7 +627,7 @@ public:
     }
     void print(std::ostream& ostr, size_t rec = 0) const {
         for (const auto& d : data_) {
-            Mlib::print(d.shape(), ostr, rec + 1);
+            Mlib::print(d.primitive(), ostr, rec + 1);
             ostr << '\n';
         }
     }
@@ -669,14 +670,14 @@ public:
     bool visit(const auto& aabb, const auto& visitor) const {
         for (const auto& d : small_data_) {
             auto ud = decompress(d, reference_point_);
-            if (intersects(aabb, ud.shape())) {
+            if (ud.intersects(aabb)) {
                 if (!visitor(ud.payload())) {
                     return false;
                 }
             }
         }
         for (const auto& d : large_data_) {
-            if (intersects(aabb, d.shape())) {
+            if (d.intersects(aabb)) {
                 if (!visitor(d.payload())) {
                     return false;
                 }
@@ -700,14 +701,14 @@ public:
     bool visit_pairs(const auto& aabb, const auto& visitor) const {
         for (const auto& d : small_data_) {
             auto ud = decompress(d, reference_point_);
-            if (intersects(aabb, ud.shape())) {
+            if (ud.intersects(aabb)) {
                 if (!visitor(ud)) {
                     return false;
                 }
             }
         }
         for (const auto& d : large_data_) {
-            if (intersects(aabb, d.shape())) {
+            if (d.intersects(aabb)) {
                 if (!visitor(d)) {
                     return false;
                 }

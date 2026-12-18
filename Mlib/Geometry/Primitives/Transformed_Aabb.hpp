@@ -77,6 +77,11 @@ TransformedAabb<TInner, TOuter, tndim> operator - (
 }
 
 template <class TInner, class TOuter, size_t tndim>
+inline bool intersects(const TransformedAabb<TInner, TOuter, tndim>& b, const FixedArray<TOuter, tndim>& a) {
+    return b.contains(a);
+}
+
+template <class TInner, class TOuter, size_t tndim>
 inline bool intersects(const FixedArray<TOuter, tndim>& a, const TransformedAabb<TInner, TOuter, tndim>& b) {
     return b.contains(a);
 }
