@@ -3,9 +3,9 @@
 #include <Mlib/Geometry/Mesh/Colored_Vertex_Array.hpp>
 #include <Mlib/Geometry/Mesh/Modifiers/Point_To_Grid_Center.hpp>
 #include <Mlib/Geometry/Primitives/Bounding_Sphere.hpp>
-#include <Mlib/Iterator/Mapped_Iterator.hpp>
 #include <functional>
 #include <list>
+#include <ranges>
 #include <unordered_map>
 
 namespace Mlib {
@@ -29,9 +29,8 @@ inline std::function<FixedArray<TPos, 3>(const FixedArray<ColoredVertex<TPos>, 3
             throw std::runtime_error("Cluster width is zero (1)");
         }
         auto m = [](const ColoredVertex<TPos>& e) -> const auto& { return e.position; };
-        auto s = BoundingSphere<TPos, 3>::from_iterator(
-            MappedIterator{triangle.flat_begin(), m},
-            MappedIterator{triangle.flat_end(), m});
+        auto ms = triangle.flat_iterable() | std::views::transform(m);
+        auto s = BoundingSphere<TPos, 3>::from_iterator(ms.begin(), ms.end());
         return point_to_grid_center(s.center, width);
     };
 }

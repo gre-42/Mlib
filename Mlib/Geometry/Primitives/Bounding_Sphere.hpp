@@ -62,7 +62,7 @@ public:
         using I = funpack_t<TPos>;
         FixedArray<I, tndim> center((I)0);
         for (auto it = iterator_begin; it != iterator_end; ++it) {
-            center += it->template casted<I>();
+            center += (*it).template casted<I>();
             ++nelements;
         }
         if (nelements == 0) {

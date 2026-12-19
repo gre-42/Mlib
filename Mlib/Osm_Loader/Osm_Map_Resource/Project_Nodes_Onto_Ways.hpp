@@ -9,10 +9,12 @@ namespace Mlib {
 template <typename TData, size_t... tshape>
 class FixedArray;
 struct Node;
+enum class WayNotFoundBehavior;
 
 void project_nodes_onto_ways(
     std::map<std::string, Node>& nodes,
     const std::list<FixedArray<CompressedScenePos, 2, 2>>& way_segments,
-    double scale);
+    double scale,
+    WayNotFoundBehavior way_not_found_behavior);
 
 }

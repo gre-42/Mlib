@@ -5,6 +5,7 @@
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Elements/Elements.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Elements/Nodes_And_Ways.hpp>
 #include <algorithm>
+#include <ranges>
 
 using namespace Mlib;
 
@@ -18,28 +19,17 @@ auto chunks_fulfilling_predicate(const auto& sequence, const auto& predicate) {
         });
 }
 
-template <class TNode, class TPos>
+template <class TPos, class TNode>
 void truncate_out_of_bounds_generic(
     Map<std::string, TNode>& nodes,
     Map<std::string, Way>& ways,
-    const AxisAlignedBoundingBox<TPos, 2>& aabb,
-    const BoundsBvh* bounds_bvh)
+    const AxisAlignedBoundingBox<TPos, 2>& aabb)
 {
-    auto wit = [&](const auto& ndit){
-        return MappedIterator{ndit, [&](const auto& v) {
-            return funpack(nodes.at(v).position);
-        }};
-    };
     Map<std::string, Way> new_ways;
     auto node_is_outside = [&](const auto& node){ return !aabb.contains(node.second.position); };
     auto nd_exists = [&](const auto& nd){ return nodes.contains(nd); };
     std::erase_if(nodes, node_is_outside);
     std::erase_if(ways, [&](const auto& way){
-        if ((bounds_bvh != nullptr) &&
-            bounds_bvh->maybe_intersects(wit(way.second.nd.begin()), wit(way.second.nd.end())))
-        {
-            return true;
-        }
         if (std::ranges::all_of(way.second.nd, nd_exists)) {
             return false;
         }
@@ -71,17 +61,49 @@ void truncate_out_of_bounds_generic(
     // }
 }
 
+template <class TPos, class TNode>
+void truncate_out_of_bounds_generic(
+    Map<std::string, TNode>& nodes,
+    Map<std::string, Way>& ways,
+    const BoundsBvh& bounds_bvh)
+{
+    auto node_is_outside = [&](const auto& node){ return bounds_bvh.contains(node.second.position); };
+    std::erase_if(nodes, node_is_outside);
+    std::erase_if(ways, [&](const auto& way){
+        for (const auto& n : way.second.nd) {
+            if (!nodes.contains(n)) {
+                return true;
+            }
+        }
+        auto m = [&](const auto& v) {
+            return funpack(nodes.at(v).position);
+        };
+        auto ms = way.second.nd | std::views::transform(m);
+        auto vec = ms | std::ranges::to<std::vector>();
+        if (bounds_bvh.maybe_intersects(vec.begin(), vec.end())) {
+            return true;
+        }
+        return false;
+    });
+}
+
 void Mlib::truncate_geo_out_of_bounds(
     NodesAndWays& naws,
     const AxisAlignedBoundingBox<double, 2>& aabb)
 {
-    truncate_out_of_bounds_generic(naws.geo_nodes, naws.ways, aabb, nullptr);
+    truncate_out_of_bounds_generic<double>(naws.geo_nodes, naws.ways, aabb);
 }
 
 void Mlib::truncate_meters_out_of_bounds(
     NodesAndWays& naws,
-    const AxisAlignedBoundingBox<CompressedScenePos, 2>& aabb,
-    const BoundsBvh* bounds_bvh)
+    const AxisAlignedBoundingBox<CompressedScenePos, 2>& aabb)
 {
-    truncate_out_of_bounds_generic(naws.nodes, naws.ways, aabb, bounds_bvh);
+    truncate_out_of_bounds_generic<CompressedScenePos>(naws.nodes, naws.ways, aabb);
+}
+
+void Mlib::truncate_meters_out_of_bounds(
+    NodesAndWays& naws,
+    const BoundsBvh& bounds_bvh)
+{
+    truncate_out_of_bounds_generic<CompressedScenePos>(naws.nodes, naws.ways, bounds_bvh);
 }

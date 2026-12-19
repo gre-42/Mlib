@@ -15,7 +15,10 @@ void truncate_geo_out_of_bounds(
 
 void truncate_meters_out_of_bounds(
     NodesAndWays& naws,
-    const AxisAlignedBoundingBox<CompressedScenePos, 2>& aabb,
-    const BoundsBvh* bounds_bvh);
+    const AxisAlignedBoundingBox<CompressedScenePos, 2>& aabb);
+
+void truncate_meters_out_of_bounds(
+    NodesAndWays& naws,
+    const BoundsBvh& bounds_bvh);
 
 }

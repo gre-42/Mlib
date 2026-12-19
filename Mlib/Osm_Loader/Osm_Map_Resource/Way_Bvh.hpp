@@ -6,6 +6,7 @@
 namespace Mlib {
 
 struct Node;
+enum class WayNotFoundBehavior;
 
 class WayBvh {
     typedef FixedArray<CompressedScenePos, 2, 2> Line2d;
@@ -22,7 +23,8 @@ public:
     FixedArray<CompressedScenePos, 2> project_onto_way(
         const std::string& node_id,
         const Node& node,
-        double scale) const;
+        double scale,
+        WayNotFoundBehavior way_not_found_behavior) const;
 private:
     Bvh<CompressedScenePos, 2, Line2d> bvh_;
 };

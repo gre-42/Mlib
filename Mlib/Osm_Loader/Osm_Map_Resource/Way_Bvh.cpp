@@ -2,6 +2,7 @@
 #include <Mlib/Geometry/Exceptions/Point_Exception.hpp>
 #include <Mlib/Geometry/Primitives/Distance/Distance_Point_Line.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Map_Resource_Helpers.hpp>
+#include <Mlib/Osm_Loader/Osm_Map_Resource/Way_Not_Found_Behavior.hpp>
 #include <Mlib/Scene_Config/Bvh_Config.hpp>
 #include <stdexcept>
 
@@ -61,7 +62,8 @@ bool WayBvh::nearest_way(
 FixedArray<CompressedScenePos, 2> WayBvh::project_onto_way(
     const std::string& node_id,
     const Node& node,
-    double scale) const
+    double scale,
+    WayNotFoundBehavior way_not_found_behavior) const
 {
     double distance_to_way = parse_meters(node.tags, "distance_to_way", NAN);
     float distance_to_way_factor = parse_float(node.tags, "distance_to_way_factor", 1.f);
@@ -70,7 +72,14 @@ FixedArray<CompressedScenePos, 2> WayBvh::project_onto_way(
         FixedArray<double, 2> dir = uninitialized;
         CompressedScenePos distance;
         if (!nearest_way(node.position, (CompressedScenePos)(2.f * wanted_distance), dir, distance)) {
-            throw PointException<CompressedScenePos, 2>(node.position, "Could not find way for node \"" + node_id + '"');
+            switch (way_not_found_behavior) {
+            case WayNotFoundBehavior::WARN:
+                lwarn() << "Could not find way for node \"" + node_id + '"';
+                return node.position;
+            case WayNotFoundBehavior::THROW:
+                throw PointException<CompressedScenePos, 2>(node.position, "Could not find way for node \"" + node_id + '"');
+            }
+            throw std::runtime_error("Unknown WayNotFoundBehavior");
         } else if (distance == (CompressedScenePos)0.f) {
             throw std::runtime_error("Node \"" + node_id + "\" is on a way");
         } else {

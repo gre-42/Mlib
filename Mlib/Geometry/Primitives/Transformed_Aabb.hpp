@@ -12,7 +12,8 @@ template <class TInner, class TOuter, size_t tndim>
 class TransformedAabb {
 public:
     TransformedAabb(Uninitialized)
-        : inner_aabb{ uninitialized }
+        : itrafo{ uninitialized }
+        , inner_aabb{ uninitialized }
     {}
     static TransformedAabb from_model(
         const TransformationMatrix<TInner, TOuter, tndim>& transformation,
@@ -24,9 +25,9 @@ public:
         return inner_aabb.contains(itrafo.transform(point).template casted<TInner>());
     }
     TransformedAabb<TInner, TOuter, tndim> transformed(
-        const TransformationMatrix<TInner, TOuter, 3>& transformation_matrix) const
+        const TransformationMatrix<TInner, TOuter, tndim>& transformation_matrix) const
     {
-        return {itrafo * transformation_matrix.template casted<TOuter, TOuter>.inverted(), inner_aabb};
+        return {itrafo * transformation_matrix.template casted<TOuter, TOuter>().inverted(), inner_aabb};
     }
     AxisAlignedBoundingBox<TOuter, tndim> outer_aabb() const {
         return inner_aabb.template casted<TOuter>().transformed(itrafo.inverted());
@@ -34,7 +35,7 @@ public:
     template <class TInner2, class TOuter2>
     TransformedAabb<TInner2, TOuter2, tndim> casted() const {
         return {
-            itrafo.template casted<TOuter2, TOuter2, tndim>(),
+            itrafo.template casted<TOuter2, TOuter2>(),
             inner_aabb.template casted<TInner2>()
         };
     }
@@ -44,7 +45,7 @@ public:
     }
     void print(std::ostream& ostr, size_t rec = 0) const {
         std::string indent(rec, ' ');
-        ostr << indent << "itrafo " << itrafo << "inner aabb " << inner_aabb;
+        ostr << indent << "itrafo " << itrafo << " inner aabb " << inner_aabb;
     }
     TransformationMatrix<TOuter, TOuter, tndim> itrafo;
     AxisAlignedBoundingBox<TInner, tndim> inner_aabb;

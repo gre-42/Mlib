@@ -7,10 +7,11 @@ using namespace Mlib;
 void Mlib::project_nodes_onto_ways(
     std::map<std::string, Node>& nodes,
     const std::list<FixedArray<CompressedScenePos, 2, 2>>& way_segments,
-    double scale)
+    double scale,
+    WayNotFoundBehavior way_not_found_behavior)
 {
     WayBvh way_bvh{ way_segments };
     for (auto& [node_id, node] : nodes) {
-        node.position = way_bvh.project_onto_way(node_id, node, scale);
+        node.position = way_bvh.project_onto_way(node_id, node, scale, way_not_found_behavior);
     }
 }

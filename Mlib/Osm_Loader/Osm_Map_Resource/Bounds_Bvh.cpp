@@ -1,6 +1,5 @@
 #include "Bounds_Bvh.hpp"
 #include <Mlib/Scene_Config/Bvh_Config.hpp>
-#include <Mlib/Scene_Config/Scene_Precision.hpp>
 
 using namespace Mlib;
 
@@ -16,6 +15,14 @@ void BoundsBvh::insert(
     double margin)
 {
     auto kernel = AxisAlignedBoundingBox<double, 2>::from_center_and_radius(fixed_zeros<double, 2>(), margin);
-    auto taabb = TransformedAabb<double, double, 2>::from_model(trafo, aabb + kernel);
-    bvh_.insert(aabb.transformed(trafo), taabb);
+    auto padded_aabb = aabb + kernel;
+    auto taabb = TransformedAabb<double, double, 2>::from_model(trafo, padded_aabb);
+    bvh_.insert(padded_aabb.transformed(trafo), taabb);
+}
+
+bool BoundsBvh::contains(const FixedArray<CompressedScenePos, 2>& p) const {
+    auto up = funpack(p);
+    return !bvh_.visit(up, [&](const auto& d){
+        return !d.contains(up);
+    });
 }
