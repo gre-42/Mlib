@@ -8,12 +8,21 @@ void NodesAndWays::merge(NodesAndWays& source) {
     ways.merge(source.ways);
     relations.merge(source.relations);
     if (!source.nodes.empty()) {
-        throw std::runtime_error("Detected duplicate nodes");
+        for (const auto& [i, _] : source.nodes) {
+            lerr() << "Duplicate node ID: " << i;
+        }
+        throw std::runtime_error("Detected duplicate node IDs during merge");
     }
     if (!source.ways.empty()) {
-        throw std::runtime_error("Detected duplicate ways");
+        for (const auto& [i, _] : source.ways) {
+            lerr() << "Duplicate way ID: " << i;
+        }
+        throw std::runtime_error("Detected duplicate way IDs during merge");
     }
     if (!source.relations.empty()) {
-        throw std::runtime_error("Detected duplicate relations");
+        for (const auto& [i, _] : source.relations) {
+            lerr() << "Duplicate relation ID: " << i;
+        }
+        throw std::runtime_error("Detected duplicate relation IDs during merge");
     }
 }

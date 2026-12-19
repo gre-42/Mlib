@@ -6,7 +6,6 @@
 namespace Mlib {
 
 struct OsmInsert {
-    std::string prefix;
     FPath osm;
     TransformationMatrix<double, double, 2> transform = uninitialized;
 };

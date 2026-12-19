@@ -178,7 +178,7 @@ OsmMapResource::OsmMapResource(
         auto oobb = config.truncate_out_of_bounds
             ? NodeOutOfBoundsBehavior::IGNORE
             : NodeOutOfBoundsBehavior::THROW;
-        for (const auto& layer : config.filenames) {
+        for (const auto& [i, layer] : enumerate(config.filenames)) {
             NodesAndWays layer_naws;
             OsmBounds layer_bounds{ config.scale };
             parse_osm_xml(
@@ -189,11 +189,12 @@ OsmMapResource::OsmMapResource(
                 layer_naws.relations,
                 oobb,
                 LayerRole::GLOBAL,
-                "");
+                std::format("l{}_", i));
+            auto old_bounds_empty = osm_bounds.empty();
             auto old_aabb = osm_bounds.lat_lon_aabb();
             osm_bounds.extend(layer_bounds.lat_lon_aabb());
             if (!layer_naws.geo_nodes.empty()) {
-                if (!(old_aabb == osm_bounds.lat_lon_aabb())) {
+                if (!old_bounds_empty && !(old_aabb == osm_bounds.lat_lon_aabb())) {
                     throw std::runtime_error("OSM bounds extended, but nodes were already added");
                 }
                 if (config.truncate_out_of_bounds && !layer_bounds.empty()) {
@@ -206,7 +207,7 @@ OsmMapResource::OsmMapResource(
             }
             naws.merge(layer_naws);
         }
-        for (const auto& insert : config.insert) {
+        for (const auto& [i, insert] : enumerate(config.insert)) {
             NodesAndWays inserted_naws;
             OsmBounds inserted_bounds{ config.scale };
             parse_osm_xml(
@@ -217,7 +218,7 @@ OsmMapResource::OsmMapResource(
                 inserted_naws.relations,
                 oobb,
                 LayerRole::REGION,
-                insert.prefix);
+                std::format("i{}_", i));
             if (inserted_bounds.empty()) {
                 throw std::runtime_error(std::format("Inserted OSM has no bounds: \"{}\"", insert.osm.string()));
             }
