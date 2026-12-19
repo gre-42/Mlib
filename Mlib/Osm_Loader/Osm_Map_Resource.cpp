@@ -201,10 +201,10 @@ OsmMapResource::OsmMapResource(
                     truncate_geo_out_of_bounds(layer_naws, layer_bounds.lat_lon_aabb());
                 }
             }
-            transform_osm_nodes(layer_naws, osm_bounds.normalization_matrix());
             if (config.truncate_out_of_bounds && !layer_bounds.empty() && !layer_naws.geo_nodes.empty()) {
                 bounds_bvh.insert(TransformationMatrix<double, double, 2>::identity(), layer_bounds.meters_aabb(), config.truncation_margin);
             }
+            transform_osm_nodes(layer_naws, osm_bounds.normalization_matrix());
             naws.merge(layer_naws);
         }
         for (const auto& [i, insert] : enumerate(config.insert)) {
