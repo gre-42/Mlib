@@ -1,6 +1,6 @@
 #pragma once
 #include <Mlib/Array/Fixed_Array.hpp>
-#include <Mlib/Math/Transformation/Transformation_Matrix.hpp>
+#include <Mlib/Geography/Scaled_Web_Mercator.hpp>
 #include <sstream>
 #include <stdexcept>
 
@@ -21,7 +21,7 @@ public:
         , b{ b }
         , c{ c }
     {}
-    std::string str(const std::string& message, const TransformationMatrix<double, double, 3>* m) const {
+    std::string str(const std::string& message, const GeographicMapping* m) const {
         std::stringstream sstr;
         sstr.precision(15);
         sstr << message << " at triangle " <<
@@ -33,11 +33,11 @@ public:
         if (m != nullptr) {
             sstr <<
                 " | " <<
-                m->transform(a.template casted<double>()) <<
+                m->itransform(a.template casted<double>()) <<
                 " <-> " <<
-                m->transform(b.template casted<double>()) <<
+                m->itransform(b.template casted<double>()) <<
                 " <-> " <<
-                m->transform(c.template casted<double>());
+                m->itransform(c.template casted<double>());
         }
         sstr << ": " << what();
         return sstr.str();

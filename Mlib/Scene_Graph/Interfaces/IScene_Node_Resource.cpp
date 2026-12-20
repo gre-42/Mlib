@@ -1,9 +1,9 @@
 #include "IScene_Node_Resource.hpp"
+#include <Mlib/Geography/Scaled_Web_Mercator.hpp>
 #include <Mlib/Geometry/Mesh/Animated_Colored_Vertex_Arrays.hpp>
 #include <Mlib/Geometry/Mesh/Colored_Vertex_Array.hpp>
 #include <Mlib/Geometry/Mesh/Save_Obj.hpp>
 #include <Mlib/Iterator/Enumerate.hpp>
-#include <Mlib/Math/Transformation/Transformation_Matrix.hpp>
 #include <stdexcept>
 
 using namespace Mlib;
@@ -30,7 +30,7 @@ void ISceneNodeResource::instantiate_root_renderables(const RootInstantiationOpt
     throw std::runtime_error(name_ + ": instantiate_root_renderables not implemented");
 }
 
-TransformationMatrix<double, double, 3> ISceneNodeResource::get_geographic_mapping(const TransformationMatrix<double, double, 3>& absolute_model_matrix) const {
+GeographicMapping ISceneNodeResource::get_geographic_mapping(const TransformationMatrix<double, double, 3>& absolute_model_matrix) const {
     throw std::runtime_error(name_ + ": get_geographic_coordinates not implemented");
 }
 

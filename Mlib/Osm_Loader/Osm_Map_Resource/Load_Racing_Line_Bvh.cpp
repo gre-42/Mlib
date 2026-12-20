@@ -1,5 +1,6 @@
 #include "Load_Racing_Line_Bvh.hpp"
 #include <Mlib/Array/Array.hpp>
+#include <Mlib/Geography/Scaled_Web_Mercator.hpp>
 #include <Mlib/Math/Transformation/Transformation_Matrix.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Racing_Line_Bvh.hpp>
 #include <stdexcept>
@@ -19,7 +20,7 @@ static const float F_BREAK_HIGH = 5000.f;
 
 void Mlib::load_racing_line_bvh(
     const std::string& filename,
-    const TransformationMatrix<double, double, 2>& normalization_matrix,
+    const EquirectangularProjection& normalization_matrix,
     RacingLineBvh& racing_line_bvh)
 {
     auto mat = Array<double>::load_txt_2d(filename, ArrayShape{ 0, 6 });

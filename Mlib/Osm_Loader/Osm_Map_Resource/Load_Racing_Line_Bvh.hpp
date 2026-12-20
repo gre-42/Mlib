@@ -4,12 +4,11 @@
 namespace Mlib {
 
 class RacingLineBvh;
-template <class TDir, class TPos, size_t n>
-class TransformationMatrix;
+class EquirectangularProjection;
 
 void load_racing_line_bvh(
     const std::string& filename,
-    const TransformationMatrix<double, double, 2>& normalization_matrix,
+    const EquirectangularProjection& normalization_matrix,
     RacingLineBvh& racing_line_bvh);
 
 }

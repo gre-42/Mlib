@@ -1,10 +1,10 @@
 #include "Track_Element.hpp"
+#include <Mlib/Geography/Scaled_Web_Mercator.hpp>
 #include <Mlib/Geometry/Angle/Angle.hpp>
 #include <Mlib/Io/Read_Number.hpp>
 #include <Mlib/Iterator/Enumerate.hpp>
 #include <Mlib/Math/Fixed_Rodrigues.hpp>
 #include <Mlib/Math/Transformation/Quaternion.hpp>
-#include <Mlib/Math/Transformation/Transformation_Matrix.hpp>
 #include <Mlib/Physics/Units.hpp>
 #include <chrono>
 #include <iomanip>
@@ -14,24 +14,24 @@ using namespace Mlib;
 
 void TrackElement::write_to_stream(
     std::ostream& ostr,
-    const TransformationMatrix<double, double, 3>& geographic_mapping) const
+    const GeographicMapping& geographic_mapping) const
 {
     ostr << std::setprecision(18) << std::scientific;
     ostr << elapsed_seconds;
     for (const auto& t : transformations) {
         ostr << ' ' <<
-            geographic_mapping.transform(t.position) << ' ' <<
+            geographic_mapping.itransform(t.position) << ' ' <<
             t.rotation;
     }
 }
 
 std::vector<double> TrackElement::to_vector(
-    const TransformationMatrix<double, double, 3>& geographic_mapping) const
+    const GeographicMapping& geographic_mapping) const
 {
     std::vector<double> result(1 + 6 * transformations.size());
     result[0] = elapsed_seconds;
     for (size_t i = 0; i < transformations.size(); ++i) {
-        auto pos = geographic_mapping.transform(transformations[i].position);
+        auto pos = geographic_mapping.itransform(transformations[i].position);
         result[1 + i * 6] = pos(0);
         result[2 + i * 6] = pos(1);
         result[3 + i * 6] = pos(2);
@@ -44,7 +44,7 @@ std::vector<double> TrackElement::to_vector(
 
 TrackElement TrackElement::from_stream(
     std::istream& istr,
-    const TransformationMatrix<double, double, 3>& inverse_geographic_mapping,
+    const GeographicMapping& geographic_mapping,
     size_t ntransformations)
 {
     TrackElement result;
@@ -60,14 +60,14 @@ TrackElement TrackElement::from_stream(
             t.rotation(1) >>
             t.rotation(2);
         t.rotation = normalized_radians(t.rotation);
-        t.position = inverse_geographic_mapping.transform(pos);
+        t.position = geographic_mapping.transform(pos);
     }
     return result;
 }
 
 TrackElement TrackElement::from_vector(
     const std::vector<double>& data,
-    const TransformationMatrix<double, double, 3>& inverse_geographic_mapping,
+    const GeographicMapping& geographic_mapping,
     size_t ntransformations)
 {
     TrackElement result;
@@ -85,7 +85,7 @@ TrackElement TrackElement::from_vector(
             (float)data[4 + i * 6],
             (float)data[5 + i * 6],
             (float)data[6 + i * 6]};
-        trafo.position = inverse_geographic_mapping.transform(pos);
+        trafo.position = geographic_mapping.transform(pos);
     }
     return result;
 }

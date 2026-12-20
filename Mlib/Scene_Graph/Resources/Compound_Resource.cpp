@@ -1,4 +1,5 @@
 #include "Compound_Resource.hpp"
+#include <Mlib/Geography/Scaled_Web_Mercator.hpp>
 #include <Mlib/Geometry/Graph/Point_And_Flags.hpp>
 #include <Mlib/Geometry/Graph/Points_And_Adjacency.hpp>
 #include <Mlib/Geometry/Graph/Points_And_Adjacency_Impl.hpp>
@@ -9,7 +10,6 @@
 #include <Mlib/Geometry/Mesh/Typed_Mesh.hpp>
 #include <Mlib/Hashing/Variable_And_Hash.hpp>
 #include <Mlib/Iterator/Enumerate.hpp>
-#include <Mlib/Math/Transformation/Transformation_Matrix.hpp>
 #include <Mlib/Os/Threads/Recursion_Guard.hpp>
 #include <Mlib/Os/Threads/Thread_Local.hpp>
 #include <Mlib/Scene_Graph/Instantiation/Child_Instantiation_Options.hpp>
@@ -81,7 +81,7 @@ void CompoundResource::instantiate_root_renderables(const RootInstantiationOptio
     }
 }
 
-TransformationMatrix<double, double, 3> CompoundResource::get_geographic_mapping(
+GeographicMapping CompoundResource::get_geographic_mapping(
     const TransformationMatrix<double, double, 3>& absolute_model_matrix) const
 {
     if (resource_names_.empty()) {

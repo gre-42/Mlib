@@ -1,6 +1,6 @@
 #pragma once
+#include <Mlib/Geography/Scaled_Web_Mercator.hpp>
 #include <Mlib/Math/Fixed_Math.hpp>
-#include <Mlib/Math/Transformation/Transformation_Matrix.hpp>
 #include <Mlib/Os/Io/Safe_Archiver.hpp>
 #include <Mlib/Os/Threads/Recursive_Shared_Mutex.hpp>
 #include <Mlib/Scene_Graph/Interfaces/IScene_Node_Resource.hpp>
@@ -23,14 +23,14 @@ public:
         const SceneNodeResources& scene_node_resources,
         const FixedArray<float, 3>& instance_rotation = fixed_zeros<float, 3>(),
         float instance_scale = 1.f,
-        const TransformationMatrix<double, double, 3>& geographic_mapping = TransformationMatrix<double, double, 3>::identity());
+        const std::optional<EquirectangularProjection>& geographic_mapping = std::nullopt);
     virtual ~HeterogeneousResource() override;
     
     // ISceneNodeResource, Misc
     virtual void preload(const RenderableResourceFilter& filter) override;
     virtual void instantiate_child_renderable(const ChildInstantiationOptions& options) const override;
     virtual void instantiate_root_renderables(const RootInstantiationOptions& options) const override;
-    virtual TransformationMatrix<double, double, 3> get_geographic_mapping(const TransformationMatrix<double, double, 3>& absolute_model_matrix) const override;
+    virtual GeographicMapping get_geographic_mapping(const TransformationMatrix<double, double, 3>& absolute_model_matrix) const override;
     virtual AggregateMode get_aggregate_mode() const override;
     virtual PhysicsMaterial get_physics_material() const override;
     virtual void print(std::ostream& ostr) const override;
@@ -85,7 +85,7 @@ private:
     mutable std::shared_ptr<ColoredVertexArrayResource> rcva_;
     mutable SafeAtomicRecursiveSharedMutex rcva_mutex_;
     const SceneNodeResources& scene_node_resources_;
-    TransformationMatrix<double, double, 3> geographic_mapping_;
+    std::optional<EquirectangularProjection> geographic_mapping_;
 };
 
 }

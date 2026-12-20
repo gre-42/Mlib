@@ -1,4 +1,5 @@
 #include "Heterogeneous_Resource.hpp"
+#include <Mlib/Geography/Scaled_Web_Mercator.hpp>
 #include <Mlib/Geometry/Colored_Vertex.hpp>
 #include <Mlib/Geometry/Instance/Rendering_Dynamics.hpp>
 #include <Mlib/Geometry/Interfaces/IIntersectable.hpp>
@@ -30,7 +31,7 @@ HeterogeneousResource::HeterogeneousResource(
     const SceneNodeResources& scene_node_resources,
     const FixedArray<float, 3>& instance_rotation,
     float instance_scale,
-    const TransformationMatrix<double, double, 3>& geographic_mapping)
+    const std::optional<EquirectangularProjection>& geographic_mapping)
     : ISceneNodeResource{"HeterogeneousResource"}
     , bri{ std::make_unique<BatchResourceInstantiator>(instance_rotation, instance_scale) }
     , acvas{ std::make_shared<AnimatedColoredVertexArrays>() }
@@ -217,8 +218,11 @@ void HeterogeneousResource::smoothen_edges(
     acvas->smoothen_edges(target, smoothness, niterations, decay);
 }
 
-TransformationMatrix<double, double, 3> HeterogeneousResource::get_geographic_mapping(
+GeographicMapping HeterogeneousResource::get_geographic_mapping(
     const TransformationMatrix<double, double, 3>& absolute_model_matrix) const
 {
-    return geographic_mapping_;
+    if (!geographic_mapping_.has_value()) {
+        throw std::runtime_error("HeterogeneousResource does not have a geographic mapping");
+    }
+    return { *geographic_mapping_, absolute_model_matrix };
 }

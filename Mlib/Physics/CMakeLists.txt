@@ -15,6 +15,7 @@ target_include_directories(MlibPhysics PUBLIC ${Mlib_INCLUDE_DIR})
 
 target_link_libraries(MlibPhysics
     PUBLIC
+        MlibGeography
         MlibGeometry
         MlibMap
         MlibMemory

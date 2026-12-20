@@ -9,6 +9,7 @@
 #include <Mlib/Os/Os.hpp>
 #include <Mlib/Os/Threads/Thread_Top.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource.hpp>
+#include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Generate_Inserts.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Insert.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Resource_Config.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Road_Type.hpp>
@@ -37,6 +38,7 @@ BEGIN_ARGUMENT_LIST;
 DECLARE_ARGUMENT(name);
 DECLARE_ARGUMENT(filenames);
 DECLARE_ARGUMENT(insert);
+DECLARE_ARGUMENT(generate_inserts);
 DECLARE_ARGUMENT(cache_filename);
 DECLARE_ARGUMENT(truncate_out_of_bounds);
 DECLARE_ARGUMENT(heightmap);
@@ -140,8 +142,8 @@ DECLARE_ARGUMENT(buildingsides_surface);
 DECLARE_ARGUMENT(extrusion_ambient_occlusion);
 DECLARE_ARGUMENT(laplace_ambient_occlusion);
 DECLARE_ARGUMENT(bounding_terrain_type);
+DECLARE_ARGUMENT(default_terrain_type);
 DECLARE_ARGUMENT(ditch_terrain_type);
-DECLARE_ARGUMENT(styles);
 DECLARE_ARGUMENT(default_street_width);
 DECLARE_ARGUMENT(default_lane_width);
 DECLARE_ARGUMENT(default_tunnel_pipe_width);
@@ -696,11 +698,11 @@ static void load_osm_resource(const LoadSceneJsonUserFunctionArgs& args) {
         if (args.arguments.contains(KnownArgs::bounding_terrain_type)) {
             config.bounding_terrain_type = terrain_type_from_string(args.arguments.at<std::string>(KnownArgs::bounding_terrain_type));
         }
+        if (args.arguments.contains(KnownArgs::default_terrain_type)) {
+            config.default_terrain_type = terrain_type_from_string(args.arguments.at<std::string>(KnownArgs::default_terrain_type));
+        }
         if (args.arguments.contains(KnownArgs::ditch_terrain_type)) {
             config.ditch_terrain_type = terrain_type_from_string(args.arguments.at<std::string>(KnownArgs::ditch_terrain_type));
-        }
-        if (args.arguments.contains(KnownArgs::styles)) {
-            config.styles = args.arguments.at<std::vector<OsmStyle>>(KnownArgs::styles);
         }
         if (auto ts = args.arguments.try_get_child(KnownArgs::default_street_width); ts.has_value()) {
             for (const auto& [t, _] : ts->items()) {
@@ -1112,6 +1114,9 @@ static void load_osm_resource(const LoadSceneJsonUserFunctionArgs& args) {
         }
         if (args.arguments.contains(KnownArgs::max_imposter_texture_size)) {
             config.max_imposter_texture_size = args.arguments.at<uint32_t>(KnownArgs::max_imposter_texture_size);
+        }
+        if (args.arguments.contains_non_null(KnownArgs::generate_inserts)) {
+            osm_generate_inserts(config, args.arguments.at<OsmGenerateInserts>(KnownArgs::generate_inserts));
         }
     }
     if (resource_name->empty()) {

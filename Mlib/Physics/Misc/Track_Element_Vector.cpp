@@ -12,7 +12,7 @@ TrackElementVector::~TrackElementVector() = default;
 
 TrackElementExtended TrackElementVector::read(
     const std::optional<TrackElementExtended>& predecessor,
-    const TransformationMatrix<double, double, 3>& inverse_geographic_mapping,
+    const GeographicMapping& geographic_mapping,
     size_t ntransformations)
 {
     if (i_ == track_.size()) {
@@ -24,7 +24,7 @@ TrackElementExtended TrackElementVector::read(
     }
     return TrackElementExtended::create(
         predecessor,
-        TrackElement::from_vector(track_[i_++], inverse_geographic_mapping, ntransformations));
+        TrackElement::from_vector(track_[i_++], geographic_mapping, ntransformations));
 }
 
 bool TrackElementVector::eof() const {

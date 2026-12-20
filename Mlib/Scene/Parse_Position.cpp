@@ -1,13 +1,13 @@
 #include "Parse_Position.hpp"
+#include <Mlib/Geography/Scaled_Web_Mercator.hpp>
 #include <Mlib/Json/Misc.hpp>
-#include <Mlib/Math/Transformation/Transformation_Matrix.hpp>
 #include <Mlib/Regex/Regex_Select.hpp>
 #include <Mlib/Scene_Graph/Resources/Scene_Node_Resources.hpp>
 
 using namespace Mlib;
 
 static FixedArray<ScenePos, 3> parse_geographic_position(
-    const TransformationMatrix<double, double, 3>* inverse_geographic_coordinates,
+    const GeographicMapping* geographic_coordinates,
     const std::string& x_str,
     const std::string& y_str,
     const std::string& z_str)
@@ -21,10 +21,10 @@ static FixedArray<ScenePos, 3> parse_geographic_position(
         throw std::runtime_error("Inconsistent positions: " + x_str + ", " + y_str);
     }
     if (mx) {
-        if (inverse_geographic_coordinates == nullptr) {
+        if (geographic_coordinates == nullptr) {
             throw std::runtime_error("World coordinates not defined");
         }
-        return inverse_geographic_coordinates->transform(
+        return geographic_coordinates->itransform(
             FixedArray<double, 3>{
                 safe_stod(match_y[1].str()),
                 safe_stod(match_x[1].str()),

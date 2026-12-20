@@ -17,6 +17,7 @@ if (BUILD_GRAPHICS)
     target_link_libraries(MlibOpenGL
         PUBLIC
             MlibMap
+            MlibGeography
             MlibGeometry
             MlibImages
             MlibLayout

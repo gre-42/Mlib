@@ -1,4 +1,5 @@
 #pragma once
+#include <Mlib/Geography/Scaled_Web_Mercator.hpp>
 #include <Mlib/Geometry/Mesh/Animated_Colored_Vertex_Arrays.hpp>
 #include <Mlib/Geometry/Primitives/Bvh_Fwd.hpp>
 #include <Mlib/Initialization/Default_Uninitialized_List.hpp>
@@ -65,7 +66,7 @@ public:
     // ISceneNodeResource, Misc
     virtual void preload(const RenderableResourceFilter& filter) override;
     virtual void instantiate_root_renderables(const RootInstantiationOptions& options) const override;
-    virtual TransformationMatrix<double, double, 3> get_geographic_mapping(
+    virtual GeographicMapping get_geographic_mapping(
         const TransformationMatrix<double, double, 3>& absolute_model_matrix) const override;
     virtual std::list<SpawnPoint> get_spawn_points() const override;
     virtual WayPointSandboxes get_way_points() const override;
@@ -111,7 +112,6 @@ public:
         archive(spawn_points_);
         archive(way_points_.elements());
         archive(normalization_matrix_);
-        archive(triangulation_normalization_matrix_);
         archive(tl_terrain_);
         archive(tls_no_grass_);
         archive(street_bvh_3d_);
@@ -149,8 +149,7 @@ private:
     std::chrono::steady_clock::duration water_animation_duration_;
     std::list<SpawnPoint> spawn_points_;
     WayPointSandboxes way_points_;
-    TransformationMatrix<double, double, 2> normalization_matrix_;
-    TransformationMatrix<double, double, 2> triangulation_normalization_matrix_;
+    EquirectangularProjection normalization_matrix_;
 
     std::shared_ptr<TerrainTypeTriangleList> tl_terrain_;
     std::list<std::shared_ptr<TriangleList<CompressedScenePos>>> tls_no_grass_;

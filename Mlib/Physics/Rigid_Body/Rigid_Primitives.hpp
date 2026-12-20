@@ -5,8 +5,7 @@
 
 namespace Mlib {
 
-template <class TDir, class TPos, size_t n>
-class TransformationMatrix;
+class GeographicMapping;
 class RigidBodyPulses;
 class RigidBodyVehicle;
 class RigidBodies;
@@ -43,7 +42,7 @@ std::unique_ptr<RigidBodyVehicle, DeleteFromPool<RigidBodyVehicle>> rigid_cuboid
     const FixedArray<float, 3>& w = fixed_zeros<float, 3>(),
     const FixedArray<float, 3>& I_rotation = fixed_zeros<float, 3>(),
     const PenetrationLimitsFactory& pl = PenetrationLimitsFactory::inf(),
-    const TransformationMatrix<double, double, 3>* geographic_coordinates = nullptr);
+    const GeographicMapping* geographic_coordinates = nullptr);
 
 std::unique_ptr<RigidBodyVehicle, DeleteFromPool<RigidBodyVehicle>> rigid_disk(
     std::string name,
@@ -55,6 +54,6 @@ std::unique_ptr<RigidBodyVehicle, DeleteFromPool<RigidBodyVehicle>> rigid_disk(
     const FixedArray<float, 3>& w = fixed_zeros<float, 3>(),
     const FixedArray<float, 3>& I_rotation = fixed_zeros<float, 3>(),
     const PenetrationLimitsFactory& pl = PenetrationLimitsFactory::inf(),
-    const TransformationMatrix<double, double, 3>* geographic_coordinates = nullptr);
+    const GeographicMapping* geographic_coordinates = nullptr);
 
 }

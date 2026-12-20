@@ -125,11 +125,11 @@ public:
         return inverse(R, t);
     }
 
-    inline float get_scale2() const {
+    inline TDir get_scale2() const {
         return sum(squared(R)) / n;
     }
 
-    inline float get_scale() const {
+    inline TDir get_scale() const {
         return std::sqrt(get_scale2());
     }
 

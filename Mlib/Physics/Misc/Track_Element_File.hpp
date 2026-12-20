@@ -14,7 +14,7 @@ public:
     ~TrackElementFile();
     virtual TrackElementExtended read(
         const std::optional<TrackElementExtended>& predecessor,
-        const TransformationMatrix<double, double, 3>& inverse_geographic_mapping,
+        const GeographicMapping& geographic_mapping,
         size_t ntransformations) override;
     virtual bool eof() const override;
     virtual void restart() override;

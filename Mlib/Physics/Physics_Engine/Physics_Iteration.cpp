@@ -52,7 +52,6 @@ void PhysicsIteration::operator()(const TimeAndPause<std::chrono::steady_clock::
     if (time.status() == PauseStatus::RUNNING) {
         StaticWorld world{
             .geographic_mapping = dynamic_world_.get_geographic_mapping(),
-            .inverse_geographic_mapping = dynamic_world_.get_inverse_geographic_mapping(),
             .gravity = dynamic_world_.get_gravity(),
             .wind = dynamic_world_.get_wind()
         };

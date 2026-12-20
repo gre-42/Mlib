@@ -13,7 +13,7 @@
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Barrier_Style.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Elements/Building_Relation.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Facade_Texture.hpp>
-#include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Style.hpp>
+#include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Insert.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Road_Type.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Socle_Texture.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Vertical_Subdivision.hpp>
@@ -46,7 +46,6 @@ enum class TerrainType: uint32_t;
 enum class WrapMode;
 enum class PhysicsMaterial: uint32_t;
 class FPath;
-struct OsmInsert;
 
 struct RoadStyle {
     std::vector<FPath> textures;
@@ -89,7 +88,8 @@ struct OsmResourceConfig {
     std::vector<Utf8Path> filenames;
     std::vector<OsmInsert> insert;
     bool truncate_out_of_bounds = false;
-    double truncation_margin = 1. * meters;
+    double small_margin = 0.5 * meters;
+    double large_margin = 2. * small_margin;
     std::string heightmap;
     std::string heightmap_mask;
     size_t heightmap_extension = 0;
@@ -168,8 +168,8 @@ struct OsmResourceConfig {
     std::vector<WaysideResourceNamesVertex> waysides_vertex;
     std::vector<WaysideResourceNamesSurface> buildingsides_surface;
     TerrainType bounding_terrain_type = TerrainType::UNDEFINED;
+    TerrainType default_terrain_type = TerrainType::UNDEFINED;
     TerrainType ditch_terrain_type = TerrainType::UNDEFINED;
-    std::vector<OsmStyle> styles;
     UnorderedMap<RoadType, float> default_street_width = {
         { RoadType::PATH, 7 * meters },
         { RoadType::STREET, 7 * meters },

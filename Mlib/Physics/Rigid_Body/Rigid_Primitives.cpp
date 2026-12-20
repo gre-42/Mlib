@@ -98,7 +98,7 @@ std::unique_ptr<RigidBodyVehicle, DeleteFromPool<RigidBodyVehicle>> Mlib::rigid_
     const FixedArray<float, 3>& w,
     const FixedArray<float, 3>& I_rotation,
     const PenetrationLimitsFactory& pl,
-    const TransformationMatrix<double, double, 3>* geographic_coordinates)
+    const GeographicMapping* geographic_coordinates)
 {
     return global_object_pool.create_unique<RigidBodyVehicle>(
         CURRENT_SOURCE_LOCATION,
@@ -118,7 +118,7 @@ std::unique_ptr<RigidBodyVehicle, DeleteFromPool<RigidBodyVehicle>> Mlib::rigid_
     const FixedArray<float, 3>& w,
     const FixedArray<float, 3>& I_rotation,
     const PenetrationLimitsFactory& pl,
-    const TransformationMatrix<double, double, 3>* geographic_coordinates)
+    const GeographicMapping* geographic_coordinates)
 {
     return global_object_pool.create_unique<RigidBodyVehicle>(
         CURRENT_SOURCE_LOCATION,

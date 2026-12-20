@@ -4,8 +4,7 @@
 
 namespace Mlib {
 
-template <class TDir, class TPos, size_t n>
-class TransformationMatrix;
+class GeographicMapping;
 struct TrackElement;
 class Player;
 
@@ -16,7 +15,7 @@ public:
     bool has_waypoints() const;
     void select_next_waypoint();
     void set_waypoints(
-        const TransformationMatrix<double, double, 3>& inverse_geographic_mapping,
+        const GeographicMapping& geographic_mapping,
         const std::string& playback_filename,
         float speedup);
 private:

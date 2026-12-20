@@ -39,6 +39,7 @@ class ISupplyDepots;
 struct ChildInstantiationOptions;
 struct RootInstantiationOptions;
 enum class SmoothnessTarget;
+class GeographicMapping;
 
 class ISceneNodeResource {
 public:
@@ -50,7 +51,7 @@ public:
     virtual void preload(const RenderableResourceFilter& filter);
     virtual void instantiate_child_renderable(const ChildInstantiationOptions& options) const;
     virtual void instantiate_root_renderables(const RootInstantiationOptions& options) const;
-    virtual TransformationMatrix<double, double, 3> get_geographic_mapping(const TransformationMatrix<double, double, 3>& absolute_model_matrix) const;
+    virtual GeographicMapping get_geographic_mapping(const TransformationMatrix<double, double, 3>& absolute_model_matrix) const;
     virtual AggregateMode get_aggregate_mode() const;
     virtual PhysicsMaterial get_physics_material() const;
     virtual std::list<SpawnPoint> get_spawn_points() const;

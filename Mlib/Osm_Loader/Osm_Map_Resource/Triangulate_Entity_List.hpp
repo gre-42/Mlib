@@ -209,10 +209,12 @@ void triangulate_entity_list(
                     c.reverse();
                     add_contour(get_default_terrain_type(c), c);
                 }
+            } catch (const PointException<CompressedScenePos, 2>& e) {
+                throw PointException(e.point, std::format("Could not add hole contour of type {}: {}", (uint32_t)hc.hole_type, e.what()));
             } catch (const p2t::PointException& e) {
-                throw p2t::PointException(e.point, "Could not add hole contour: " + std::string(e.what()));
+                throw p2t::PointException(e.point, std::format("Could not add hole contour of type {}: {}", (uint32_t)hc.hole_type, e.what()));
             } catch (const std::runtime_error& e) {
-                throw std::runtime_error("Could not add hole contour: " + std::string(e.what()));
+                throw std::runtime_error(std::format("Could not add hole contour of type {}: {}", (uint32_t)hc.hole_type, e.what()));
             }
         }
         for (const auto& tri : hc.geometry.triangles) {
@@ -239,10 +241,12 @@ void triangulate_entity_list(
                 verbose_abort("Unexpected error when inserting region contour");
             }
             add_contour(contour.hole_type, contour.geometry);
+        } catch (const PointException<CompressedScenePos, 2>& e) {
+            throw PointException(e.point, std::format("Could not add region contour: {}", e.what()));
         } catch (const p2t::PointException& e) {
-            throw p2t::PointException(e.point, "Could not add hole contour: " + std::string(e.what()));
+            throw p2t::PointException(e.point, std::format("Could not add region contour: {}", e.what()));
         } catch (const std::runtime_error& e) {
-            throw std::runtime_error("Could not add region contour: " + std::string(e.what()));
+            throw std::runtime_error(std::format("Could not add region contour: {}", e.what()));
         }
     }
     for (auto* p : points.remaining_steiner_points()) {

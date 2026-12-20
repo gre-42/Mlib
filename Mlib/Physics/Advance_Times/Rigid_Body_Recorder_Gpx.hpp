@@ -13,8 +13,7 @@ class CountdownPhysics;
 class AdvanceTimes;
 class SceneNode;
 class RigidBodyVehicle;
-template <class TDir, class TPos, size_t n>
-class TransformationMatrix;
+class GeographicMapping;
 
 class RigidBodyRecorderGpx final: public DestructionObserver<SceneNode&>, public IAdvanceTime, public virtual DanglingBaseClass {
 public:
@@ -22,7 +21,7 @@ public:
         const std::string& filename,
         const DanglingBaseClassRef<SceneNode>& recorded_node,
         const DanglingBaseClassRef<RigidBodyVehicle>& rb,
-        const TransformationMatrix<double, double, 3>* geographic_coordinates,
+        const GeographicMapping* geographic_coordinates,
         const CountdownPhysics* countdown_start);
     ~RigidBodyRecorderGpx();
     virtual void advance_time(float dt, const StaticWorld& world) override;
@@ -32,7 +31,7 @@ private:
     const CountdownPhysics* countdown_start_;
     DanglingBaseClassPtr<SceneNode> recorded_node_;
     DanglingBaseClassPtr<RigidBodyVehicle> rb_;
-    const TransformationMatrix<double, double, 3>* geographic_coordinates_;
+    const GeographicMapping* geographic_coordinates_;
     TrackWriterGpx track_writer_;
     std::chrono::steady_clock::time_point start_time_;
 };

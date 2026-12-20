@@ -25,6 +25,7 @@ struct BeaconNode;
 enum class RaceState;
 class RenderingResources;
 class SceneTime;
+class GeographicMapping;
 
 struct CheckPointPose {
     TrackElementExtended track_element;
@@ -51,7 +52,7 @@ public:
         std::unique_ptr<ITrackElementSequence>&& sequence,
         size_t nframes,
         size_t nlaps,
-        const TransformationMatrix<double, double, 3>* inverse_geographic_mapping,
+        const GeographicMapping* geographic_mapping,
         std::string asset_id,
         VariableAndHash<std::string> resource_name,
         const ViewableRemoteObject& remote_viewable,

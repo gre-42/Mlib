@@ -1,5 +1,6 @@
 #include "Rigid_Body_Vehicle.hpp"
 #include <Mlib/Geography/Geographic_Coordinates.hpp>
+#include <Mlib/Geography/Scaled_Web_Mercator.hpp>
 #include <Mlib/Geometry/Coordinates/Gl_Look_At.hpp>
 #include <Mlib/Geometry/Coordinates/Homogeneous.hpp>
 #include <Mlib/Geometry/Coordinates/Rotate_Axis_Onto_Other_Axis.hpp>
@@ -63,7 +64,7 @@ RigidBodyVehicle::RigidBodyVehicle(
     const RigidBodyPulses& rbp,
     std::string name,
     std::string asset_id,
-    const TransformationMatrix<double, double, 3>* geographic_mapping)
+    const GeographicMapping* geographic_mapping)
     : destruction_observers{ *this }
     , on_clear_scene_node_{ nullptr, CURRENT_SOURCE_LOCATION }
     , scene_node_{ nullptr }

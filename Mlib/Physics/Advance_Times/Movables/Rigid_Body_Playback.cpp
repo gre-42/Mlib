@@ -11,7 +11,7 @@ using namespace Mlib;
 RigidBodyPlayback::RigidBodyPlayback(
     std::unique_ptr<ITrackElementSequence>&& sequence,
     const CountdownPhysics* countdown_start,
-    const TransformationMatrix<double, double, 3>* geographic_mapping,
+    const GeographicMapping* geographic_mapping,
     float speedup,
     size_t ntransformations)
     : countdown_start_{countdown_start}

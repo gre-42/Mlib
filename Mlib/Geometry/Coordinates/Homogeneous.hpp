@@ -43,6 +43,22 @@ inline void invert_t_R(
     ti = -dot1d(Ri.template casted<TPos>(), t);
 }
 
+template <class TDir, class TPos, size_t n>
+[[nodiscard]] inline bool invert_t_A(
+    const FixedArray<TPos, n>& t,
+    const FixedArray<TDir, n, n>& A,
+    FixedArray<TPos, n>& ti,
+    FixedArray<TDir, n, n>& Ai)
+{
+    auto oAi = inv(A);
+    if (!oAi.has_value()) {
+        return false;
+    }
+    Ai = *oAi;
+    ti = -dot1d(Ai.template casted<TPos>(), t);
+    return true;
+}
+
 Array<float> t3_from_Nx4(const Array<float>& a, size_t nrows);
 
 Array<float> R3_from_Nx4(const Array<float>& a, size_t nrows);

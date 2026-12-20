@@ -1,3 +1,4 @@
+#include <Mlib/Geography/Scaled_Web_Mercator.hpp>
 #include <Mlib/Math/Fixed_Rodrigues.hpp>
 #include <Mlib/Math/Fixed_Scaled_Unit_Vector.hpp>
 #include <Mlib/Math/Fixed_Test.hpp>
@@ -135,11 +136,10 @@ void test_power_to_force_stiction_normal() {
 
 void test_com() {
     PhysicsEngineConfig cfg;
-    const auto identity = TransformationMatrix<double, double, 3>::identity();
+    const auto identity = GeographicMapping::origin();
     const auto gravity = FixedScaledUnitVector<float, 3>{ { 0.f, -9.8f, 0.f } };
     StaticWorld world{
         .geographic_mapping = &identity,
-        .inverse_geographic_mapping = &identity,
         .gravity = &gravity,
         .wind = nullptr,
         .time = std::chrono::steady_clock::now()
@@ -236,8 +236,8 @@ void test_track_element() {
                 FixedArray<float, 3>{5.f, 6.f, 7.f},
                 FixedArray<ScenePos, 3>{2.f, 3.f, 4.f}}}};
     std::stringstream sstr;
-    te.write_to_stream(sstr, TransformationMatrix<double, double, 3>::identity());
-    TrackElement te2 = TrackElement::from_stream(sstr, TransformationMatrix<double, double, 3>::identity(), te.transformations.size());
+    te.write_to_stream(sstr, GeographicMapping::origin());
+    TrackElement te2 = TrackElement::from_stream(sstr, GeographicMapping::origin(), te.transformations.size());
     assert_isequal(te.elapsed_seconds, te2.elapsed_seconds);
     assert_allequal(te.transformation().position, te2.transformation().position);
     assert_allequal(te.transformation().rotation, te2.transformation().rotation);

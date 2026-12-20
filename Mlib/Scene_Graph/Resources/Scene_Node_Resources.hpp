@@ -1,4 +1,5 @@
 #pragma once
+#include <Mlib/Geography/Scaled_Web_Mercator.hpp>
 #include <Mlib/Map/String_With_Hash_Unordered_Map.hpp>
 #include <Mlib/Map/Threadsafe_String_With_Hash_Unordered_Map.hpp>
 #include <Mlib/Map/Verbose_Unordered_Map.hpp>
@@ -49,6 +50,7 @@ struct InstanceInformation;
 struct GpuVertexDatas;
 class IGpuObjectFactory;
 class IGpuVertexData;
+class GeographicMapping;
 
 enum class AggregateMode;
 enum class PhysicsMaterial: uint32_t;
@@ -101,10 +103,10 @@ public:
         const VariableAndHash<std::string>& resource_name,
         const VariableAndHash<std::string>& instance_name,
         const TransformationMatrix<double, double, 3>& absolute_model_matrix);
-    TransformationMatrix<double, double, 3> get_geographic_mapping(
+    GeographicMapping get_geographic_mapping(
         const VariableAndHash<std::string>& name,
         const TransformationMatrix<double, double, 3>& absolute_model_matrix) const;
-    const TransformationMatrix<double, double, 3>* get_geographic_mapping(const VariableAndHash<std::string>& name) const;
+    const GeographicMapping* get_geographic_mapping(const VariableAndHash<std::string>& name) const;
     // Wind
     void register_wind(
         VariableAndHash<std::string> name,
@@ -210,7 +212,7 @@ private:
     mutable std::unordered_set<VariableAndHash<std::string>> preloaded_or_warned_resources_;
     mutable ThreadsafeStringWithHashUnorderedMap<std::shared_ptr<ISceneNodeResource>> resources_;
     ThreadsafeStringWithHashUnorderedMap<InstanceInformation<ScenePos>> instantiables_;
-    ThreadsafeStringWithHashUnorderedMap<TransformationMatrix<double, double, 3>> geographic_mappings_;
+    ThreadsafeStringWithHashUnorderedMap<GeographicMapping> geographic_mappings_;
     ThreadsafeStringWithHashUnorderedMap<FixedScaledUnitVector<float, 3>> wind_;
     ThreadsafeStringWithHashUnorderedMap<FixedScaledUnitVector<float, 3>> gravity_;
     StringWithHashUnorderedMap<std::list<std::pair<VariableAndHash<std::string>, RenderableResourceFilter>>> companions_;

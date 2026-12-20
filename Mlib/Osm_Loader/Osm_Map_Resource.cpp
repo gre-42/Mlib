@@ -50,6 +50,7 @@
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Apply_Heightmap_And_Smoothen.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Assemble_Osm_Xmls.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Bounding_Info.hpp>
+#include <Mlib/Osm_Loader/Osm_Map_Resource/Bounds_Bvh.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Calculate_Street_Spawn_Points.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Calculate_Terrain_Spawn_Points.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Calculate_Waypoint_Adjacency.hpp>
@@ -82,8 +83,10 @@
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Node_Height_Binding.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Normal_Direction.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Bounds.hpp>
+#include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Generate_Inserts.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Map_Resource_Helpers.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Resource_Config.hpp>
+#include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Style.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Triangle_Lists.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Project_Nodes_Onto_Ways.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Racing_Line_Bvh.hpp>
@@ -159,20 +162,19 @@ OsmMapResource::OsmMapResource(
     , max_imposter_texture_size_{ config.max_imposter_texture_size }
     , water_animation_duration_{ config.water.has_value() ? config.water->animation_duration : std::chrono::steady_clock::duration{0} }
     , normalization_matrix_{ uninitialized }
-    , triangulation_normalization_matrix_{ uninitialized }
     , terrain_styles_{ config.triangle_sampler_resource_config }
 {
     MALLOC_GUARD(malloc_guard, "OsmMapResource ctor, no cache");
     LOG_FUNCTION("OsmMapResource::OsmMapResource");
     NodesAndWays naws;
+    BoundsBvh bounds_bvh{ config.small_margin, config.large_margin };
     OsmBounds osm_bounds{ config.scale };
 
     FunctionGuard fg{ "OSM map resource" };
 
     fg.update("Assemble OSM XMLs");
-    assemble_osm_xmls(config, osm_bounds, naws);
+    assemble_osm_xmls(config, bounds_bvh, osm_bounds, naws);
     normalization_matrix_ = osm_bounds.normalization_matrix();
-    triangulation_normalization_matrix_ = normalization_matrix_.pre_scaled(config.triangulation_scale);
 
     fg.update("Smoothen ways");
     naws = smoothen_ways(naws, config);
@@ -487,7 +489,7 @@ OsmMapResource::OsmMapResource(
         nodes,
         ways);
     BoundingInfo bounding_info{
-        osm_bounds.meters_aabb().casted<CompressedScenePos>(),
+        osm_bounds.local_meters_aabb().casted<CompressedScenePos>(),
         map_outer_contour,
         nodes,
         (CompressedScenePos)100.,   // border_width_explicit
@@ -618,30 +620,16 @@ OsmMapResource::OsmMapResource(
                 getenv_default("TERRAIN_TRIANGLE_FILENAME", ""),
                 config.bounding_terrain_type,
                 [&](const auto& c){
-                    if (config.styles.empty()) {
-                        throw std::runtime_error("No terrain styles given");
-                    }
                     if (c.empty()) {
                         throw std::runtime_error("Contour is empty");
-                        // return config.styles.front().default_terrain_type;
                     }
-                    const OsmStyle* best_style = nullptr;
-                    double best_distance2;
                     const auto& p = c.front();
-                    for (const auto& v : config.styles) {
-                        auto dist2 = sum(squared(p - v.bounding_sphere.center));
-                        if (dist2 > squared(v.bounding_sphere.radius)) {
-                            continue;
-                        }
-                        if ((best_style == nullptr) || (dist2 < best_distance2)) {
-                            best_style = &v;
-                            best_distance2 = dist2;
-                        }
-                    }
-                    if (best_style == nullptr) {
-                        throw PointException<CompressedScenePos, 2>(p, "Could not determine terrain style");
-                    }
-                    return best_style->default_terrain_type;
+                    // if (!bounds_bvh.contains_small_margin(p)) {
+                    //     lwarn() << "Could not obtain region for " << p;
+                    //     return TerrainType::UNDEFINED;
+                    // }
+                    auto& style = bounds_bvh.get_small_margin(p);
+                    return style.default_terrain_type;
                 },
                 // Delete street holes because their untriangulated version is
                 // used for terrain smoothing.
@@ -1307,7 +1295,6 @@ OsmMapResource::OsmMapResource(
                 config.racing_line_track,
                 config.racing_line_playback,
                 normalization_matrix_,
-                get_geographic_mapping(TransformationMatrix<double, double, 3>::identity()),
                 *ground_bvh,
                 file_storage_type);
         }
@@ -1891,7 +1878,6 @@ OsmMapResource::OsmMapResource(
     , hri_{ scene_node_resources, { NAN, NAN, NAN }, NAN }
     , scene_node_resources_{ scene_node_resources }
     , normalization_matrix_{ uninitialized }
-    , triangulation_normalization_matrix_{ uninitialized }
     , terrain_styles_{}
 {
     MALLOC_GUARD(malloc_guard, "OsmMapResource ctor, with cache");
@@ -2205,10 +2191,10 @@ void OsmMapResource::smoothen_edges(
     hri_.smoothen_edges(target, smoothness, niterations, decay);
 }
 
-TransformationMatrix<double, double, 3> OsmMapResource::get_geographic_mapping(
+GeographicMapping OsmMapResource::get_geographic_mapping(
     const TransformationMatrix<double, double, 3>& absolute_model_matrix) const
 {
-    return get_geographic_mapping_3d(normalization_matrix_, absolute_model_matrix, scale_);
+    return {normalization_matrix_, absolute_model_matrix};
 }
 
 std::list<SpawnPoint> OsmMapResource::get_spawn_points() const {

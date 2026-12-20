@@ -23,12 +23,12 @@ TrackElementFile::~TrackElementFile() = default;
 
 TrackElementExtended TrackElementFile::read(
     const std::optional<TrackElementExtended>& predecessor,
-    const TransformationMatrix<double, double, 3>& inverse_geographic_mapping,
+    const GeographicMapping& geographic_mapping,
     size_t ntransformations)
 {
     auto result = TrackElementExtended::create(
         predecessor,
-        TrackElement::from_stream(*istr_, inverse_geographic_mapping, ntransformations));
+        TrackElement::from_stream(*istr_, geographic_mapping, ntransformations));
     if (istr_->fail() && !istr_->eof()) {
         if (filename_.empty()) {
             throw std::runtime_error("Could not read from track stream");

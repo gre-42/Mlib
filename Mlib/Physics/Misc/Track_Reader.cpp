@@ -11,7 +11,7 @@ TrackReader::TrackReader(
     std::unique_ptr<ITrackElementSequence>&& sequence,
     size_t nframes,
     size_t nlaps,
-    const TransformationMatrix<double, double, 3>* inverse_geographic_mapping,
+    const GeographicMapping* geographic_mapping,
     TrackElementInterpolationKey interpolation_key,
     TrackReaderInterpolationMode interpolation_mode,
     size_t ntransformations)
@@ -20,7 +20,7 @@ TrackReader::TrackReader(
     , lap_id_{0}
     , nframes_remaining_{nframes}
     , nlaps_remaining_{nlaps}
-    , inverse_geographic_mapping_{inverse_geographic_mapping}
+    , geographic_mapping_{geographic_mapping}
     , interpolation_key_{interpolation_key}
     , interpolation_mode_{interpolation_mode}
     , ntransformations_{ntransformations}
@@ -35,7 +35,7 @@ TrackReader::TrackReader(
 TrackReader::~TrackReader() = default;
 
 bool TrackReader::read(double& progress) {
-    if (inverse_geographic_mapping_ == nullptr) {
+    if (geographic_mapping_ == nullptr) {
         throw std::runtime_error("TrackReader::read without geographic mapping");
     }
     history_.clear();
@@ -45,7 +45,7 @@ bool TrackReader::read(double& progress) {
             if (track_element1_.has_value()) {
                 track_element0_ = track_element1_;
             }
-            track_element1_ = sequence_->read(track_element1_, *inverse_geographic_mapping_, ntransformations_);
+            track_element1_ = sequence_->read(track_element1_, *geographic_mapping_, ntransformations_);
             if ((nframes_remaining_ != SIZE_MAX) && (nlaps_remaining_ == 0)) {
                 --nframes_remaining_;
             }

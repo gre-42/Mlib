@@ -6,8 +6,7 @@
 
 namespace Mlib {
 
-template <class TDir, class TPos, size_t n>
-class TransformationMatrix;
+class GeographicMapping;
 class ITrackElementSequence;
 enum class TrackReaderInterpolationMode {
     NEAREST_NEIGHBOR,
@@ -20,7 +19,7 @@ public:
         std::unique_ptr<ITrackElementSequence>&& sequence,
         size_t nframes,
         size_t nlaps,
-        const TransformationMatrix<double, double, 3>* inverse_geographic_mapping,
+        const GeographicMapping* geographic_mapping,
         TrackElementInterpolationKey interpolation_key,
         TrackReaderInterpolationMode interpolation_mode,
         size_t ntransformations);
@@ -56,7 +55,7 @@ private:
     size_t lap_id_;
     size_t nframes_remaining_;
     size_t nlaps_remaining_;
-    const TransformationMatrix<double, double, 3>* inverse_geographic_mapping_;
+    const GeographicMapping* geographic_mapping_;
     TrackElementInterpolationKey interpolation_key_;
     TrackReaderInterpolationMode interpolation_mode_;
     size_t ntransformations_;

@@ -71,6 +71,7 @@ class ISurfaceNormal;
 class ICollisionNormalModifier;
 struct PhysicsPhase;
 class Scene;
+class GeographicMapping;
 
 struct JumpState {
     bool wants_to_jump_;
@@ -136,7 +137,7 @@ public:
         const RigidBodyPulses& rbp,
         std::string name,
         std::string asset_id,
-        const TransformationMatrix<double, double, 3>* geographic_mapping = nullptr);
+        const GeographicMapping* geographic_mapping = nullptr);
     RigidBodyVehicle(const RigidBodyVehicle&) = delete;
     RigidBodyVehicle& operator = (const RigidBodyVehicle&) = delete;
     ~RigidBodyVehicle();
@@ -358,7 +359,7 @@ public:
     RevertSurfacePowerState revert_surface_power_state_;
     FlyForwardState fly_forward_state_;
     TrailerHitches trailer_hitches_;
-    const TransformationMatrix<double, double, 3>* geographic_mapping_;
+    const GeographicMapping* geographic_mapping_;
     VehicleDomain current_vehicle_domain_;
     VehicleDomain next_vehicle_domain_;
     ActorTask actor_task_;

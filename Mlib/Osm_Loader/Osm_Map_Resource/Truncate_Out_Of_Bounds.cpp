@@ -67,7 +67,7 @@ void truncate_out_of_bounds_generic(
     Map<std::string, Way>& ways,
     const BoundsBvh& bounds_bvh)
 {
-    auto node_is_outside = [&](const auto& node){ return bounds_bvh.contains(node.second.position); };
+    auto node_is_outside = [&](const auto& node){ return bounds_bvh.contains_large_margin(node.second.position); };
     std::erase_if(nodes, node_is_outside);
     std::erase_if(ways, [&](const auto& way){
         for (const auto& n : way.second.nd) {
@@ -80,7 +80,7 @@ void truncate_out_of_bounds_generic(
         };
         auto ms = way.second.nd | std::views::transform(m);
         auto vec = ms | std::ranges::to<std::vector>();
-        if (bounds_bvh.maybe_intersects(vec.begin(), vec.end())) {
+        if (bounds_bvh.maybe_intersects_large_margin(vec.begin(), vec.end())) {
             return true;
         }
         return false;

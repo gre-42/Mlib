@@ -1,4 +1,5 @@
 #include "Scene_Node_Resources.hpp"
+#include <Mlib/Geography/Scaled_Web_Mercator.hpp>
 #include <Mlib/Geometry/Graph/Point_And_Flags.hpp>
 #include <Mlib/Geometry/Graph/Points_And_Adjacency.hpp>
 #include <Mlib/Geometry/Instance/Instance_Information.hpp>
@@ -12,7 +13,6 @@
 #include <Mlib/Math/Fixed_Scaled_Unit_Vector.hpp>
 #include <Mlib/Math/Inv.hpp>
 #include <Mlib/Math/Transformation/Quaternion.hpp>
-#include <Mlib/Math/Transformation/Transformation_Matrix.hpp>
 #include <Mlib/Memory/Recursive_Deletion.hpp>
 #include <Mlib/Os/Preload.hpp>
 #include <Mlib/Scene_Graph/Instantiation/Child_Instantiation_Options.hpp>
@@ -219,7 +219,7 @@ void SceneNodeResources::instantiate_root_renderables(
     }
 }
 
-TransformationMatrix<double, double, 3> SceneNodeResources::get_geographic_mapping(
+GeographicMapping SceneNodeResources::get_geographic_mapping(
     const VariableAndHash<std::string>& name,
     const TransformationMatrix<double, double, 3>& absolute_model_matrix) const
 {
@@ -237,12 +237,10 @@ void SceneNodeResources::register_geographic_mapping(
     const TransformationMatrix<double, double, 3>& absolute_model_matrix)
 {
     auto m = get_geographic_mapping(resource_name, absolute_model_matrix);
-    auto im = TransformationMatrix<double, double, 3>{ inv_preconditioned_rc(m.affine()).value() };
     geographic_mappings_.add(instance_name, m);
-    geographic_mappings_.add(VariableAndHash<std::string>{ *instance_name + ".inverse" }, im);
 }
 
-const TransformationMatrix<double, double, 3>* SceneNodeResources::get_geographic_mapping(const VariableAndHash<std::string>& name) const
+const GeographicMapping* SceneNodeResources::get_geographic_mapping(const VariableAndHash<std::string>& name) const
 {
     return geographic_mappings_.try_get(name);
 }

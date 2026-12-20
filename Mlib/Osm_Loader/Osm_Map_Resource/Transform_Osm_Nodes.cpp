@@ -7,12 +7,14 @@ using namespace Mlib;
 
 void Mlib::transform_osm_nodes(
     NodesAndWays& naws,
-    const TransformationMatrix<double, double, 2>& trafo)
+    const TransformationMatrix<double, double, 2>& trafo0,
+    const EquirectangularProjection& trafo1)
 {
     while (!naws.geo_nodes.empty()) {
         auto it = naws.geo_nodes.begin();
         const auto& node = it->second;
-        if (!naws.nodes.try_emplace(it->first, trafo.transform(node.position).casted<CompressedScenePos>(), node.tags).second) {
+        auto p = trafo0.transform(trafo1.transform(node.position)).casted<CompressedScenePos>();
+        if (!naws.nodes.try_emplace(it->first, p, node.tags).second) {
             throw std::runtime_error(std::format("Duplicate node ID: \"{}\"", it->first));
         }
         naws.geo_nodes.erase(it);

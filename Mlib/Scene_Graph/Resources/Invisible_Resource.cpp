@@ -1,8 +1,8 @@
 #include "Invisible_Resource.hpp"
+#include <Mlib/Geography/Scaled_Web_Mercator.hpp>
 #include <Mlib/Geometry/Material/Aggregate_Mode.hpp>
 #include <Mlib/Geometry/Mesh/Animated_Colored_Vertex_Arrays.hpp>
 #include <Mlib/Geometry/Mesh/Typed_Mesh.hpp>
-#include <Mlib/Math/Transformation/Transformation_Matrix.hpp>
 #include <Mlib/Scene_Graph/Resources/Animated_Colored_Vertex_Array_Resource.hpp>
 #include <Mlib/Scene_Graph/Spawn_Point.hpp>
 
@@ -25,7 +25,7 @@ void InvisibleResource::instantiate_child_renderable(const ChildInstantiationOpt
 void InvisibleResource::instantiate_root_renderables(const RootInstantiationOptions& options) const
 {}
 
-TransformationMatrix<double, double, 3> InvisibleResource::get_geographic_mapping(
+GeographicMapping InvisibleResource::get_geographic_mapping(
     const TransformationMatrix<double, double, 3>& absolute_model_matrix) const
 {
     throw std::runtime_error("InvisibleResource::get_geographic_mapping");

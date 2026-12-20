@@ -90,7 +90,7 @@ std::string height_to_string(TData height) {
 }
 
 template <class TData>
-TransformationMatrix<TData, TData, 3> get_geographic_mapping_3d(
+TransformationMatrix<TData, TData, 3> get_geographic_mapping_3d_full(
     const TransformationMatrix<TData, TData, 2>& geographic_mapping_2d,
     const TransformationMatrix<TData, TData, 3>& absolute_model_matrix,
     const TData& scale)
@@ -107,6 +107,33 @@ TransformationMatrix<TData, TData, 3> get_geographic_mapping_3d(
         t2(1),
         (TData)0};
     return TransformationMatrix<TData, TData, 3>{inv_preconditioned_cr((absolute_model_matrix * m3).affine()).value()};
+}
+
+template <class TData>
+TransformationMatrix<TData, TData, 3> get_geographic_mapping_3d(
+    const TransformationMatrix<TData, TData, 2>& geographic_mapping_2d,
+    const TransformationMatrix<TData, TData, 3>& absolute_model_matrix,
+    const TData& scale)
+{
+    FixedArray<TData, 2, 2> rR = uninitialized;
+    FixedArray<TData, 2> rt = uninitialized;
+    if (!invert_t_A(geographic_mapping_2d.t, geographic_mapping_2d.R, rt, rR)) {
+        throw std::runtime_error("Could not compute geographic mapping");
+    }
+    TransformationMatrix<TData, TData, 3> result = uninitialized;
+    result.R(0, 0) = rR(0, 0);
+    result.R(0, 1) = rR(0, 1);
+    result.R(0, 2) = 0;
+    result.R(1, 0) = rR(1, 0);
+    result.R(1, 1) = rR(1, 1);
+    result.R(1, 2) = 0;
+    result.R(2, 0) = 0;
+    result.R(2, 1) = 0;
+    result.R(2, 2) = 1 / scale;
+    result.t(0) = rt(0);
+    result.t(1) = rt(1);
+    result.t(2) = 0;
+    return result * absolute_model_matrix.inverted_scaled();
 }
 
 }

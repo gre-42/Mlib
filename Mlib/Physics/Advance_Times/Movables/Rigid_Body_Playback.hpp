@@ -1,6 +1,5 @@
 #pragma once
 #include <Mlib/Array/Fixed_Array.hpp>
-#include <Mlib/Math/Transformation/Transformation_Matrix.hpp>
 #include <Mlib/Memory/Dangling_Base_Class.hpp>
 #include <Mlib/Misc/Object.hpp>
 #include <Mlib/Physics/Interfaces/IAdvance_Time.hpp>
@@ -37,7 +36,7 @@ public:
     RigidBodyPlayback(
         std::unique_ptr<ITrackElementSequence>&& sequence,
         const CountdownPhysics* countdown_start,
-        const TransformationMatrix<double, double, 3>* geographic_mapping,
+        const GeographicMapping* geographic_mapping,
         float speedup,
         size_t ntransformations);
     ~RigidBodyPlayback();

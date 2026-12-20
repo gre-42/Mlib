@@ -6,8 +6,7 @@
 
 namespace Mlib {
 
-template <class TDir, class TPos, size_t n>
-class TransformationMatrix;
+class GeographicMapping;
 template <class TData, size_t n>
 struct FixedScaledUnitVector;
 
@@ -19,8 +18,7 @@ class DynamicWorld {
 public:
     DynamicWorld(const SceneNodeResources& scene_node_resources, VariableAndHash<std::string> name);
 
-    const TransformationMatrix<double, double, 3>* get_geographic_mapping() const;
-    const TransformationMatrix<double, double, 3>* get_inverse_geographic_mapping() const;
+    const GeographicMapping* get_geographic_mapping() const;
     const FixedScaledUnitVector<float, 3>* get_gravity() const;
     const FixedScaledUnitVector<float, 3>* get_wind() const;
     std::chrono::steady_clock::time_point try_get_time() const;

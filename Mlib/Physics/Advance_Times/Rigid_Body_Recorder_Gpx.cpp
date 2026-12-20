@@ -1,4 +1,5 @@
 #include "Rigid_Body_Recorder_Gpx.hpp"
+#include <Mlib/Geography/Scaled_Web_Mercator.hpp>
 #include <Mlib/Math/Fixed_Rodrigues.hpp>
 #include <Mlib/Memory/Object_Pool.hpp>
 #include <Mlib/Physics/Advance_Times/Countdown_Physics.hpp>
@@ -13,7 +14,7 @@ RigidBodyRecorderGpx::RigidBodyRecorderGpx(
     const std::string& filename,
     const DanglingBaseClassRef<SceneNode>& recorded_node,
     const DanglingBaseClassRef<RigidBodyVehicle>& rb,
-    const TransformationMatrix<double, double, 3>* geographic_coordinates,
+    const GeographicMapping* geographic_coordinates,
     const CountdownPhysics* countdown_start)
     : countdown_start_{ countdown_start }
     , recorded_node_{ recorded_node.ptr() }

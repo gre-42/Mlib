@@ -72,7 +72,7 @@ public:
         if (checkpoints.empty()) {
             throw std::runtime_error("Received no checkpoints");
         }
-        const auto geographic_mapping = TransformationMatrix<double, double, 3>::identity();
+        const auto geographic_mapping = GeographicMapping::origin();
         std::vector<std::vector<double>> global_checkpoints;
         global_checkpoints.reserve(checkpoints.size());
         for (const auto& c : checkpoints) {

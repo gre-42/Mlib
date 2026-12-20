@@ -1,5 +1,6 @@
 #include "Generate_Racing_Line_Playback.hpp"
 #include <Mlib/Array/Array.hpp>
+#include <Mlib/Geography/Scaled_Web_Mercator.hpp>
 #include <Mlib/Math/Transformation/Transformation_Matrix.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Ground_Bvh.hpp>
 #include <stdexcept>
@@ -16,8 +17,7 @@ static const size_t TIME = 3;
 void Mlib::generate_racing_line_playback(
     const std::string& racing_line_filename,
     const std::string& playback_filename,
-    const TransformationMatrix<double, double, 2>& normalization_matrix,
-    const TransformationMatrix<double, double, 3>& geographic_mapping,
+    const EquirectangularProjection& normalization_matrix,
     const GroundBvh& ground_bvh,
     FileStorageType file_storage_type)
 {
@@ -36,9 +36,10 @@ void Mlib::generate_racing_line_playback(
         if (!ground_bvh.max_height(height, pos)) {
             throw std::runtime_error("Could not find height for point on racing line");
         }
-        auto xpos = geographic_mapping.transform(FixedArray<CompressedScenePos, 3>{pos(0), pos(1), height}.casted<ScenePos>());
-        // *ofstr << xpos << ' ' << row(YANGLE) << ' ' << row(TIME) << ' ' << row(ACCEL) << ' ' << row(BRAKE) << '\n';
-        *ofstr << row(TIME) << ' ' << xpos << " 0 " << row(YANGLE) << " 0\n";
+        auto ll = normalization_matrix.itransform(pos.casted<ScenePos>());
+        auto llz = FixedArray<ScenePos, 3>{ll(0), ll(1), (ScenePos)height};
+        // *ofstr << llz << ' ' << row(YANGLE) << ' ' << row(TIME) << ' ' << row(ACCEL) << ' ' << row(BRAKE) << '\n';
+        *ofstr << row(TIME) << ' ' << llz << " 0 " << row(YANGLE) << " 0\n";
     }
     ofstr->flush();
     if (ofstr->fail()) {

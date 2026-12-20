@@ -11,7 +11,7 @@ using namespace Mlib;
 
 RigidBodyRecorder::RigidBodyRecorder(
     const std::string& filename,
-    const TransformationMatrix<double, double, 3>* geographic_mapping,
+    const GeographicMapping* geographic_mapping,
     const DanglingBaseClassRef<SceneNode>& recorded_node,
     const DanglingBaseClassRef<RigidBodyVehicle>& rb,
     const CountdownPhysics* countdown_start)

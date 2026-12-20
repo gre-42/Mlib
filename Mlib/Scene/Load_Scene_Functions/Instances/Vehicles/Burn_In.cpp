@@ -27,7 +27,6 @@ void BurnIn::execute(const LoadSceneJsonUserFunctionArgs& args) {
 
     StaticWorld world{
         .geographic_mapping = dynamic_world.get_geographic_mapping(),
-        .inverse_geographic_mapping = dynamic_world.get_inverse_geographic_mapping(),
         .gravity = dynamic_world.get_gravity(),
         .wind = dynamic_world.get_wind(),
         .time = std::chrono::steady_clock::time_point()

@@ -8,13 +8,12 @@
 namespace Mlib {
 
 class SceneNode;
-template <class TDir, class TPos, size_t n>
-class TransformationMatrix;
+class GeographicMapping;
 
 struct PrintNodeInfoKeyBinding {
     std::function<DanglingBaseClassPtr<SceneNode>()> dynamic_node;
     ButtonPress button_press;
-    const TransformationMatrix<double, double, 3>* geographic_mapping;
+    const GeographicMapping* geographic_mapping;
     DestructionFunctionsRemovalTokens on_destroy_key_bindings;
 };
 

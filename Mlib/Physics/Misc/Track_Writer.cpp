@@ -7,7 +7,7 @@ using namespace Mlib;
 
 TrackWriter::TrackWriter(
     const std::string& filename,
-    const TransformationMatrix<double, double, 3>* geographic_mapping)
+    const GeographicMapping* geographic_mapping)
     : filename_{ filename }
     , geographic_mapping_{ geographic_mapping }
     , ofstr_{ create_ofstream(filename) }

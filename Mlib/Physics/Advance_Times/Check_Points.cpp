@@ -31,7 +31,7 @@ CheckPoints::CheckPoints(
     std::unique_ptr<ITrackElementSequence>&& sequence,
     size_t nframes,
     size_t nlaps,
-    const TransformationMatrix<double, double, 3>* inverse_geographic_mapping,
+    const GeographicMapping* geographic_mapping,
     std::string asset_id,
     VariableAndHash<std::string> resource_name,
     const ViewableRemoteObject& remote_viewable,
@@ -57,7 +57,7 @@ CheckPoints::CheckPoints(
         std::move(sequence),
         nframes,
         nlaps,
-        inverse_geographic_mapping,
+        geographic_mapping,
         TrackElementInterpolationKey::METERS_TO_START,
         TrackReaderInterpolationMode::NEAREST_NEIGHBOR,
         1 } // ntransformations

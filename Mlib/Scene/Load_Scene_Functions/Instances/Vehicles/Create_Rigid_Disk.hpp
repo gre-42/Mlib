@@ -14,8 +14,7 @@
 namespace Mlib {
 
 struct LoadSceneJsonUserFunctionArgs;
-template <class TDir, class TPos, size_t n>
-class TransformationMatrix;
+class GeographicMapping;
 enum class CollidableMode;
 class RigidBodyVehicle;
 enum class LimitSources;
@@ -31,7 +30,7 @@ struct CreateRigidDiskArgs {
     FixedArray<float, 3> w;
     FixedArray<float, 3> I_rotation;
     LimitSources limit_sources;
-    const TransformationMatrix<double, double, 3>* geographic_coordinates;
+    const GeographicMapping* geographic_coordinates;
     RigidBodyVehicleFlags flags = RigidBodyVehicleFlags::NONE;
     RigidBodyVehicleFlagsLocal flags_local = RigidBodyVehicleFlagsLocal::NONE;
     CompressedScenePos waypoint_dy = (CompressedScenePos)0.f;

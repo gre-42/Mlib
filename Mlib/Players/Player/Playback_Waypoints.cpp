@@ -50,7 +50,7 @@ void PlaybackWaypoints::select_next_waypoint() {
 }
 
 void PlaybackWaypoints::set_waypoints(
-    const TransformationMatrix<double, double, 3>& inverse_geographic_mapping,
+    const GeographicMapping& geographic_mapping,
     const std::string& playback_filename,
     float speedup)
 {
@@ -59,7 +59,7 @@ void PlaybackWaypoints::set_waypoints(
         throw std::runtime_error("Could not open waypoint file for read: \"" + playback_filename + '"');
     }
     while (true) {
-        TrackElement te = TrackElement::from_stream(*ifstr, inverse_geographic_mapping, 1);
+        TrackElement te = TrackElement::from_stream(*ifstr, geographic_mapping, 1);
         if (ifstr->fail()) {
             if (!ifstr->eof()) {
                 throw std::runtime_error("Could not read from file \"" + playback_filename + '"');

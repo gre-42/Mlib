@@ -133,6 +133,10 @@ public:
     AxisAlignedBoundingBox swept(const AxisAlignedBoundingBox& other) {
         return *this + other;
     }
+    void enlarge_by_radius(const TData& radius) {
+        min -= fixed_full<TData, tndim>(radius);
+        max += fixed_full<TData, tndim>(radius);
+    }
     template <class TTDir, class TTPos>
     AxisAlignedBoundingBox<TData, tndim> transformed(
         const TransformationMatrix<TTDir, TTPos, tndim>& transformation_matrix) const
