@@ -48,8 +48,8 @@
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Add_Trees_To_Zonemap.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Apply_Displacement_Map.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Apply_Heightmap_And_Smoothen.hpp>
+#include <Mlib/Osm_Loader/Osm_Map_Resource/Assemble_Osm_Xmls.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Bounding_Info.hpp>
-#include <Mlib/Osm_Loader/Osm_Map_Resource/Bounds_Bvh.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Calculate_Street_Spawn_Points.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Calculate_Terrain_Spawn_Points.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Calculate_Waypoint_Adjacency.hpp>
@@ -81,11 +81,10 @@
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Load_Racing_Line_Bvh.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Node_Height_Binding.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Normal_Direction.hpp>
-#include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Insert.hpp>
+#include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Bounds.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Map_Resource_Helpers.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Resource_Config.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Triangle_Lists.hpp>
-#include <Mlib/Osm_Loader/Osm_Map_Resource/Parse_Osm_Xml.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Project_Nodes_Onto_Ways.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Racing_Line_Bvh.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Region_With_Margin.hpp>
@@ -99,10 +98,8 @@
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Street_Way_Point.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Styled_Road.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Terrain_Way_Points.hpp>
-#include <Mlib/Osm_Loader/Osm_Map_Resource/Transform_Osm_Nodes.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Triangulate_Terrain_Or_Ceilings.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Triangulate_Water.hpp>
-#include <Mlib/Osm_Loader/Osm_Map_Resource/Truncate_Out_Of_Bounds.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Vertex_Height_Binding.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Water_Type.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Way_Bvh.hpp>
@@ -172,76 +169,10 @@ OsmMapResource::OsmMapResource(
 
     FunctionGuard fg{ "OSM map resource" };
 
-    fg.update("Parse OSM XML");
-    {
-        BoundsBvh bounds_bvh;
-        auto oobb = config.truncate_out_of_bounds
-            ? NodeOutOfBoundsBehavior::IGNORE
-            : NodeOutOfBoundsBehavior::THROW;
-        for (const auto& [i, layer] : enumerate(config.filenames)) {
-            NodesAndWays layer_naws;
-            OsmBounds layer_bounds{ config.scale };
-            parse_osm_xml(
-                layer,
-                layer_bounds,
-                layer_naws.geo_nodes,
-                layer_naws.ways,
-                layer_naws.relations,
-                oobb,
-                LayerRole::GLOBAL,
-                std::format("l{}_", i));
-            auto old_bounds_empty = osm_bounds.empty();
-            auto old_aabb = osm_bounds.lat_lon_aabb();
-            osm_bounds.extend(layer_bounds.lat_lon_aabb());
-            if (!layer_naws.geo_nodes.empty()) {
-                if (!old_bounds_empty && !(old_aabb == osm_bounds.lat_lon_aabb())) {
-                    throw std::runtime_error("OSM bounds extended, but nodes were already added");
-                }
-                if (config.truncate_out_of_bounds && !layer_bounds.empty()) {
-                    truncate_geo_out_of_bounds(layer_naws, layer_bounds.lat_lon_aabb());
-                }
-            }
-            if (config.truncate_out_of_bounds && !layer_bounds.empty() && !layer_naws.geo_nodes.empty()) {
-                bounds_bvh.insert(TransformationMatrix<double, double, 2>::identity(), layer_bounds.meters_aabb(), config.truncation_margin);
-            }
-            transform_osm_nodes(layer_naws, osm_bounds.normalization_matrix());
-            naws.merge(layer_naws);
-        }
-        for (const auto& [i, insert] : enumerate(config.insert)) {
-            NodesAndWays inserted_naws;
-            OsmBounds inserted_bounds{ config.scale };
-            parse_osm_xml(
-                insert.osm.local_path(),
-                inserted_bounds,
-                inserted_naws.geo_nodes,
-                inserted_naws.ways,
-                inserted_naws.relations,
-                oobb,
-                LayerRole::REGION,
-                std::format("i{}_", i));
-            if (inserted_bounds.empty()) {
-                throw std::runtime_error(std::format("Inserted OSM has no bounds: \"{}\"", insert.osm.string()));
-            }
-            if (config.truncate_out_of_bounds) {
-                truncate_geo_out_of_bounds(inserted_naws, inserted_bounds.lat_lon_aabb());
-            }
-            std::erase_if(
-                inserted_naws.ways,
-                [](const auto& way){ return way.second.tags.contains("name", "map-outer-contour"); });
-            transform_osm_nodes(inserted_naws, insert.transform * inserted_bounds.normalization_matrix());
-            if (config.truncate_out_of_bounds) {
-                truncate_meters_out_of_bounds(inserted_naws, bounds_bvh);
-                bounds_bvh.insert(insert.transform, inserted_bounds.meters_aabb(), config.truncation_margin);
-            }
-            naws.merge(inserted_naws);
-        }
-    }
+    fg.update("Assemble OSM XMLs");
+    assemble_osm_xmls(config, osm_bounds, naws);
     normalization_matrix_ = osm_bounds.normalization_matrix();
     triangulation_normalization_matrix_ = normalization_matrix_.pre_scaled(config.triangulation_scale);
-
-    if (config.truncate_out_of_bounds) {
-        truncate_meters_out_of_bounds(naws, osm_bounds.meters_aabb().casted<CompressedScenePos>());
-    }
 
     fg.update("Smoothen ways");
     naws = smoothen_ways(naws, config);
