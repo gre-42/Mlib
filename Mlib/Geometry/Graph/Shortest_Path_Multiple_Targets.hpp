@@ -1,10 +1,10 @@
 #pragma once
 #include <Mlib/Geometry/Graph/Points_And_Adjacency.hpp>
-#include <vector>
-#include <queue>
-#include <limits>
-#include <utility>
 #include <cassert>
+#include <limits>
+#include <queue>
+#include <utility>
+#include <vector>
 
 namespace Mlib {
 

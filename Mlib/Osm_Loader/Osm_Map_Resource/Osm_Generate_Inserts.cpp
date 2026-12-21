@@ -56,6 +56,8 @@ void Mlib::osm_generate_inserts(
     }
     std::list<OsmInsert> inserts;
     FastUniformIntRandomNumberGenerator<size_t> yangle_rng{1282, 0, generate_inserts.rotations.size() - 1};
+    FastUniformRandomNumberGenerator<double> x_rng{1743, -(double)generate_inserts.translation_noise(0), (double)generate_inserts.translation_noise(0)};
+    FastUniformRandomNumberGenerator<double> y_rng{1343, -(double)generate_inserts.translation_noise(1), (double)generate_inserts.translation_noise(1)};
     FastUniformIntRandomNumberGenerator<uint32_t> map_rng{9375, 0, integral_cast<uint32_t>(generate_inserts.maps.size() - 1)};
     for (CompressedScenePos x = generate_inserts.domain.min(0); x < generate_inserts.domain.max(0); x += generate_inserts.cell_size(0)) {
         for (CompressedScenePos y = generate_inserts.domain.min(1); y < generate_inserts.domain.max(1); y += generate_inserts.cell_size(1)) {
@@ -63,7 +65,7 @@ void Mlib::osm_generate_inserts(
             const auto& map = generate_inserts.maps.at(map_id);
             auto yangle = generate_inserts.rotations[yangle_rng()] * (double)degrees;
             auto R = fixed_rotation_2d(yangle);
-            auto trafo = TransformationMatrix<double, double, 2>{R, FixedArray<double, 2>{funpack(x), funpack(y)}};
+            auto trafo = TransformationMatrix<double, double, 2>{R, FixedArray<double, 2>{funpack(x) + x_rng(), funpack(y) + y_rng()}};
             inserts.emplace_back(map.osm, map.style, trafo);
         }
     }
