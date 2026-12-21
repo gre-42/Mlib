@@ -130,6 +130,12 @@ void Spawner::respawn_all_players() {
     }
     std::set<const SpawnPoint*> occupied_spawn_points;
     for (const auto& [name, spawner] : vehicle_spawners_.spawners()) {
+        if (spawner->wants_to_idle(SpawnTrigger::TEAM_DEATHMATCH)) {
+            continue;
+        }
+        if (!spawner->dependencies_are_met()) {
+            continue;
+        }
         auto shuffled_spawn_pts = shuffled_spawn_points();
         for (const auto& sp : shuffled_spawn_pts) {
             if (!spawn_point_matches_spawner(*sp, *spawner, occupied_spawn_points)) {
