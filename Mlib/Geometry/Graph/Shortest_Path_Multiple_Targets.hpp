@@ -1,6 +1,10 @@
 #pragma once
 #include <Mlib/Geometry/Graph/Points_And_Adjacency.hpp>
-#include <algorithm>
+#include <vector>
+#include <queue>
+#include <limits>
+#include <utility>
+#include <cassert>
 
 namespace Mlib {
 
@@ -12,31 +16,42 @@ void shortest_path_multiple_targets(
     std::vector<typename TPoint::value_type>& total_distances)
 {
     using TData = typename TPoint::value_type;
-    predecessors = std::vector<size_t>(points_and_adjacency.points.size(), SIZE_MAX);
-    total_distances = std::vector<TData>(points_and_adjacency.points.size(), std::numeric_limits<TData>::max());
-    for (size_t i : targets) {
-        total_distances[i] = (TData)0.f;
+    using NodeDist = std::pair<TData, size_t>;
+    
+    const size_t num_nodes = points_and_adjacency.points.size();
+    const TData inf = std::numeric_limits<TData>::max();
+
+    predecessors.assign(num_nodes, SIZE_MAX);
+    total_distances.assign(num_nodes, inf);
+
+    std::priority_queue<NodeDist, std::vector<NodeDist>, std::greater<NodeDist>> pq;
+
+    for (size_t target : targets) {
+        if (target < num_nodes && total_distances[target] > static_cast<TData>(0.f)) {
+            total_distances[target] = static_cast<TData>(0.f);
+            pq.emplace(static_cast<TData>(0.f), target);
+        }
     }
-    std::vector<size_t> active_nodes;
-    active_nodes.reserve(points_and_adjacency.points.size());
-    for (size_t i = 0; i < points_and_adjacency.points.size(); ++i) {
-        active_nodes.push_back(i);
-    }
-    auto cmp = [&total_distances](size_t a, size_t b){return total_distances[a] > total_distances[b];};
-    while (!active_nodes.empty()) {
-        std::make_heap(active_nodes.begin(), active_nodes.end(), cmp);
-        std::pop_heap(active_nodes.begin(), active_nodes.end(), cmp);
-        size_t i = active_nodes.back();
-        active_nodes.pop_back();
-        const auto& column = points_and_adjacency.adjacency.column(i);
-        for (auto n : active_nodes) {
-            auto it = column.find(n);
-            if (it != column.end()) {
-                auto dist_i = total_distances[i] + it->second;
-                if (dist_i < total_distances[n]) {
-                    total_distances[n] = dist_i;
-                    predecessors[n] = i;
-                }
+
+    while (!pq.empty()) {
+        const auto [dist_i, i] = pq.top();
+        pq.pop();
+
+        // Skip outdated entry
+        if (dist_i > total_distances[i]) {
+            continue;
+        }
+
+        // column(i) is a std::map<size_t, TData> with incoming nodes (neighbor -> i)
+        const auto& incoming_edges = points_and_adjacency.adjacency.column(i);
+        for (const auto& [neighbor, weight] : incoming_edges) {
+            assert(weight >= static_cast<TData>(0.f) && "Dijkstra requires non-negative edge weights");
+            
+            const TData new_dist = dist_i + weight;
+            if (new_dist < total_distances[neighbor]) {
+                total_distances[neighbor] = new_dist;
+                predecessors[neighbor] = i;
+                pq.emplace(new_dist, neighbor);
             }
         }
     }

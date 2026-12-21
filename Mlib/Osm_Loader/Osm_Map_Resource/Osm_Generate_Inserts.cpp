@@ -45,11 +45,14 @@ void Mlib::osm_generate_inserts(
     OsmResourceConfig& config,
     const OsmGenerateInserts& generate_inserts)
 {
+    if (generate_inserts.maps.empty()) {
+        return;
+    }
     if (generate_inserts.rotations.empty()) {
         throw std::runtime_error("No OSM rotations given");
     }
-    if (generate_inserts.maps.empty()) {
-        return;
+    if (any(generate_inserts.cell_size <= (CompressedScenePos)0.f)) {
+        throw std::runtime_error("Cell size must be positive");
     }
     std::list<OsmInsert> inserts;
     FastUniformIntRandomNumberGenerator<size_t> yangle_rng{1282, 0, generate_inserts.rotations.size() - 1};
@@ -64,4 +67,5 @@ void Mlib::osm_generate_inserts(
             inserts.emplace_back(map.osm, map.style, trafo);
         }
     }
+    config.insert.insert(config.insert.end(), inserts.begin(), inserts.end());
 }
