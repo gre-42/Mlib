@@ -43,30 +43,32 @@ void Mlib::from_json(const nlohmann::json& j, OsmGenerateInserts& inserts) {
 
 void Mlib::osm_generate_inserts(
     OsmResourceConfig& config,
-    const OsmGenerateInserts& generate_inserts)
+    const std::vector<OsmGenerateInserts>& generate_inserts)
 {
-    if (generate_inserts.maps.empty()) {
-        return;
-    }
-    if (generate_inserts.rotations.empty()) {
-        throw std::runtime_error("No OSM rotations given");
-    }
-    if (any(generate_inserts.cell_size <= (CompressedScenePos)0.f)) {
-        throw std::runtime_error("Cell size must be positive");
-    }
     std::list<OsmInsert> inserts;
-    FastUniformIntRandomNumberGenerator<size_t> yangle_rng{1282, 0, generate_inserts.rotations.size() - 1};
-    FastUniformRandomNumberGenerator<double> x_rng{1743, -(double)generate_inserts.translation_noise(0), (double)generate_inserts.translation_noise(0)};
-    FastUniformRandomNumberGenerator<double> y_rng{1343, -(double)generate_inserts.translation_noise(1), (double)generate_inserts.translation_noise(1)};
-    FastUniformIntRandomNumberGenerator<uint32_t> map_rng{9375, 0, integral_cast<uint32_t>(generate_inserts.maps.size() - 1)};
-    for (CompressedScenePos x = generate_inserts.domain.min(0); x < generate_inserts.domain.max(0); x += generate_inserts.cell_size(0)) {
-        for (CompressedScenePos y = generate_inserts.domain.min(1); y < generate_inserts.domain.max(1); y += generate_inserts.cell_size(1)) {
-            auto map_id = map_rng();
-            const auto& map = generate_inserts.maps.at(map_id);
-            auto yangle = generate_inserts.rotations[yangle_rng()] * (double)degrees;
-            auto R = fixed_rotation_2d(yangle);
-            auto trafo = TransformationMatrix<double, double, 2>{R, FixedArray<double, 2>{funpack(x) + x_rng(), funpack(y) + y_rng()}};
-            inserts.emplace_back(map.osm, map.style, trafo);
+    for (const auto& gi : generate_inserts) {
+        if (gi.maps.empty()) {
+            continue;
+        }
+        if (gi.rotations.empty()) {
+            throw std::runtime_error("No OSM rotations given");
+        }
+        if (any(gi.cell_size <= (CompressedScenePos)0.f)) {
+            throw std::runtime_error("Cell size must be positive");
+        }
+        FastUniformIntRandomNumberGenerator<size_t> yangle_rng{1282, 0, gi.rotations.size() - 1};
+        FastUniformRandomNumberGenerator<double> x_rng{1743, -(double)gi.translation_noise(0), (double)gi.translation_noise(0)};
+        FastUniformRandomNumberGenerator<double> y_rng{1343, -(double)gi.translation_noise(1), (double)gi.translation_noise(1)};
+        FastUniformIntRandomNumberGenerator<uint32_t> map_rng{9375, 0, integral_cast<uint32_t>(gi.maps.size() - 1)};
+        for (CompressedScenePos x = gi.domain.min(0); x < gi.domain.max(0); x += gi.cell_size(0)) {
+            for (CompressedScenePos y = gi.domain.min(1); y < gi.domain.max(1); y += gi.cell_size(1)) {
+                auto map_id = map_rng();
+                const auto& map = gi.maps.at(map_id);
+                auto yangle = gi.rotations[yangle_rng()] * (double)degrees;
+                auto R = fixed_rotation_2d(yangle);
+                auto trafo = TransformationMatrix<double, double, 2>{R, FixedArray<double, 2>{funpack(x) + x_rng(), funpack(y) + y_rng()}};
+                inserts.emplace_back(map.osm, map.style, trafo);
+            }
         }
     }
     config.insert.insert(config.insert.end(), inserts.begin(), inserts.end());

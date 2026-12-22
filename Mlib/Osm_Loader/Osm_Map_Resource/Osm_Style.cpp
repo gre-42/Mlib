@@ -7,11 +7,13 @@ using namespace Mlib;
 
 namespace KnownArgs {
 BEGIN_ARGUMENT_LIST;
+DECLARE_ARGUMENT(smoothen_ways);
 DECLARE_ARGUMENT(default_terrain_type);
 }
 
 void Mlib::from_json(const nlohmann::json& j, OsmStyle& osm_style) {
     JsonView jv{j};
     jv.validate(KnownArgs::options);
+    osm_style.smoothen_ways = jv.try_at<bool>(KnownArgs::smoothen_ways);
     osm_style.default_terrain_type = jv.at<TerrainType>(KnownArgs::default_terrain_type);
 }

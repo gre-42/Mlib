@@ -29,6 +29,6 @@ void from_json(const nlohmann::json& j, OsmGenerateInsertsMap& map);
 
 void osm_generate_inserts(
     OsmResourceConfig& config,
-    const OsmGenerateInserts& generate_inserts);
+    const std::vector<OsmGenerateInserts>& generate_inserts);
 
 }

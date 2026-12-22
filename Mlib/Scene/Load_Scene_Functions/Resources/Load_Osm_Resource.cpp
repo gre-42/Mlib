@@ -1116,7 +1116,7 @@ static void load_osm_resource(const LoadSceneJsonUserFunctionArgs& args) {
             config.max_imposter_texture_size = args.arguments.at<uint32_t>(KnownArgs::max_imposter_texture_size);
         }
         if (args.arguments.contains_non_null(KnownArgs::generate_inserts)) {
-            osm_generate_inserts(config, args.arguments.at<OsmGenerateInserts>(KnownArgs::generate_inserts));
+            osm_generate_inserts(config, args.arguments.at<std::vector<OsmGenerateInserts>>(KnownArgs::generate_inserts));
         }
     }
     if (resource_name->empty()) {

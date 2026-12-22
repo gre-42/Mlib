@@ -6,6 +6,7 @@
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Insert.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Resource_Config.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Parse_Osm_Xml.hpp>
+#include <Mlib/Osm_Loader/Osm_Map_Resource/Set_Smoothen_Ways.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Transform_Osm_Nodes.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Truncate_Out_Of_Bounds.hpp>
 
@@ -47,7 +48,7 @@ void Mlib::assemble_osm_xmls(
                 bounds_bvh.insert(
                     TransformationMatrix<double, double, 2>::identity(),
                     layer_bounds.global_meters_aabb(osm_bounds.normalization_matrix()),
-                    OsmStyle{config.default_terrain_type});
+                    OsmStyle{std::nullopt, config.default_terrain_type});
             }
             transform_osm_nodes(layer_naws, TransformationMatrix<double, double, 2>::identity(), osm_bounds.normalization_matrix());
             naws.merge(layer_naws);
@@ -77,6 +78,9 @@ void Mlib::assemble_osm_xmls(
             if (config.truncate_out_of_bounds) {
                 truncate_meters_out_of_bounds(inserted_naws, bounds_bvh);
                 bounds_bvh.insert(insert.transform, inserted_bounds.local_meters_aabb(), insert.style);
+            }
+            if (insert.style.smoothen_ways.has_value()) {
+                set_smoothen_ways(inserted_naws, *insert.style.smoothen_ways);
             }
             naws.merge(inserted_naws);
         }
