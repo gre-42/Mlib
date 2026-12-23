@@ -6,6 +6,7 @@
 #include <Mlib/Os/Preload.hpp>
 #include <Mlib/Os/Threads/Thread_Top.hpp>
 #include <Mlib/Os/Weakly_Canonical_Preserve_Symlinks.hpp>
+#include <cmath>
 #include <filesystem>
 #include <fstream>
 #include <future>
