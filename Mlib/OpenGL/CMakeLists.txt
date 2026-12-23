@@ -103,6 +103,7 @@ else()
 
     target_link_libraries(MlibOpenGL
         PUBLIC
+            MlibGeography
             MlibJson
             MlibProctree
             MlibResourceContext
