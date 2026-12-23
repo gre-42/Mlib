@@ -7,6 +7,7 @@
 #include <Mlib/Os/Weakly_Canonical_Preserve_Symlinks.hpp>
 #include <filesystem>
 #include <fstream>
+#include <future>
 #include <map>
 #include <mutex>
 #include <sstream>
@@ -623,7 +624,7 @@ std::vector<std::byte> Mlib::read_file_bytes(const Utf8Path& filename, FileStora
             try {
                 return read_all_vector(*f, "file", IoVerbosity::SILENT);
             } catch (const std::runtime_error& e) {
-                throw std::runtime_error(std::format("Could not read from file: \"{}\": {}", filename, e.what()));
+                throw std::runtime_error(std::format("Could not read from file: \"{}\": {}", filename.string(), e.what()));
             }
         }
     }
@@ -636,7 +637,7 @@ std::vector<std::byte> Mlib::read_file_bytes(const Utf8Path& filename, FileStora
         }
     }
 
-    throw std::runtime_error(std::format("Could not open file for read: \"{}\"", filename));
+    throw std::runtime_error(std::format("Could not open file for read: \"{}\"", filename.string()));
 }
 
 std::unique_ptr<std::ostream> Mlib::create_ofstream(
