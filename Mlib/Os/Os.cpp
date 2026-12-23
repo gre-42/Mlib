@@ -1,6 +1,6 @@
 #include "Os.hpp"
 #include <Mlib/AGameHelper/Emscripten/AAnimation_Frame_Worker.hpp>
-#include <Mlib/Memory/Destruction_Guards.hpp>
+#include <Mlib/Memory/Destruction_Guard.hpp>
 #include <Mlib/Os/Io/Binary.hpp>
 #include <Mlib/Os/Preload.hpp>
 #include <Mlib/Os/Threads/Thread_Top.hpp>
@@ -526,14 +526,19 @@ bool fetch_from_remote(const std::string& url, std::vector<std::byte>& out_data,
     std::strcpy(attr.requestMethod, head_only ? "HEAD" : "GET");
     attr.attributes = EMSCRIPTEN_FETCH_LOAD_TO_MEMORY | EMSCRIPTEN_FETCH_SYNCHRONOUS;
 
+    std::optional<FunctionGuard> fg;
     if (!head_only) {
-        FunctionGuard fg{ "Fetch from remote" };
-        attr.onprogress = [&fg](emscripten_fetch_t* fetch) {
-            if (fetch->totalBytes > 0) {
-                int percent = static_cast<int>((fetch->dataOffset * 100) / fetch->totalBytes);
-                fg.update(std::format("Download [{}]: {}%", fetch->url, percent));
-            } else {
-                fg.update(std::format("Download [{}]: {} bytes", fetch->url, fetch->dataOffset));
+        fg.emplace("Fetch from remote");
+        attr.userData = &fg;
+        attr.onprogress = [](emscripten_fetch_t* fetch) {
+            auto* guard = static_cast<std::optional<FunctionGuard>*>(fetch->userData);
+            if (guard && *guard) {
+                if (fetch->totalBytes > 0) {
+                    int percent = static_cast<int>((fetch->dataOffset * 100) / fetch->totalBytes);
+                    (*guard)->update(std::format("Download [{}]: {}%", fetch->url, percent));
+                } else {
+                    (*guard)->update(std::format("Download [{}]: {} bytes", fetch->url, fetch->dataOffset));
+                }
             }
         };
     }
