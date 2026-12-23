@@ -1176,15 +1176,15 @@ static void load_osm_resource(const LoadSceneJsonUserFunctionArgs& args) {
             scene_node_resources,
             config,
             *resource_name,
-            FileStorageType::CACHE);
+            FileStorageDestinationType::CACHE);
         if (enable_cache) {
-            osm_map_resource->save_to_file(cache_filename, FileStorageType::CACHE);
+            osm_map_resource->save_to_file(cache_filename, FileStorageDestinationType::CACHE);
             if (old_cache_file_version != CACHE_FILE_VERSION) {
                 std::scoped_lock lock{cache_file_mutex};
                 auto ofstr = create_ofstream(
                     cache_version_filename,
                     std::ios::out,
-                    FileStorageType::CACHE);
+                    FileStorageDestinationType::CACHE);
                 if (ofstr->fail()) {
                     throw std::runtime_error("Could not open cache version file \"" + cache_version_filename + "\" for writing");
                 }

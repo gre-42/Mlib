@@ -14,12 +14,11 @@
  * limitations under the License.
  */
 #pragma once
-#include <vector>
-#include <string>
-#include <GLES3/gl32.h>
-
 #include "JNIHelper.h"
 #include "vecmath.h"
+#include <GLES3/gl32.h>
+#include <string>
+#include <vector>
 
 namespace ndk_helper {
 

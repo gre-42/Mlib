@@ -48,7 +48,7 @@ class GroundBvh;
 class ColoredVertexArrayResource;
 class StreetBvh3d;
 enum class JoinedWayPointSandbox;
-enum class FileStorageType;
+enum class FileStorageDestinationType;
 
 class OsmMapResource: public ISceneNodeResource {
 public:
@@ -56,7 +56,7 @@ public:
         SceneNodeResources& scene_node_resources,
         const OsmResourceConfig& config,
         const std::string& debug_prefix,
-        FileStorageType file_storage_type);
+        FileStorageDestinationType file_storage_type);
     OsmMapResource(
         SceneNodeResources& scene_node_resources,
         const std::string& level_filename,
@@ -119,7 +119,7 @@ public:
         archive(tl_mud_path_visuals_);
         archive(terrain_styles_);
     }
-    void save_to_file(const std::string& filename, FileStorageType file_storage_type) const;
+    void save_to_file(const std::string& filename, FileStorageDestinationType file_storage_type) const;
     void save_bad_triangles_to_obj_file(const std::string& filename) const;
 private:
     void print_waypoints_if_requested(const std::string& debug_prefix) const;

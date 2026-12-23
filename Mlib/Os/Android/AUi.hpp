@@ -22,11 +22,16 @@ public:
         const std::string& message);
     static std::unique_ptr<std::istream> OpenFile(
         const Utf8Path& filename,
-        std::ios_base::openmode mode);
-    static std::vector<std::byte> ReadFile(const Utf8Path& filename);
-    static bool PathExists(const Utf8Path& path);
+        std::ios_base::openmode mode,
+        FileStorageSourceTypes storage_types);
+    static std::vector<std::byte> ReadFile(
+        const Utf8Path& filename,
+        FileStorageSourceTypes storage_types);
+    static bool PathExists(
+        const Utf8Path& path,
+        FileStorageSourceTypes storage_types);
     static ndk_helper::DirectoryIterator ListDir(const Utf8Path& dirname);
-    static std::string GetFilesDir(ndk_helper::StorageType storage_type);
+    static std::string GetFilesDir(FileStorageDestinationType storage_type);
     static std::string GetFlavor();
     static void SetRequestedScreenOrientation(ScreenOrientation orientation);
     static void RequestReadExternalStoragePermission();

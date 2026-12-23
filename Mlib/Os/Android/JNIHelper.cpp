@@ -1,22 +1,22 @@
-// Copyright 2013 The Android Open Source Project
-//
-// Licensed under the Apache License, Version 2.0 (the "License");
-// you may not use this file except in compliance with the License.
-// You may obtain a copy of the License at
-//
-//      http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing, software
-// distributed under the License is distributed on an "AS IS" BASIS,
-// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-// See the License for the specific language governing permissions and
-// limitations under the License.
-
+/* Copyright 2013 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 #include "JNIHelper.h"
-#include <Mlib/Memory/Integral_Cast.hpp>
-#include <Mlib/Os/Threads/Thread_Local.hpp>
-#include <Mlib/Os/Io/Binary.hpp>
 #include <Mlib/Memory/Destruction_Guard.hpp>
+#include <Mlib/Memory/Integral_Cast.hpp>
+#include <Mlib/Os/Io/Binary.hpp>
+#include <Mlib/Os/Threads/Thread_Local.hpp>
 #include <cstring>
 #include <filesystem>
 #include <fstream>
@@ -34,6 +34,11 @@ inline size_t stream_off_cast(std::streamoff source) {
     }
     return (size_t)source;
 }
+
+static const Mlib::FileStorageDestinationType DESTINATION_FILE_STORAGES[] = {
+  Mlib::FileStorageDestinationType::EXTERNAL,
+  Mlib::FileStorageDestinationType::CACHE
+};
 
 namespace fs = std::filesystem;
 
@@ -64,14 +69,14 @@ JNIHelper::JNIHelper() : activity_(nullptr) {}
 JNIHelper::~JNIHelper() = default;
 
 void JNIHelper::Destroy() {
-    // Lock mutex
-    std::scoped_lock lock{mutex_};
-    {
-        JNIEnv *env = AttachCurrentThread();
-        env->DeleteGlobalRef(jni_helper_java_ref_);
-        env->DeleteGlobalRef(jni_helper_java_class_);
-    }
-    DetachCurrentThreadIfNecessary();
+  // Lock mutex
+  std::scoped_lock lock{mutex_};
+  {
+    JNIEnv *env = AttachCurrentThread();
+    env->DeleteGlobalRef(jni_helper_java_ref_);
+    env->DeleteGlobalRef(jni_helper_java_class_);
+  }
+  DetachCurrentThreadIfNecessary();
 }
 
 //---------------------------------------------------------------------------
@@ -155,7 +160,7 @@ static size_t AssetNameStart(const char* path) {
 //---------------------------------------------------------------------------
 std::vector<std::byte> JNIHelper::ReadFile(
   const char* fileName,
-  StorageType storage_types)
+  Mlib::FileStorageSourceTypes storage_types)
 {
   if (activity_ == nullptr) {
     Mlib::verbose_abort(
@@ -163,7 +168,7 @@ std::vector<std::byte> JNIHelper::ReadFile(
         "helper");
   }
 
-  for (const auto candidateFileStorage : FILE_STORAGES) {
+  for (const auto candidateFileStorage : DESTINATION_FILE_STORAGES) {
     if (any(storage_types & candidateFileStorage)) {
       // First, try reading from externalFileDir;
       std::string s = GetFilesDir(candidateFileStorage);
@@ -179,7 +184,7 @@ std::vector<std::byte> JNIHelper::ReadFile(
       }
     }
   }
-  if (any(storage_types & StorageType::RESOURCES)) {
+  if (any(storage_types & Mlib::FileStorageSourceTypes::RESOURCES)) {
     // Fallback to assetManager
     size_t start = AssetNameStart(fileName);
     AAssetManager* assetManager = activity_->assetManager;
@@ -205,15 +210,16 @@ std::vector<std::byte> JNIHelper::ReadFile(
 // fileExists
 //---------------------------------------------------------------------------
 bool JNIHelper::PathExists(
-    const char* fileName,
-    StorageType storage_types) {
+  const char* fileName,
+  Mlib::FileStorageSourceTypes storage_types)
+{
   if (activity_ == nullptr) {
     Mlib::verbose_abort(
         "JNIHelper has not been initialized. Call init() to initialize the "
         "helper");
   }
 
-  for (const auto candidateFileStorage : FILE_STORAGES) {
+  for (const auto candidateFileStorage : DESTINATION_FILE_STORAGES) {
     if (any(storage_types & candidateFileStorage)) {
       // First, try reading from externalFileDir;
       std::string s = GetFilesDir(candidateFileStorage);
@@ -226,7 +232,7 @@ bool JNIHelper::PathExists(
       }
     }
   }
-  if (any(storage_types & StorageType::RESOURCES)) {
+  if (any(storage_types & Mlib::FileStorageSourceTypes::RESOURCES)) {
     // Fallback to assetManager
     size_t start = AssetNameStart(fileName);
     AAssetManager *assetManager = activity_->assetManager;
@@ -246,6 +252,13 @@ bool JNIHelper::PathExists(
     }
   }
   return false;
+}
+
+bool JNIHelper::PathExists(
+  const char* file_name,
+  Mlib::FileStorageDestinationType storage_type)
+{
+  return PathExists(file_name, (Mlib::FileStorageSourceTypes)storage_type);
 }
 
 DirectoryEntry::DirectoryEntry(
@@ -285,7 +298,7 @@ DirectoryIterator::DirectoryIterator(
   asset_dir_{ AAssetManager_openDir(mgr, dir_name + AssetNameStart(dir_name)), AAssetDir_close },
   current_asset_filename_{ AAssetDir_getNextFileName(asset_dir_.get()) }
 {
-  for (const auto candidateFileStorage : FILE_STORAGES) {
+  for (const auto candidateFileStorage : DESTINATION_FILE_STORAGES) {
     if (JNIHelper::GetInstance()->PathExists(dir_name, candidateFileStorage)) {
       std::string s = JNIHelper::GetInstance()->GetFilesDir(candidateFileStorage);
       if (dir_name[0] != '/') {
@@ -310,10 +323,10 @@ DirectoryIterator::DirectoryIterator(
     filesystem_directory_iterators_it_ = filesystem_directory_iterators_.end();
   }
   auto dirs_file = fs::path{dir_name} / "directories.txt";
-  if (JNIHelper::GetInstance()->PathExists(dirs_file.c_str(), StorageType::RESOURCES)) {
+  if (JNIHelper::GetInstance()->PathExists(dirs_file.c_str(), Mlib::FileStorageSourceTypes::RESOURCES)) {
     std::vector<std::byte> buffer = JNIHelper::GetInstance()->ReadFile(
-        dirs_file.c_str(),
-        StorageType::RESOURCES);
+      dirs_file.c_str(),
+      Mlib::FileStorageSourceTypes::RESOURCES);
     std::istringstream isstr{std::string((char *) buffer.data(), buffer.size())};
     std::string line;
     while (std::getline(isstr, line)) {
@@ -375,7 +388,9 @@ DirectoryEntry DirectoryIterator::operator *() const {
     if (ec) {
         throw std::runtime_error("Could not check if path \"" + filesystem_directory_iterator_->path().string() + "\" is a directory. " + ec.message());
     }
-    return {Mlib::Utf8Path::from_path(fs::relative(*filesystem_directory_iterator_, JNIHelper::GetInstance()->GetFilesDir(filesystem_directory_iterators_it_->second))), is_directory};
+    return {Mlib::Utf8Path::from_path(fs::relative(
+      *filesystem_directory_iterator_,
+      JNIHelper::GetInstance()->GetFilesDir(filesystem_directory_iterators_it_->second))), is_directory};
   } else if (current_asset_filename_ != nullptr) {
     return {Mlib::Utf8Path{dir_name_} / current_asset_filename_, false};
   } else {
@@ -393,11 +408,11 @@ bool DirectoryIterator::subdir_iterator_not_at_end() const {
   return !subdirs_.empty() && (subdir_it_ != subdirs_.end());
 }
 
-std::string JNIHelper::GetFilesDir(StorageType fileStorageType) {
+std::string JNIHelper::GetFilesDir(Mlib::FileStorageDestinationType storage_type) {
   if (activity_ == nullptr) {
     Mlib::verbose_abort(
-        "JNIHelper has not been initialized. Call init() to initialize the "
-        "helper");
+    "JNIHelper has not been initialized. Call init() to initialize the "
+    "helper");
   }
 
   // Lock mutex
@@ -409,7 +424,7 @@ std::string JNIHelper::GetFilesDir(StorageType fileStorageType) {
   // First, try reading from externalFileDir;
   JNIEnv* env = AttachCurrentThread();
 
-  jstring strPath = GetFilesDirJString(env, fileStorageType);
+  jstring strPath = GetFilesDirJString(env, storage_type);
   const char* path = env->GetStringUTFChars(strPath, nullptr);
   if (!path) {
     Mlib::verbose_abort("Could not get external files dir UTF chars");
@@ -546,7 +561,7 @@ jclass JNIHelper::RetrieveClass(JNIEnv* jni, const char* class_name) {
   return class_retrieved;
 }
 
-jstring JNIHelper::GetFilesDirJString(JNIEnv* env, StorageType storageType) {
+jstring JNIHelper::GetFilesDirJString(JNIEnv* env, Mlib::FileStorageDestinationType storage_type) {
   if (activity_ == nullptr) {
     Mlib::verbose_abort(
         "JNIHelper has not been initialized. Call init() to initialize the "
@@ -556,29 +571,35 @@ jstring JNIHelper::GetFilesDirJString(JNIEnv* env, StorageType storageType) {
   // Invoking getExternalFilesDir() java API
   jclass cls_Env = env->FindClass(NATIVEACTIVITY_CLASS_NAME);
   jobject obj_File;
-  if (storageType == StorageType::EXTERNAL) {
-    jmethodID mid = env->GetMethodID(cls_Env, "getExternalFilesDir",
-                                     "(Ljava/lang/String;)Ljava/io/File;");
-    if (mid == nullptr) {
-      Mlib::verbose_abort("Could not get \"getExternalFilesDir\" method ID");
+  [&](){
+    switch (storage_type) {
+      case Mlib::FileStorageDestinationType::EXTERNAL: {
+        jmethodID mid = env->GetMethodID(cls_Env, "getExternalFilesDir",
+                                        "(Ljava/lang/String;)Ljava/io/File;");
+        if (mid == nullptr) {
+          Mlib::verbose_abort("Could not get \"getExternalFilesDir\" method ID");
+        }
+        obj_File = env->CallObjectMethod(activity_->clazz, mid, nullptr);
+        if (obj_File == nullptr) {
+          Mlib::verbose_abort("Could not call \"getExternalFilesDir\" method");
+        }
+        return;
+      }
+      case Mlib::FileStorageDestinationType::CACHE: {
+        jmethodID mid = env->GetMethodID(cls_Env, "getCacheDir",
+                                        "()Ljava/io/File;");
+        if (mid == nullptr) {
+          Mlib::verbose_abort("Could not get \"getCacheDir\" method ID");
+        }
+        obj_File = env->CallObjectMethod(activity_->clazz, mid);
+        if (obj_File == nullptr) {
+          Mlib::verbose_abort("Could not call \"getCacheDir\" method");
+        }
+        return;
+      }
     }
-    obj_File = env->CallObjectMethod(activity_->clazz, mid, nullptr);
-    if (obj_File == nullptr) {
-      Mlib::verbose_abort("Could not call \"getExternalFilesDir\" method");
-    }
-  } else if (storageType == StorageType::CACHE) {
-    jmethodID mid = env->GetMethodID(cls_Env, "getCacheDir",
-                                     "()Ljava/io/File;");
-    if (mid == nullptr) {
-      Mlib::verbose_abort("Could not get \"getCacheDir\" method ID");
-    }
-    obj_File = env->CallObjectMethod(activity_->clazz, mid);
-    if (obj_File == nullptr) {
-      Mlib::verbose_abort("Could not call \"getCacheDir\" method");
-    }
-  } else {
-    Mlib::verbose_abort("Unknown file storage type: " + std::to_string((int)storageType));
-  }
+    Mlib::verbose_abort("Unknown file storage type: " + std::to_string((int)storage_type));
+  }();
   jclass cls_File = env->FindClass("java/io/File");
   jmethodID mid_getPath =
       env->GetMethodID(cls_File, "getPath", "()Ljava/lang/String;");

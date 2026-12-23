@@ -9,6 +9,11 @@
 #include <sstream>
 #include <string>
 
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#include <emscripten/fetch.h>
+#endif
+
 #ifdef __ANDROID__
 #include <Mlib/Os/Android/AUi.hpp>
 #include <Mlib/Os/Android/NDKHelper.h>
@@ -84,18 +89,9 @@ std::ostream& LLog::ref() const {
 
 static Utf8Path get_path_in_files_dir(
     const std::initializer_list<std::string>& child_path,
-    FileStorageType storage_type)
+    FileStorageDestinationType storage_type)
 {
-    ndk_helper::StorageType st = [&](){
-        switch (storage_type) {
-        case FileStorageType::EXTERNAL:
-            return ndk_helper::StorageType::EXTERNAL;
-        case FileStorageType::CACHE:
-            return ndk_helper::StorageType::CACHE;
-        }
-        throw std::runtime_error("Unknown storage type");
-    }();
-    std::string res = AUi::GetFilesDir(st);
+    std::string res = AUi::GetFilesDir(storage_type);
     for (const auto& s : child_path) {
         res += '/' + s;
     }
@@ -173,7 +169,8 @@ LLog Mlib::lout(LogFlags flags) {
 
 std::unique_ptr<std::istream> Mlib::create_ifstream(
     const Utf8Path& filename,
-    std::ios_base::openmode mode)
+    std::ios_base::openmode mode,
+    FileStorageSourceTypes source_types)
 {
     switch (get_not_preloaded_behavior()) {
     case NotPreloadedBehavior::SILENT:
@@ -183,29 +180,32 @@ std::unique_ptr<std::istream> Mlib::create_ifstream(
         lwarn() << "Opening file \"" << filename.string() << '"';
         break;
     }
-    return AUi::OpenFile(filename, mode);
+    return AUi::OpenFile(filename, mode, source_types);
 }
 
-std::vector<std::byte> Mlib::read_file_bytes(const Utf8Path& filename) {
-    return AUi::ReadFile(filename);
+std::vector<std::byte> Mlib::read_file_bytes(
+    const Utf8Path& filename,
+    FileStorageSourceTypes source_types)
+{
+    return AUi::ReadFile(filename, source_types);
 }
 
 std::unique_ptr<std::ostream> Mlib::create_ofstream(
     const Utf8Path& filename,
     std::ios_base::openmode mode,
-    FileStorageType storage_type)
+    FileStorageDestinationType storage_type)
 {
     auto fn = get_path_in_files_dir({filename}, storage_type);
     return std::make_unique<std::ofstream>(fn, mode);
 }
 
-bool Mlib::path_exists(const Utf8Path& filename) {
-    return AUi::PathExists(filename);
+bool Mlib::path_exists(const Utf8Path& filename, FileStorageSourceTypes source_types) {
+    return AUi::PathExists(filename, source_types);
 }
 
 void Mlib::remove_path(
     const Utf8Path& path,
-    FileStorageType storage_type)
+    FileStorageDestinationType storage_type)
  {
     std::error_code ec;
     if (!std::filesystem::remove(get_path_in_files_dir({path}, storage_type), ec)) {
@@ -216,7 +216,7 @@ void Mlib::remove_path(
 void Mlib::rename_path(
     const Utf8Path& from,
     const Utf8Path& to,
-    FileStorageType storage_type)
+    FileStorageDestinationType storage_type)
 {
     std::error_code ec;
     std::filesystem::rename(
@@ -230,7 +230,7 @@ void Mlib::rename_path(
 
 void Mlib::create_directories(
     const Utf8Path& dirname,
-    FileStorageType storage_type)
+    FileStorageDestinationType storage_type)
 {
     std::error_code ec;
     std::filesystem::create_directories(get_path_in_files_dir({dirname}, storage_type), ec);
@@ -318,9 +318,260 @@ LLog Mlib::lout(LogFlags flags) {
         }};
 }
 
+// Platform-specific pathes (CACHE preceeds RESOURCES)
+#ifdef __EMSCRIPTEN__
+
+enum class FileStorageLocationType {
+    RESOURCES = (int)FileStorageSourceTypes::RESOURCES,
+    EXTERNAL = (int)FileStorageSourceTypes::EXTERNAL,
+    CACHE = (int)FileStorageSourceTypes::CACHE,
+};
+
+static constexpr FileStorageLocationType LOCAL_SEARCH_ORDER[] = {
+    FileStorageLocationType::CACHE,
+    FileStorageLocationType::EXTERNAL,
+    FileStorageLocationType::RESOURCES
+};
+
+Utf8Path get_base_path(FileStorageLocationType type) {
+    switch (type) {
+        case FileStorageLocationType::RESOURCES: return "/res";
+        case FileStorageLocationType::EXTERNAL:  return "/ext";
+        case FileStorageLocationType::CACHE:     return "/cache";
+    }
+    throw std::runtime_error("Unknown file location type");
+}
+
+#else
+
+enum class FileStorageLocationType {
+    EXTERNAL = (int)FileStorageSourceTypes::EXTERNAL,
+    CACHE = (int)FileStorageSourceTypes::CACHE
+};
+
+static constexpr FileStorageLocationType LOCAL_SEARCH_ORDER[] = {
+    FileStorageLocationType::EXTERNAL
+};
+
+Utf8Path get_base_path(FileStorageLocationType type) {
+    switch (type) {
+        case FileStorageLocationType::EXTERNAL:  return "";
+        case FileStorageLocationType::CACHE:     return "";
+    }
+    throw std::runtime_error("Unknown file location type");
+}
+
+#endif
+
+inline FileStorageSourceTypes operator & (FileStorageSourceTypes a, FileStorageLocationType b) {
+    return (FileStorageSourceTypes)((int)a & (int)b);
+}
+
+// Path concatenation with '+' instead of std::filesystem::path::operator/
+Utf8Path resolve_path(FileStorageLocationType type, const Utf8Path& filename) {
+    auto base = get_base_path(type);
+
+    if (base.empty()) {
+        return filename;
+    }
+    if (!filename.empty() && filename.starts_with('/')) {
+        return base + filename;
+    }
+    return base + '/' + filename;
+}
+
+// Zero-copy MemoryIStream with seekg / tellg support
+struct VectorStreamBuf : std::streambuf {
+    explicit VectorStreamBuf(const std::vector<std::byte>& vec) {
+        char* begin = reinterpret_cast<char*>(const_cast<std::byte*>(vec.data()));
+        this->setg(begin, begin, begin + vec.size());
+    }
+
+protected:
+    pos_type seekoff(off_type off, std::ios_base::seekdir dir, std::ios_base::openmode which) override {
+        if (!(which & std::ios_base::in)) return pos_type(off_type(-1));
+
+        char* target = nullptr;
+        if (dir == std::ios_base::beg)      target = eback() + off;
+        else if (dir == std::ios_base::cur) target = gptr() + off;
+        else if (dir == std::ios_base::end) target = egptr() + off;
+
+        if (!target || target < eback() || target > egptr()) {
+            return pos_type(off_type(-1));
+        }
+
+        setg(eback(), target, egptr());
+        return pos_type(gptr() - eback());
+    }
+
+    pos_type seekpos(pos_type sp, std::ios_base::openmode which) override {
+        return seekoff(off_type(sp), std::ios_base::beg, which);
+    }
+};
+
+class MemoryIStream : public std::istream {
+public:
+    explicit MemoryIStream(std::vector<std::byte>&& data)
+        : std::istream(&buf_), data_(std::move(data)), buf_(data_) {}
+private:
+    std::vector<std::byte> data_;
+    VectorStreamBuf buf_;
+};
+
+// Emscripten: IDBFS debounced sync, SyncingOfstream & fetch API
+#ifdef __EMSCRIPTEN__
+
+void schedule_idbfs_sync(int delay_ms = 500) {
+    execute_in_main_thread([delay_ms]() {
+        EM_ASM({
+            const delay = $0;
+            if (!Module._idbfsSyncState) {
+                Module._idbfsSyncState = {
+                    timerId: null,
+                    isSyncing: false,
+                    needsFollowUp: false
+                };
+            }
+
+            const state = Module._idbfsSyncState;
+            const performSync = function() {
+                state.timerId = null;
+                if (state.isSyncing) {
+                    state.needsFollowUp = true;
+                    return;
+                }
+
+                state.isSyncing = true;
+                state.needsFollowUp = false;
+
+                FS.syncfs(false, function(err) {
+                    state.isSyncing = false;
+                    if (err) {
+                        console.error('IDBFS write error:', err);
+                    }
+                    if (state.needsFollowUp) {
+                        performSync();
+                    }
+                });
+            };
+
+            if (state.timerId !== null) {
+                clearTimeout(state.timerId);
+            }
+            state.timerId = setTimeout(performSync, delay);
+        }, delay_ms);
+    });
+}
+
+class SyncingFileBuf : public std::filebuf {
+public:
+    bool needs_flush() const { return dirty_; }
+
+protected:
+    int_type overflow(int_type c = traits_type::eof()) override {
+        dirty_ = true;
+        return std::filebuf::overflow(c);
+    }
+
+    std::streamsize xsputn(const char* s, std::streamsize n) override {
+        dirty_ = true;
+        return std::filebuf::xsputn(s, n);
+    }
+
+    int sync() override {
+        int res = std::filebuf::sync();
+        if (res == 0) {
+            dirty_ = false;
+        }
+        return res;
+    }
+
+private:
+    bool dirty_ = false;
+};
+
+class SyncingOfstream : public std::ostream {
+public:
+    SyncingOfstream(const Utf8Path& path, std::ios_base::openmode mode)
+        : std::ostream(&buf_), path_(path) {
+        if (!buf_.open(path, mode)) {
+            setstate(std::ios_base::failbit);
+        }
+    }
+
+    ~SyncingOfstream() override {
+        if (buf_.is_open()) {
+            if (buf_.needs_flush()) {
+                lwarn() << "SyncingOfstream closed without flush(): " << path_;
+            }
+            buf_.close();
+            schedule_idbfs_sync(500);
+        }
+    }
+
+    bool is_open() const { return buf_.is_open(); }
+
+private:
+    SyncingFileBuf buf_;
+    Utf8Path path_;
+};
+
+void fetch_from_remote(const std::string& url, std::vector<std::byte>& out_data, bool head_only = false) {
+    emscripten_fetch_attr_t attr;
+    emscripten_fetch_attr_init(&attr);
+    std::strcpy(attr.requestMethod, head_only ? "HEAD" : "GET");
+    attr.attributes = EMSCRIPTEN_FETCH_LOAD_TO_MEMORY | EMSCRIPTEN_FETCH_SYNCHRONOUS;
+
+    if (!head_only) {
+        FunctionGuard fg{ "Fetch from remote" };
+        attr.onprogress = [&fg](emscripten_fetch_t* fetch) {
+            if (fetch->totalBytes > 0) {
+                int percent = static_cast<int>((fetch->dataOffset * 100) / fetch->totalBytes);
+                fg.update(std::format("Download [{}]: {}%", fetch->url, percent));
+            } else {
+                fg.update(std::format("Download [{}]: {} bytes", fetch->url, fetch->dataOffset));
+            }
+        };
+    }
+
+    emscripten_fetch_t* fetch = emscripten_fetch(&attr, url.c_str());
+    DestructionGuard dg{[fetch](){
+        emscripten_fetch_close(fetch);
+    }};
+    if (fetch->status >= 200 && fetch->status < 300) {
+        if (!head_only && fetch->data && fetch->numBytes > 0) {
+            out_data.resize(fetch->numBytes);
+            std::memcpy(out_data.data(), fetch->data, fetch->numBytes);
+        }
+    } else if (!head_only) {
+        throw std::runtime_error(std::format("Fetch error (HTTP {}) at: \"{}\"", fetch->status, url));
+    }
+}
+
+#else
+
+// PC stubs for remote access. Not yet implemented, pathes need to be
+// relative to some folder, or $__APPDATA__ must be replaced by something else.
+bool fetch_from_remote(const std::string& url, std::vector<std::byte>&, bool head_only = false) {
+    return false;
+}
+
+#endif // __EMSCRIPTEN__
+
+// Save downloaded data in cache, if CACHE flag is set
+void cache_if_requested(const Utf8Path& filename, const std::vector<std::byte>& data, FileStorageSourceTypes source_types) {
+    if (any(source_types & FileStorageSourceTypes::CACHE)) {
+        if (auto out = create_ofstream(filename, std::ios::binary, FileStorageDestinationType::CACHE)) {
+            out->write(reinterpret_cast<const char*>(data.data()), static_cast<std::streamsize>(data.size()));
+            out->flush(); // Verhindert die fehlende-flush()-Warnung im SyncingOfstream
+        }
+    }
+}
+
 std::unique_ptr<std::istream> Mlib::create_ifstream(
     const Utf8Path& filename,
-    std::ios_base::openmode mode)
+    std::ios_base::openmode mode,
+    FileStorageSourceTypes source_types)
 {
     switch (get_not_preloaded_behavior()) {
     case NotPreloadedBehavior::SILENT:
@@ -330,41 +581,88 @@ std::unique_ptr<std::istream> Mlib::create_ifstream(
         lwarn() << "Opening file \"" << filename.string() << '"';
         break;
     }
-    return std::make_unique<std::ifstream>(filename, mode);
+    for (auto type : LOCAL_SEARCH_ORDER) {
+        if (any(source_types & type)) {
+            Utf8Path full_path = resolve_path(type, filename);
+            auto stream = std::make_unique<std::ifstream>(full_path, mode);
+            if (stream->is_open()) {
+                return stream;
+            }
+        }
+    }
+    if (any(source_types & FileStorageSourceTypes::REMOTE)) {
+        std::vector<std::byte> data;
+        if (fetch_from_remote(filename.generic_string(), data, false)) {
+            cache_if_requested(filename, data, source_types);
+            return std::make_unique<MemoryIStream>(std::move(data));
+        }
+    }
+    {
+        auto failed_stream = std::make_unique<std::ifstream>();
+        failed_stream->setstate(std::ios_base::failbit);
+        return failed_stream;
+    }
 }
 
-std::vector<std::byte> Mlib::read_file_bytes(const Utf8Path& filename) {
-    std::ifstream f{filename, std::ios::binary};
-    if (f.fail()) {
-        throw std::runtime_error("Could not open file for read: \"" + filename.string() + '"');
+std::vector<std::byte> Mlib::read_file_bytes(const Utf8Path& filename, FileStorageSourceTypes source_types) {
+    auto local_sources = source_types & FileStorageSourceTypes::LOCAL;
+    if (any(local_sources)) {
+        auto f = create_ifstream(filename, std::ios::binary, local_sources);
+        if (!f->fail()) {
+            try {
+                return read_all_vector(*f, "file", IoVerbosity::SILENT);
+            } catch (const std::runtime_error& e) {
+                throw std::runtime_error(std::format("Could not read from file: \"{}\": ", filename, e.what()));
+            }
+        }
     }
-    try {
-        return read_all_vector(f, "file", IoVerbosity::SILENT);
-    } catch (const std::runtime_error& e) {
-        throw std::runtime_error("Could not read from file: \"" + filename.string() + "\": " + e.what());
+
+    if (any(source_types & FileStorageSourceTypes::REMOTE)) {
+        std::vector<std::byte> buffer;
+        if (fetch_from_remote(filename.generic_string(), buffer, false)) {
+            cache_if_requested(filename, buffer, source_types);
+            return buffer;
+        }
     }
+
+    throw std::runtime_error(std::format("Could not open file for read: \"{}\"", filename));
 }
 
 std::unique_ptr<std::ostream> Mlib::create_ofstream(
     const Utf8Path& filename,
     std::ios_base::openmode mode,
-    FileStorageType storage_type)
+    FileStorageDestinationType storage_type) 
 {
-    return std::make_unique<std::ofstream>(filename, mode);
+    auto loc_type = static_cast<FileStorageLocationType>(storage_type);
+    Utf8Path full_path = resolve_path(loc_type, filename);
+
+#ifdef __EMSCRIPTEN__
+    // SyncingOfstream sets the fail but in the constructor, if buf_.open() fails
+    return std::make_unique<SyncingOfstream>(full_path, mode);
+#else
+    return std::make_unique<std::ofstream>(full_path, mode);
+#endif
 }
 
-bool Mlib::path_exists(const Utf8Path& path) {
-    std::error_code ec;
-    bool exists = std::filesystem::exists(path, ec);
-    if (ec) {
-        throw std::runtime_error("Could not check if path \"" + path.string() + "\" exists. " + ec.message());
+bool Mlib::path_exists(const Utf8Path& filename, FileStorageSourceTypes source_types) {
+    for (auto type : LOCAL_SEARCH_ORDER) {
+        if (any(source_types & type)) {
+            std::error_code ec;
+            if (std::filesystem::exists(resolve_path(type, filename), ec)) {
+                return true;
+            }
+        }
     }
-    return exists;
+    if (any(source_types & FileStorageSourceTypes::REMOTE)) {
+        std::vector<std::byte> dummy;
+        return fetch_from_remote(filename.generic_string(), dummy, true);
+    }
+    return false;
 }
 
 void Mlib::remove_path(
     const Utf8Path& path,
-    FileStorageType storage_type)
+    FileStorageDestinationType storage_type)
 {
     std::error_code ec;
     if (!std::filesystem::remove(path, ec)) {
@@ -375,7 +673,7 @@ void Mlib::remove_path(
 void Mlib::rename_path(
     const Utf8Path& from,
     const Utf8Path& to,
-    FileStorageType storage_type)
+    FileStorageDestinationType storage_type)
 {
     std::error_code ec;
     std::filesystem::rename(from, to, ec);
@@ -386,7 +684,7 @@ void Mlib::rename_path(
 
 void Mlib::create_directories(
     const Utf8Path& dirname,
-    FileStorageType storage_type)
+    FileStorageDestinationType storage_type)
 {
     std::error_code ec;
     std::filesystem::create_directories(dirname, ec);
@@ -416,6 +714,46 @@ void Mlib::set_thread_name(const std::string& name) {
     set_thread_name_native(name);
 }
 
+#endif
+
+#ifdef __EMSCRIPTEN__
+extern "C" EMSCRIPTEN_KEEPALIVE void resolve_idbfs_promise(void* promise_ptr, int status) {
+    auto* prom = static_cast<std::promise<int>*>(promise_ptr);
+    prom->set_value(status);
+}
+
+void Mlib::init_file_storage() {
+    std::promise<int> promise;
+    std::future<int> future = promise.get_future();
+
+    execute_in_main_thread([&promise]() {
+        EM_ASM({
+            const promisePtr = $0;
+
+            if (!FS.analyzePath('/ext').exists) FS.mkdir('/ext');
+            if (!FS.analyzePath('/cache').exists) FS.mkdir('/cache');
+
+            FS.mount(IDBFS, {}, '/ext');
+            FS.mount(IDBFS, {}, '/cache');
+
+            FS.syncfs(true, function(err) {
+                if (err) {
+                    console.error('IDBFS load error:', err);
+                    _resolve_idbfs_promise(promisePtr, 1);
+                } else {
+                    _resolve_idbfs_promise(promisePtr, 0);
+                }
+            });
+        }, &promise);
+    });
+
+    int status = future.get();
+    if (status != 0) {
+        throw std::runtime_error("IDBFS initialization failed");
+    }
+}
+#else
+void Mlib::init_file_storage() {}
 #endif
 
 void Mlib::verbose_abort(const std::string& message) {

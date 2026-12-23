@@ -1,4 +1,5 @@
 #pragma once
+#include <Mlib/Os/File_Storage_Types.hpp>
 #include <Mlib/Strings/Utf8_Path.hpp>
 #include <cstdint>
 #include <functional>
@@ -14,11 +15,6 @@
 #undef ERROR
 
 namespace Mlib {
-
-enum class FileStorageType {
-    EXTERNAL,
-    CACHE
-};
 
 enum class LogLevel {
     ALWAYS,
@@ -85,31 +81,38 @@ LLog lerr(LogFlags flags = LogFlags::NONE);
 LLog lraw(LogFlags flags = LogFlags::NONE);
 LLog lout(LogFlags flags = LogFlags::NONE);
 
+void init_file_storage();
+
 std::unique_ptr<std::istream> create_ifstream(
     const Utf8Path& filename,
-    std::ios_base::openmode mode = std::ios_base::in);
+    std::ios_base::openmode mode = std::ios_base::in,
+    FileStorageSourceTypes source_types = FileStorageSourceTypes::LOCAL);
 
 std::unique_ptr<std::ostream> create_ofstream(
     const Utf8Path& filename,
     std::ios_base::openmode mode = std::ios_base::out,
-    FileStorageType storage_type = FileStorageType::EXTERNAL);
+    FileStorageDestinationType storage_type = FileStorageDestinationType::EXTERNAL);
 
-std::vector<std::byte> read_file_bytes(const Utf8Path& filename);
+std::vector<std::byte> read_file_bytes(
+    const Utf8Path& filename,
+    FileStorageSourceTypes source_types = FileStorageSourceTypes::LOCAL);
 
-bool path_exists(const Utf8Path& filename);
+bool path_exists(
+    const Utf8Path& filename,
+    FileStorageSourceTypes source_types = FileStorageSourceTypes::LOCAL);
 
 void remove_path(
     const Utf8Path& path,
-    FileStorageType storage_type = FileStorageType::EXTERNAL);
+    FileStorageDestinationType storage_type = FileStorageDestinationType::EXTERNAL);
 
 void rename_path(
     const Utf8Path& from,
     const Utf8Path& to,
-    FileStorageType storage_type = FileStorageType::EXTERNAL);
+    FileStorageDestinationType storage_type = FileStorageDestinationType::EXTERNAL);
 
 void create_directories(
     const Utf8Path& dirname,
-    FileStorageType storage_type = FileStorageType::EXTERNAL);
+    FileStorageDestinationType storage_type = FileStorageDestinationType::EXTERNAL);
 
 #ifdef __ANDROID__
 ndk_helper::DirectoryIterator list_dir(const Utf8Path& path);

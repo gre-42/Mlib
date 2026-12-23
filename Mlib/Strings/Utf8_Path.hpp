@@ -24,6 +24,7 @@ public:
     Utf8Path& operator /= (const Utf8Path& rhs);
     Utf8Path& operator += (const Utf8Path& rhs);
     Utf8Path operator + (const Utf8Path& rhs) const;
+    Utf8Path operator + (char8_t c) const;
     Utf8Path operator / (const Utf8Path& rhs) const;
     // Modifiers
     Utf8Path& replace_extension(const Utf8Path& replacement);
@@ -37,12 +38,15 @@ public:
     Utf8Path filename() const;
     Utf8Path stem() const;
     Utf8Path extension() const;
+    bool starts_with(const Utf8Path& prefix) const;
+    bool starts_with(char8_t c) const;
     bool ends_with(const Utf8Path& suffix) const;
     // Format observers
     operator const std::filesystem::path& () const;
     operator std::string () const;
     std::string string() const;
     Mlib::u8string u8string() const;
+    std::string generic_string() const;
     const char* c_str() const;
     // Queries
     bool empty() const;

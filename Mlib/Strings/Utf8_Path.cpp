@@ -65,6 +65,10 @@ Utf8Path Utf8Path::operator + (const Utf8Path& rhs) const {
     return path_.string() + rhs.string();
 }
 
+Utf8Path Utf8Path::operator + (char8_t c) const {
+    return path_.string() + (char)c;
+}
+
 Utf8Path Utf8Path::operator / (const Utf8Path& rhs) const {
     return from_path(path_ / rhs.path_);
 }
@@ -109,6 +113,14 @@ Utf8Path Utf8Path::extension() const {
     return from_path(path_.extension());
 }
 
+bool Utf8Path::starts_with(const Utf8Path& prefix) const {
+    return u8string().starts_with(prefix.u8string());
+}
+
+bool Utf8Path::starts_with(char8_t c) const {
+    return u8string().starts_with(c);
+}
+
 bool Utf8Path::ends_with(const Utf8Path& suffix) const {
     return u8string().ends_with(suffix.u8string());
 }
@@ -132,6 +144,10 @@ Mlib::u8string Utf8Path::u8string() const {
 #else
     return path_.u8string();
 #endif
+}
+
+std::string Utf8Path::generic_string() const {
+    return path_.generic_string();
 }
 
 const char* Utf8Path::c_str() const {

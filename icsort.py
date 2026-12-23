@@ -19,6 +19,7 @@ def patch_file(filename):
         rest = []
         rest_reached = False
         for l in s.split('\n'):
+            is_comment = l.startswith('/') or l.startswith(' *')
             if l.startswith('#if'):
                 rest_reached = True
             elif l.startswith('#define'):
@@ -27,7 +28,7 @@ def patch_file(filename):
                 rest_reached = True
             elif l.startswith('#pragma GCC'):
                 rest_reached = True
-            elif not l.startswith('#'):
+            elif (not l.startswith('#')) and (not is_comment):
                 rest_reached = True
             elif 'impl.hpp' in l:
                 rest_reached = True
@@ -44,7 +45,7 @@ def patch_file(filename):
             elif (len(inc) == 0) and (len(top1) == 0) and (l in [
                 '']):
                 top0.append(l)
-            elif (len(inc) == 0) and (len(top1) == 0) and l.startswith('/'):
+            elif (len(inc) == 0) and (len(top1) == 0) and is_comment:
                 top0.append(l)
             elif l.startswith('#include'):
                 inc.append(l)
@@ -117,7 +118,7 @@ for path, dirs, files in os.walk('.'):
         'stb_image_write_png16.hpp'}]
     for file in files:
         filename = os.path.join(path, file)
-        if filename.endswith('.cpp') or filename.endswith('.hpp'):
+        if filename.endswith('.cpp') or filename.endswith('.hpp') or filename.endswith('.h'):
             try:
                 patch_file(filename)
             except Exception as e:

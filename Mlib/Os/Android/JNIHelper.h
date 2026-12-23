@@ -14,18 +14,17 @@
  * limitations under the License.
  */
 #pragma once
-
+#include <Mlib/Os/File_Storage_Types.hpp>
 #include <Mlib/Strings/Utf8_Path.hpp>
-#include <jni.h>
-#include <list>
-#include <vector>
-#include <string>
-#include <functional>
-#include <assert.h>
-#include <mutex>
-
 #include <android/log.h>
 #include <android_native_app_glue.h>
+#include <assert.h>
+#include <functional>
+#include <jni.h>
+#include <list>
+#include <mutex>
+#include <string>
+#include <vector>
 
 #define LOGI(...)                                                           \
   ((void)__android_log_print(                                               \
@@ -41,30 +40,6 @@
       __VA_ARGS__))
 
 namespace ndk_helper {
-
-enum class StorageType {
-  NONE = 0,
-  RESOURCES = 1 << 0,
-  EXTERNAL = 1 << 1,
-  CACHE = 1 << 2
-};
-
-static const StorageType FILE_STORAGES[] = {
-  StorageType::EXTERNAL,
-  StorageType::CACHE
-};
-
-inline StorageType operator & (StorageType a, StorageType b) {
-  return (StorageType)((int)a & (int)b);
-}
-
-inline StorageType operator | (StorageType a, StorageType b) {
-  return (StorageType)((int)a | (int)b);
-}
-
-inline bool any(StorageType s) {
-  return s != StorageType::NONE;
-}
 
 class DirectoryEntry {
 public:
@@ -97,8 +72,8 @@ private:
   bool subdir_iterator_not_at_end() const;
   std::unique_ptr<AAssetDir, decltype(&AAssetDir_close)> asset_dir_;
   const char* current_asset_filename_;
-  std::list<std::pair<std::filesystem::directory_iterator, StorageType>> filesystem_directory_iterators_;
-  std::list<std::pair<std::filesystem::directory_iterator, StorageType>>::iterator filesystem_directory_iterators_it_;
+  std::list<std::pair<std::filesystem::directory_iterator, Mlib::FileStorageDestinationType>> filesystem_directory_iterators_;
+  std::list<std::pair<std::filesystem::directory_iterator, Mlib::FileStorageDestinationType>>::iterator filesystem_directory_iterators_it_;
   std::filesystem::directory_iterator filesystem_directory_iterator_;
   std::list<std::string> subdirs_;
   std::list<std::string>::iterator subdir_it_;
@@ -132,7 +107,7 @@ class JNIHelper {
   jobject jni_helper_java_ref_;
   jclass jni_helper_java_class_;
 
-  jstring GetFilesDirJString(JNIEnv* env, StorageType storageType);
+  jstring GetFilesDirJString(JNIEnv* env, Mlib::FileStorageDestinationType storage_type);
   jclass RetrieveClass(JNIEnv* jni, const char* class_name);
 
   JNIHelper();
@@ -214,11 +189,14 @@ class JNIHelper {
    */
   std::vector<std::byte> ReadFile(
     const char* file_name,
-    StorageType storage_types = StorageType::RESOURCES | StorageType::EXTERNAL | StorageType::CACHE);
+    Mlib::FileStorageSourceTypes storage_types = Mlib::FileStorageSourceTypes::LOCAL);
 
   bool PathExists(
     const char* file_name,
-    StorageType storage_types = StorageType::RESOURCES | StorageType::EXTERNAL | StorageType::CACHE);
+    Mlib::FileStorageSourceTypes storage_types = Mlib::FileStorageSourceTypes::LOCAL);
+  bool PathExists(
+    const char* file_name,
+    Mlib::FileStorageDestinationType storage_type);
   DirectoryIterator ListDir(const char* dir_name);
 
   /*
@@ -237,7 +215,7 @@ class JNIHelper {
    *
    * return: std::string containing external file diretory
    */
-  std::string GetFilesDir(StorageType storageType);
+  std::string GetFilesDir(Mlib::FileStorageDestinationType storage_type);
 
   /*
    * Retrieve string resource with a given name

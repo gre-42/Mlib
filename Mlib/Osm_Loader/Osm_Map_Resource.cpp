@@ -154,7 +154,7 @@ OsmMapResource::OsmMapResource(
     SceneNodeResources& scene_node_resources,
     const OsmResourceConfig& config,
     const std::string& debug_prefix,
-    FileStorageType file_storage_type)
+    FileStorageDestinationType file_storage_type)
     : ISceneNodeResource{"OsmMapResource"}
     , hri_{ scene_node_resources, { 90.f * degrees, 0.f, 0.f }, config.scale }
     , scene_node_resources_{ scene_node_resources }
@@ -1912,7 +1912,7 @@ const StreetBvh3d& OsmMapResource::street_bvh() const {
 
 void OsmMapResource::save_to_file(
     const std::string& filename,
-    FileStorageType file_storage_type) const
+    FileStorageDestinationType file_storage_type) const
 {
     auto ofstr = create_ofstream(filename, std::ios::binary, file_storage_type);
     if (ofstr->fail()) {
