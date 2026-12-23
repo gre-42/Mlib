@@ -1,4 +1,4 @@
-.PHONY: all recastnavigation cmake build
+.PHONY: all cmake build
 SHELL := /bin/bash
 
 ostype != uname
@@ -6,7 +6,7 @@ ostype != uname
 CMAKE_BUILD_TYPE ?= Release
 MAKE_TARGET ?= build
 
-all: recastnavigation cmake build
+all: cmake build
 
 ifeq ($(PODMAN),1)
     E_FLAG := -e
@@ -159,16 +159,3 @@ clang-tidy:
 
 cppcheck:
 	cppcheck . -i Mlib/Geometry/Primitives/Triangle_Triangle_Intersection.cpp
-
-recastnavigation:
-	mkdir -p $(DEPEND_PREFIX)RecastBuild
-	$(CMAKE_CMD) cmake                              \
-		-B $(DEPEND_PREFIX)RecastBuild              \
-		-S recastnavigation                         \
-		-G Ninja                                    \
-		-DRECASTNAVIGATION_DEMO=OFF                 \
-		-DRECASTNAVIGATION_TESTS=OFF                \
-		-DRECASTNAVIGATION_EXAMPLES=OFF             \
-		-DBUILD_SHARED_LIBS=$(SHARED)               \
-		-DCMAKE_BUILD_TYPE=$(CMAKE_BUILD_TYPE)
-	$(BUILD_CMD) cmake --build $(DEPEND_PREFIX)RecastBuild --verbose

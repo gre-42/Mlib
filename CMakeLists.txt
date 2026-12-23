@@ -1,5 +1,21 @@
 cmake_minimum_required(VERSION 3.22.1)
 
+#############################################################
+# Add subdirectory dependencies. These shall be unaffected  #
+# of "add_compile_options" and are therefore defined first. #
+#############################################################
+
+set(RECASTNAVIGATION_DEMO OFF)
+set(RECASTNAVIGATION_TESTS OFF)
+set(RECASTNAVIGATION_EXAMPLES OFF)
+add_subdirectory(recastnavigation EXCLUDE_FROM_ALL)
+
+add_subdirectory(poly2tri EXCLUDE_FROM_ALL)
+
+###########
+# Project #
+###########
+
 project(Mlib C CXX)
 
 include(CheckLinkerFlag)
@@ -50,9 +66,9 @@ endif()
 option(BUILD_GRAPHICS "Build with graphics support" ON)
 option(BUILD_AUDIO "Build with audio" ON)
 
-####################
-# Add dependencies #
-####################
+############################
+# Add package dependencies #
+############################
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake/Modules")
 
@@ -95,9 +111,6 @@ if (MSVC)
         set(ZLIB_INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/zlib)
         find_package(ZLIB REQUIRED)
     endif()
-    set(RECAST_INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/recastnavigation/Recast/Include)
-    set(RecastNavigation_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/VSRecastBuild)
-    find_package(RecastNavigation REQUIRED)
 elseif(ANDROID)
     if (BUILD_AUDIO)
         add_library(OpenAL::OpenAL STATIC IMPORTED GLOBAL)
@@ -115,9 +128,6 @@ elseif(ANDROID)
     list(APPEND CMAKE_PREFIX_PATH ${Boost_CMake_Directory})
     set(Boost_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/Android/Boost-for-Android/build/out/${ANDROID_ABI})
     set(Boost_COMPILER "-clang")
-    set(RECAST_INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/Android/recastnavigation/Recast/Include)
-    set(RecastNavigation_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/Android/recastnavigation/build-${ANDROID_ABI})
-    find_package(RecastNavigation REQUIRED)
 else()
     if (BUILD_AUDIO)
         find_package(OpenAL REQUIRED)
@@ -131,12 +141,6 @@ else()
             find_package(ZLIB REQUIRED)
         endif()
     endif()
-    set(RECAST_INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/recastnavigation/Recast/Include)
-    set(RecastNavigation_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/${DEPEND_PREFIX}RecastBuild)
-    if (EMSCRIPTEN)
-        list(APPEND CMAKE_FIND_ROOT_PATH "${RecastNavigation_ROOT}")
-    endif()
-    find_package(RecastNavigation REQUIRED)
 endif()
 if (WITH_LAME)
     find_package(LAME REQUIRED)
@@ -242,7 +246,6 @@ endif()
 add_subdirectory(half)
 add_subdirectory(minimp3)
 add_subdirectory(nv_dds)
-add_subdirectory(poly2tri)
 add_subdirectory(proctree)
 add_subdirectory(stb)
 add_subdirectory(stb_cpp)
