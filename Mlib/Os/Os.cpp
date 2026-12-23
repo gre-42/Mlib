@@ -1,7 +1,7 @@
 #include "Os.hpp"
 #include <Mlib/AGameHelper/Emscripten/AAnimation_Frame_Worker.hpp>
 #include <Mlib/Memory/Destruction_Guard.hpp>
-#include <Mlib/Memory/Integral_Cast.hpp>
+#include <Mlib/Memory/Float_To_Integral.hpp>
 #include <Mlib/Os/Io/Binary.hpp>
 #include <Mlib/Os/Preload.hpp>
 #include <Mlib/Os/Threads/Thread_Top.hpp>
@@ -537,7 +537,7 @@ bool fetch_from_remote(const std::string& url, std::vector<std::byte>& out_data,
             auto* guard = static_cast<std::optional<FunctionGuard>*>(fetch->userData);
             if (guard && *guard) {
                 if (fetch->totalBytes > 0) {
-                    int percent = integral_cast<int>(std::round((fetch->dataOffset * 100) / fetch->totalBytes));
+                    int percent = float_to_integral<int>(std::round((fetch->dataOffset * 100) / fetch->totalBytes));
                     (*guard)->update(std::format("Download [{}]: {}%", fetch->url, percent));
                 } else {
                     (*guard)->update(std::format("Download [{}]: {} bytes", fetch->url, fetch->dataOffset));
