@@ -118,7 +118,7 @@ bool Utf8Path::starts_with(const Utf8Path& prefix) const {
 }
 
 bool Utf8Path::starts_with(char8_t c) const {
-    return u8string().starts_with(c);
+    return string().starts_with((char)c);
 }
 
 bool Utf8Path::ends_with(const Utf8Path& suffix) const {
