@@ -1,6 +1,9 @@
 #include "Os.hpp"
+#include <Mlib/AGameHelper/Emscripten/AAnimation_Frame_Worker.hpp>
+#include <Mlib/Memory/Destruction_Guards.hpp>
 #include <Mlib/Os/Io/Binary.hpp>
 #include <Mlib/Os/Preload.hpp>
+#include <Mlib/Os/Threads/Thread_Top.hpp>
 #include <Mlib/Os/Weakly_Canonical_Preserve_Symlinks.hpp>
 #include <filesystem>
 #include <fstream>
@@ -495,7 +498,7 @@ class SyncingOfstream : public std::ostream {
 public:
     SyncingOfstream(const Utf8Path& path, std::ios_base::openmode mode)
         : std::ostream(&buf_), path_(path) {
-        if (!buf_.open(path, mode)) {
+        if (!buf_.open((const std::filesystem::path&)path, mode)) {
             setstate(std::ios_base::failbit);
         }
     }
@@ -517,7 +520,7 @@ private:
     Utf8Path path_;
 };
 
-void fetch_from_remote(const std::string& url, std::vector<std::byte>& out_data, bool head_only = false) {
+bool fetch_from_remote(const std::string& url, std::vector<std::byte>& out_data, bool head_only = false) {
     emscripten_fetch_attr_t attr;
     emscripten_fetch_attr_init(&attr);
     std::strcpy(attr.requestMethod, head_only ? "HEAD" : "GET");
@@ -544,9 +547,11 @@ void fetch_from_remote(const std::string& url, std::vector<std::byte>& out_data,
             out_data.resize(fetch->numBytes);
             std::memcpy(out_data.data(), fetch->data, fetch->numBytes);
         }
-    } else if (!head_only) {
-        throw std::runtime_error(std::format("Fetch error (HTTP {}) at: \"{}\"", fetch->status, url));
+        return true;
+    } else if (head_only) {
+        return false;
     }
+    throw std::runtime_error(std::format("Fetch error (HTTP {}) at: \"{}\"", fetch->status, url));
 }
 
 #else
@@ -613,7 +618,7 @@ std::vector<std::byte> Mlib::read_file_bytes(const Utf8Path& filename, FileStora
             try {
                 return read_all_vector(*f, "file", IoVerbosity::SILENT);
             } catch (const std::runtime_error& e) {
-                throw std::runtime_error(std::format("Could not read from file: \"{}\": ", filename, e.what()));
+                throw std::runtime_error(std::format("Could not read from file: \"{}\": {}", filename, e.what()));
             }
         }
     }
