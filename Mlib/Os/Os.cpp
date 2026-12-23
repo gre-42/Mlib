@@ -1,6 +1,7 @@
 #include "Os.hpp"
 #include <Mlib/AGameHelper/Emscripten/AAnimation_Frame_Worker.hpp>
 #include <Mlib/Memory/Destruction_Guard.hpp>
+#include <Mlib/Memory/Integral_Cast.hpp>
 #include <Mlib/Os/Io/Binary.hpp>
 #include <Mlib/Os/Preload.hpp>
 #include <Mlib/Os/Threads/Thread_Top.hpp>
@@ -535,7 +536,7 @@ bool fetch_from_remote(const std::string& url, std::vector<std::byte>& out_data,
             auto* guard = static_cast<std::optional<FunctionGuard>*>(fetch->userData);
             if (guard && *guard) {
                 if (fetch->totalBytes > 0) {
-                    int percent = static_cast<int>((fetch->dataOffset * 100) / fetch->totalBytes);
+                    int percent = integral_cast<int>(std::round((fetch->dataOffset * 100) / fetch->totalBytes));
                     (*guard)->update(std::format("Download [{}]: {}%", fetch->url, percent));
                 } else {
                     (*guard)->update(std::format("Download [{}]: {} bytes", fetch->url, fetch->dataOffset));
@@ -574,8 +575,11 @@ bool fetch_from_remote(const std::string& url, std::vector<std::byte>&, bool hea
 void cache_if_requested(const Utf8Path& filename, const std::vector<std::byte>& data, FileStorageSourceTypes source_types) {
     if (any(source_types & FileStorageSourceTypes::CACHE)) {
         if (auto out = create_ofstream(filename, std::ios::binary, FileStorageDestinationType::CACHE)) {
-            out->write(reinterpret_cast<const char*>(data.data()), static_cast<std::streamsize>(data.size()));
-            out->flush(); // Verhindert die fehlende-flush()-Warnung im SyncingOfstream
+            out->write(reinterpret_cast<const char*>(data.data()), integral_cast<std::streamsize>(data.size()));
+            out->flush();
+            if (out->fail()) {
+                throw std::runtime_error(std::format("Could not write to \"{}\"", filename.string()));
+            }
         }
     }
 }
@@ -645,7 +649,7 @@ std::unique_ptr<std::ostream> Mlib::create_ofstream(
     std::ios_base::openmode mode,
     FileStorageDestinationType storage_type) 
 {
-    auto loc_type = static_cast<FileStorageLocationType>(storage_type);
+    auto loc_type = (FileStorageLocationType)storage_type;
     Utf8Path full_path = resolve_path(loc_type, filename);
 
 #ifdef __EMSCRIPTEN__
