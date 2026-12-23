@@ -45,8 +45,8 @@ static const struct Explicit {} explicit_;
 template <std::integral TInt, std::intmax_t r_shift>
 class FixedPointNumber {
 private:
-    constexpr static const std::intmax_t numerator = (r_shift < 0) ? (1 << -r_shift) : 1;
-    constexpr static const std::intmax_t denominator = (r_shift > 0) ? (1 << r_shift) : 1;
+    constexpr static const std::intmax_t numerator = (r_shift < 0) ? (std::intmax_t(1) << -r_shift) : 1;
+    constexpr static const std::intmax_t denominator = (r_shift > 0) ? (std::intmax_t(1) << r_shift) : 1;
     constexpr FixedPointNumber(TInt count, Explicit)
         : count{ count }
     {}

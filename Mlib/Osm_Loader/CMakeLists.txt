@@ -21,8 +21,8 @@ target_include_directories(
 
 target_link_libraries(MlibOsmLoader
     PUBLIC
+        poly2tri
         MlibMap
-        MlibPoly2Tri
         MlibOpenGL
         MlibNavigation
         MlibGeography

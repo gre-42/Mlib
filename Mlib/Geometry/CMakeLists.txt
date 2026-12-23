@@ -11,6 +11,7 @@ target_include_directories(MlibGeometry PUBLIC ${Mlib_INCLUDE_DIR})
 
 target_link_libraries(MlibGeometry
     PUBLIC
+        poly2tri
         MlibMap
         MlibMath
         MlibHalf

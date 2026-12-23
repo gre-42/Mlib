@@ -104,6 +104,7 @@ ifeq ($(EMSDK32),1)
     CONTAINER     := mgame/emsdk
     SHARED        := OFF
 endif
+CMAKE_OPTIONS += -D BUILD_SHARED_LIBS=$(SHARED)
 ifeq ($(PROF),1)
     CFLAGS    += --profiling
     CXXFLAGS  += --profiling

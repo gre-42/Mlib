@@ -5,3 +5,7 @@
 [submodule "zlib"]
 	path = zlib
 	url = https://github.com/madler/zlib.git
+[submodule "poly2tri"]
+	path = poly2tri
+	url = https://github.com/gre-42/poly2tri.git
+	branch = sanity_checks
