@@ -421,45 +421,46 @@ private:
 // Emscripten: IDBFS debounced sync, SyncingOfstream & fetch API
 #ifdef __EMSCRIPTEN__
 
+EM_JS(void, js_schedule_idbfs_sync, (int delay), {
+    if (!Module._idbfsSyncState) {
+        Module._idbfsSyncState = {
+            timerId: null,
+            isSyncing: false,
+            needsFollowUp: false
+        };
+    }
+
+    const state = Module._idbfsSyncState;
+    const performSync = function() {
+        state.timerId = null;
+        if (state.isSyncing) {
+            state.needsFollowUp = true;
+            return;
+        }
+
+        state.isSyncing = true;
+        state.needsFollowUp = false;
+
+        FS.syncfs(false, function(err) {
+            state.isSyncing = false;
+            if (err) {
+                console.error('IDBFS write error:', err);
+            }
+            if (state.needsFollowUp) {
+                performSync();
+            }
+        });
+    };
+
+    if (state.timerId !== null) {
+        clearTimeout(state.timerId);
+    }
+    state.timerId = setTimeout(performSync, delay);
+});
+
 void schedule_idbfs_sync(int delay_ms = 500) {
     execute_in_main_thread([delay_ms]() {
-        EM_ASM({
-            const delay = $0;
-            if (!Module._idbfsSyncState) {
-                Module._idbfsSyncState = {
-                    timerId: null,
-                    isSyncing: false,
-                    needsFollowUp: false
-                };
-            }
-
-            const state = Module._idbfsSyncState;
-            const performSync = function() {
-                state.timerId = null;
-                if (state.isSyncing) {
-                    state.needsFollowUp = true;
-                    return;
-                }
-
-                state.isSyncing = true;
-                state.needsFollowUp = false;
-
-                FS.syncfs(false, function(err) {
-                    state.isSyncing = false;
-                    if (err) {
-                        console.error('IDBFS write error:', err);
-                    }
-                    if (state.needsFollowUp) {
-                        performSync();
-                    }
-                });
-            };
-
-            if (state.timerId !== null) {
-                clearTimeout(state.timerId);
-            }
-            state.timerId = setTimeout(performSync, delay);
-        }, delay_ms);
+        js_schedule_idbfs_sync(delay_ms);
     });
 }
 
