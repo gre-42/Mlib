@@ -160,6 +160,38 @@ bool Utf8Path::empty() const {
     return path_.empty();
 }
 
+bool Utf8Path::has_root_path() const {
+    return path_.has_root_path();
+}
+
+bool Utf8Path::has_root_name() const {
+    return path_.has_root_name();
+}
+
+bool Utf8Path::has_root_directory() const {
+    return path_.has_root_directory();
+}
+
+bool Utf8Path::has_relative_path() const {
+    return path_.has_relative_path();
+}
+
+bool Utf8Path::has_parent_path() const {
+    return path_.has_parent_path();
+}
+
+bool Utf8Path::has_filename() const {
+    return path_.has_filename();
+}
+
+bool Utf8Path::has_stem() const {
+    return path_.has_stem();
+}
+
+bool Utf8Path::has_extension() const {
+    return path_.has_extension();
+}
+
 bool Utf8Path::is_absolute() const {
     return path_.is_absolute();
 }
