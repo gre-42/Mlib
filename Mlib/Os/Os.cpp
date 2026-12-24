@@ -778,14 +778,15 @@ Generator<OverlayDirectoryEntry> list_dir_impl(
     bool found_any = false;
 
     for (auto type : LOCAL_SEARCH_ORDER) {
-        if (!any(source_types & type)) continue;
-
+        if (!any(source_types & type)) {
+            continue;
+        }
         auto base = get_base_path(type);
         auto full = resolve_path(type, path);
-
-        if (!full_path_is_directory(full)) continue;
+        if (!full_path_exists(full)) {
+            continue;
+        }
         found_any = true;
-
         std::error_code ec;
         UnderlyingIterator it(full, ec);
         if (ec) {
@@ -794,7 +795,6 @@ Generator<OverlayDirectoryEntry> list_dir_impl(
                 full,
                 ec);
         }
-
         for (; it != UnderlyingIterator{}; it.increment(ec)) {
             if (ec) {
                 throw std::filesystem::filesystem_error(
@@ -802,13 +802,11 @@ Generator<OverlayDirectoryEntry> list_dir_impl(
                     full,
                     ec);
             }
-
-            Utf8Path rel = strip_base_prefix(it->path().string(), base);
+            Utf8Path rel = strip_base_prefix(it->path(), base);
             if (seen.insert(rel).second) {
                 co_yield OverlayDirectoryEntry{std::move(rel), *it};
             }
         }
-
         if (ec) {
             throw std::filesystem::filesystem_error(
                 "Failed while advancing directory iterator",
@@ -816,7 +814,6 @@ Generator<OverlayDirectoryEntry> list_dir_impl(
                 ec);
         }
     }
-
     if (!found_any) {
         throw std::filesystem::filesystem_error(
             "Directory not found in any search location",
