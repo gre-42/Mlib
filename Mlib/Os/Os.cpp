@@ -15,11 +15,15 @@
 #include <map>
 #include <mutex>
 #include <sstream>
+#include <stdexcept>
 #include <string>
 
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
 #include <emscripten/fetch.h>
+#include <emscripten/wasmfs.h>
+#include <sys/stat.h>
+#include <unistd.h>
 #endif
 
 #ifdef __ANDROID__
@@ -781,43 +785,25 @@ void Mlib::set_thread_name(const std::string& name) {
 #endif
 
 #ifdef __EMSCRIPTEN__
-extern "C" EMSCRIPTEN_KEEPALIVE void resolve_idbfs_promise(void* promise_ptr, int status) {
-    auto* prom = static_cast<std::promise<int>*>(promise_ptr);
-    prom->set_value(status);
-}
 
 void Mlib::init_file_storage() {
-    std::promise<int> promise;
-    std::future<int> future = promise.get_future();
-
-    execute_in_main_thread([&promise]() {
-        EM_ASM({
-            const promisePtr = $0;
-
-            if (!FS.analyzePath('/ext').exists) FS.mkdir('/ext');
-            if (!FS.analyzePath('/cache').exists) FS.mkdir('/cache');
-
-            FS.mount(IDBFS, {}, '/ext');
-            FS.mount(IDBFS, {}, '/cache');
-
-            FS.syncfs(true, function(err) {
-                if (err) {
-                    console.error('IDBFS load error:', err);
-                    _resolve_idbfs_promise(promisePtr, 1);
-                } else {
-                    _resolve_idbfs_promise(promisePtr, 0);
-                }
-            });
-        }, &promise);
-    });
-
-    int status = future.get();
-    if (status != 0) {
-        throw std::runtime_error("IDBFS initialization failed");
+    backend_t opfs = wasmfs_create_opfs_backend();
+    if (!opfs || wasmfs_create_directory("/persist", 0777, opfs) != 0) {
+        throw std::runtime_error("WasmFS OPFS initialization failed");
     }
+
+    mkdir("/persist/ext", 0777);
+    mkdir("/persist/cache", 0777);
+
+    // Bestehende Pfade /ext und /cache beibehalten
+    symlink("/persist/ext", "/ext");
+    symlink("/persist/cache", "/cache");
 }
+
 #else
+
 void Mlib::init_file_storage() {}
+
 #endif
 
 void Mlib::verbose_abort(const std::string& message) {
