@@ -1,4 +1,5 @@
 #pragma once
+#include <Mlib/Iterator/Generator.hpp>
 #include <Mlib/Os/File_Storage_Types.hpp>
 #include <Mlib/Strings/Utf8_Path.hpp>
 #include <cstdint>
@@ -120,13 +121,39 @@ ndk_helper::DirectoryIterator list_dir(
     FileStorageSourceTypes source_types = FileStorageSourceTypes::LOCAL);
 bool is_listable(const ndk_helper::DirectoryEntry& entry);
 #else
-std::filesystem::recursive_directory_iterator list_dir_recursive(
-    const Utf8Path& path,
+#ifdef __EMSCRIPTEN__
+enum class FileStorageLocationType {
+    RESOURCES = (int)FileStorageSourceTypes::RESOURCES,
+    EXTERNAL = (int)FileStorageSourceTypes::EXTERNAL,
+    CACHE = (int)FileStorageSourceTypes::CACHE,
+};
+#else
+enum class FileStorageLocationType {
+    EXTERNAL = (int)FileStorageSourceTypes::EXTERNAL,
+};
+#endif
+inline FileStorageSourceTypes operator & (FileStorageSourceTypes a, FileStorageLocationType b) {
+    return (FileStorageSourceTypes)((int)a & (int)b);
+}
+class OverlayDirectoryEntry {
+public:
+    OverlayDirectoryEntry(
+        Utf8Path relative_path,
+        std::filesystem::directory_entry raw_entry);
+    const Mlib::Utf8Path& path() const;
+    operator std::filesystem::path () const;
+    bool is_listable() const;
+private:
+    Utf8Path relative_path_;
+    std::filesystem::directory_entry raw_entry_;
+};
+Generator<OverlayDirectoryEntry> list_dir_recursive(
+    Utf8Path path,
     FileStorageSourceTypes source_types = FileStorageSourceTypes::LOCAL);
-std::filesystem::directory_iterator list_dir(
-    const Utf8Path& path,
+Generator<OverlayDirectoryEntry> list_dir(
+    Utf8Path path,
     FileStorageSourceTypes source_types = FileStorageSourceTypes::LOCAL);
-bool is_listable(const std::filesystem::directory_entry& entry);
+bool is_listable(const OverlayDirectoryEntry& entry);
 #endif
 
 void set_thread_name(const std::string& name);

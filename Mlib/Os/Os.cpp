@@ -17,6 +17,7 @@
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <unordered_set>
 
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
@@ -333,12 +334,6 @@ LLog Mlib::lout(LogFlags flags) {
 // Platform-specific pathes (CACHE preceeds RESOURCES)
 #ifdef __EMSCRIPTEN__
 
-enum class FileStorageLocationType {
-    RESOURCES = (int)FileStorageSourceTypes::RESOURCES,
-    EXTERNAL = (int)FileStorageSourceTypes::EXTERNAL,
-    CACHE = (int)FileStorageSourceTypes::CACHE,
-};
-
 static constexpr FileStorageLocationType LOCAL_SEARCH_ORDER[] = {
     FileStorageLocationType::CACHE,
     FileStorageLocationType::EXTERNAL,
@@ -356,11 +351,6 @@ Utf8Path get_base_path(FileStorageLocationType type) {
 
 #else
 
-enum class FileStorageLocationType {
-    EXTERNAL = (int)FileStorageSourceTypes::EXTERNAL,
-    CACHE = (int)FileStorageSourceTypes::CACHE
-};
-
 static constexpr FileStorageLocationType LOCAL_SEARCH_ORDER[] = {
     FileStorageLocationType::EXTERNAL
 };
@@ -368,16 +358,11 @@ static constexpr FileStorageLocationType LOCAL_SEARCH_ORDER[] = {
 Utf8Path get_base_path(FileStorageLocationType type) {
     switch (type) {
         case FileStorageLocationType::EXTERNAL:  return "";
-        case FileStorageLocationType::CACHE:     return "";
     }
     throw std::runtime_error("Unknown file location type");
 }
 
 #endif
-
-inline FileStorageSourceTypes operator & (FileStorageSourceTypes a, FileStorageLocationType b) {
-    return (FileStorageSourceTypes)((int)a & (int)b);
-}
 
 // Path concatenation with '+' instead of std::filesystem::path::operator/
 Utf8Path resolve_path(FileStorageLocationType type, const Utf8Path& filename) {
@@ -685,6 +670,23 @@ static bool full_path_exists(const Utf8Path& resolved_path) {
     return false;
 }
 
+static bool full_path_is_directory(const Utf8Path& resolved_path) {
+    std::error_code ec;
+    if (std::filesystem::is_directory(resolved_path, ec)) {
+        return true;
+    }
+    if (ec &&
+        ec != std::errc::no_such_file_or_directory &&
+        ec != std::errc::not_a_directory)
+    {
+        throw std::filesystem::filesystem_error(
+            "Failed to check if path is directory",
+            resolved_path,
+            ec);
+    }
+    return false;
+}
+
 bool Mlib::path_exists(const Utf8Path& filename, FileStorageSourceTypes source_types) {
     for (auto type : LOCAL_SEARCH_ORDER) {
         if (any(source_types & type)) {
@@ -733,49 +735,112 @@ void Mlib::create_directories(
     }
 }
 
-std::filesystem::recursive_directory_iterator Mlib::list_dir_recursive(
-    const Utf8Path& path,
-    FileStorageSourceTypes source_types)
-{
-    for (auto type : LOCAL_SEARCH_ORDER) {
-        if (any(source_types & type)) {
-            auto full_path = resolve_path(type, path);
-            if (full_path_exists(full_path)) {
-                return std::filesystem::recursive_directory_iterator(full_path);
-            }
-        }
+static Utf8Path strip_base_prefix(const Utf8Path& entry_path, const Utf8Path& prefix) {
+    if (prefix.empty() || (prefix == "/") || !prefix.starts_with("/")) {
+        throw std::runtime_error(std::format("Base path cannot be the root directory or empty, and must start with '/': \"{}\"", prefix.string()));
     }
-    throw std::filesystem::filesystem_error(
-        "Directory not found in any search location",
-        path,
-        std::make_error_code(std::errc::no_such_file_or_directory));
+    if (!entry_path.starts_with(prefix)) {
+        throw std::runtime_error(std::format("Path \"{}\" does not start with prefix \"{}\"", entry_path.string(), prefix.string()));
+    }
+    return { entry_path.string().substr(prefix.string().size()) };
 }
 
-std::filesystem::directory_iterator Mlib::list_dir(
-    const Utf8Path& path,
-    FileStorageSourceTypes source_types)
-{
-    for (auto type : LOCAL_SEARCH_ORDER) {
-        if (any(source_types & type)) {
-            auto full_path = resolve_path(type, path);
-            if (full_path_exists(full_path)) {
-                return std::filesystem::directory_iterator(full_path);
-            }
-        }
-    }
-    throw std::filesystem::filesystem_error(
-        "Directory not found in any search location",
-        path,
-        std::make_error_code(std::errc::no_such_file_or_directory));
+OverlayDirectoryEntry::OverlayDirectoryEntry(
+    Utf8Path relative_path,
+    std::filesystem::directory_entry raw_entry)
+    : relative_path_{ std::move(relative_path) }
+    , raw_entry_{ std::move(raw_entry) }
+{}
+
+const Mlib::Utf8Path& OverlayDirectoryEntry::path() const {
+    return relative_path_;
 }
 
-bool Mlib::is_listable(const std::filesystem::directory_entry& entry) {
+OverlayDirectoryEntry::operator std::filesystem::path () const {
+    return relative_path_;
+}
+
+bool OverlayDirectoryEntry::is_listable() const {
     std::error_code ec;
-    bool is_directory = entry.is_directory(ec);
+    bool is_directory = raw_entry_.is_directory(ec);
     if (ec) {
-        throw std::runtime_error("Could not check if path \"" + entry.path().string() + "\" is a directory. " + ec.message());
+        throw std::runtime_error("Could not check if path \"" + raw_entry_.path().string() + "\" is a directory. " + ec.message());
     }
     return is_directory;
+}
+
+template <typename UnderlyingIterator>
+Generator<OverlayDirectoryEntry> list_dir_impl(
+    Utf8Path path,
+    FileStorageSourceTypes source_types)
+{
+    std::unordered_set<std::string> seen;
+    bool found_any = false;
+
+    for (auto type : LOCAL_SEARCH_ORDER) {
+        if (!any(source_types & type)) continue;
+
+        auto base = get_base_path(type);
+        auto full = resolve_path(type, path);
+
+        if (!full_path_is_directory(full)) continue;
+        found_any = true;
+
+        std::error_code ec;
+        UnderlyingIterator it(full, ec);
+        if (ec) {
+            throw std::filesystem::filesystem_error(
+                "Failed to open directory iterator",
+                full,
+                ec);
+        }
+
+        for (; it != UnderlyingIterator{}; it.increment(ec)) {
+            if (ec) {
+                throw std::filesystem::filesystem_error(
+                    "Failed while iterating directory",
+                    full,
+                    ec);
+            }
+
+            Utf8Path rel = strip_base_prefix(it->path().string(), base);
+            if (seen.insert(rel).second) {
+                co_yield OverlayDirectoryEntry{std::move(rel), *it};
+            }
+        }
+
+        if (ec) {
+            throw std::filesystem::filesystem_error(
+                "Failed while advancing directory iterator",
+                full,
+                ec);
+        }
+    }
+
+    if (!found_any) {
+        throw std::filesystem::filesystem_error(
+            "Directory not found in any search location",
+            path,
+            std::make_error_code(std::errc::no_such_file_or_directory));
+    }
+}
+
+Generator<OverlayDirectoryEntry> Mlib::list_dir(
+    Utf8Path path,
+    FileStorageSourceTypes source_types)
+{
+    return list_dir_impl<std::filesystem::directory_iterator>(std::move(path), source_types);
+}
+
+Generator<OverlayDirectoryEntry> Mlib::list_dir_recursive(
+    Utf8Path path,
+    FileStorageSourceTypes source_types)
+{
+    return list_dir_impl<std::filesystem::recursive_directory_iterator>(std::move(path), source_types);
+}
+
+bool Mlib::is_listable(const OverlayDirectoryEntry& entry) {
+    return entry.is_listable();
 }
 
 void Mlib::set_thread_name(const std::string& name) {
