@@ -670,23 +670,6 @@ static bool full_path_exists(const Utf8Path& resolved_path) {
     return false;
 }
 
-static bool full_path_is_directory(const Utf8Path& resolved_path) {
-    std::error_code ec;
-    if (std::filesystem::is_directory(resolved_path, ec)) {
-        return true;
-    }
-    if (ec &&
-        ec != std::errc::no_such_file_or_directory &&
-        ec != std::errc::not_a_directory)
-    {
-        throw std::filesystem::filesystem_error(
-            "Failed to check if path is directory",
-            resolved_path,
-            ec);
-    }
-    return false;
-}
-
 bool Mlib::path_exists(const Utf8Path& filename, FileStorageSourceTypes source_types) {
     for (auto type : LOCAL_SEARCH_ORDER) {
         if (any(source_types & type)) {
@@ -802,7 +785,7 @@ Generator<OverlayDirectoryEntry> list_dir_impl(
                     full,
                     ec);
             }
-            Utf8Path rel = strip_base_prefix(it->path(), base);
+            Utf8Path rel = strip_base_prefix(Utf8Path::from_path(it->path()), base);
             if (seen.insert(rel).second) {
                 co_yield OverlayDirectoryEntry{std::move(rel), *it};
             }
