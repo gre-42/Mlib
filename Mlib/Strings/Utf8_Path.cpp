@@ -19,13 +19,13 @@ Utf8Path::Utf8Path(std::u8string s)
 #endif
 
 Utf8Path::Utf8Path(std::string s)
-    : path_{std::move(s)}
 {
     for (char c : s) {
         if (!is_ascii(c)) {
             throw std::runtime_error("Detected non-ascii characters in \"" + s + '"');
         }
     }
+    path_ = std::move(s);
 }
 
 Utf8Path::Utf8Path(std::string_view s)
