@@ -45,7 +45,13 @@ endif()
 
 target_link_libraries(MlibOs
     PUBLIC
-        MlibStrings
+        MlibStrings)
+endif()
+
+if (NOT EMSCRIPTEN) # Emscripten has the "USE_BOOST_HEADERS=1" flag instead
+    target_link_libraries(MlibOs
+    PUBLIC
         Boost::boost Boost::url)
+endif()
 
 try_wrap_allocations(MlibOs)
