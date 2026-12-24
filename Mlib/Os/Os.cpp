@@ -670,11 +670,21 @@ std::unique_ptr<std::ostream> Mlib::create_ofstream(
 #endif
 }
 
+static bool full_path_exists(const Utf8Path& resolved_path) {
+    std::error_code ec;
+    if (std::filesystem::exists(resolved_path, ec)) {
+        return true;
+    }
+    if (ec && ec != std::errc::no_such_file_or_directory) {
+        throw std::filesystem::filesystem_error("Failed to check path existence", resolved_path, ec);
+    }
+    return false;
+}
+
 bool Mlib::path_exists(const Utf8Path& filename, FileStorageSourceTypes source_types) {
     for (auto type : LOCAL_SEARCH_ORDER) {
         if (any(source_types & type)) {
-            std::error_code ec;
-            if (std::filesystem::exists(resolve_path(type, filename), ec)) {
+            if (full_path_exists(resolve_path(type, filename))) {
                 return true;
             }
         }
@@ -719,12 +729,40 @@ void Mlib::create_directories(
     }
 }
 
-std::filesystem::recursive_directory_iterator Mlib::list_dir_recursive(const Utf8Path& path) {
-    return std::filesystem::recursive_directory_iterator(path);
+std::filesystem::recursive_directory_iterator Mlib::list_dir_recursive(
+    const Utf8Path& path,
+    FileStorageSourceTypes source_types)
+{
+    for (auto type : LOCAL_SEARCH_ORDER) {
+        if (any(source_types & type)) {
+            auto full_path = resolve_path(type, path);
+            if (full_path_exists(full_path)) {
+                return std::filesystem::recursive_directory_iterator(full_path);
+            }
+        }
+    }
+    throw std::filesystem::filesystem_error(
+        "Directory not found in any search location",
+        path,
+        std::make_error_code(std::errc::no_such_file_or_directory));
 }
 
-std::filesystem::directory_iterator Mlib::list_dir(const Utf8Path& path) {
-    return std::filesystem::directory_iterator(path);
+std::filesystem::directory_iterator Mlib::list_dir(
+    const Utf8Path& path,
+    FileStorageSourceTypes source_types)
+{
+    for (auto type : LOCAL_SEARCH_ORDER) {
+        if (any(source_types & type)) {
+            auto full_path = resolve_path(type, path);
+            if (full_path_exists(full_path)) {
+                return std::filesystem::directory_iterator(full_path);
+            }
+        }
+    }
+    throw std::filesystem::filesystem_error(
+        "Directory not found in any search location",
+        path,
+        std::make_error_code(std::errc::no_such_file_or_directory));
 }
 
 bool Mlib::is_listable(const std::filesystem::directory_entry& entry) {

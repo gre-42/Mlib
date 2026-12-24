@@ -115,11 +115,17 @@ void create_directories(
     FileStorageDestinationType storage_type = FileStorageDestinationType::EXTERNAL);
 
 #ifdef __ANDROID__
-ndk_helper::DirectoryIterator list_dir(const Utf8Path& path);
+ndk_helper::DirectoryIterator list_dir(
+    const Utf8Path& path,
+    FileStorageSourceTypes source_types = FileStorageSourceTypes::LOCAL);
 bool is_listable(const ndk_helper::DirectoryEntry& entry);
 #else
-std::filesystem::recursive_directory_iterator list_dir_recursive(const Utf8Path& path);
-std::filesystem::directory_iterator list_dir(const Utf8Path& path);
+std::filesystem::recursive_directory_iterator list_dir_recursive(
+    const Utf8Path& path,
+    FileStorageSourceTypes source_types = FileStorageSourceTypes::LOCAL);
+std::filesystem::directory_iterator list_dir(
+    const Utf8Path& path,
+    FileStorageSourceTypes source_types = FileStorageSourceTypes::LOCAL);
 bool is_listable(const std::filesystem::directory_entry& entry);
 #endif
 
