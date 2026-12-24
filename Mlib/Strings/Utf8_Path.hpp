@@ -1,6 +1,7 @@
 #pragma once
 #include <Mlib/Strings/Encoding.hpp>
 #include <filesystem>
+#include <ranges>
 #include <string>
 
 namespace Mlib {
@@ -46,7 +47,7 @@ public:
     operator std::string () const;
     std::string string() const;
     Mlib::u8string u8string() const;
-    std::string generic_string() const;
+    // std::string generic_string() const; // deactivated, use "path_to_url" instead.
     const char* c_str() const;
     // Queries
     bool empty() const;
@@ -60,6 +61,13 @@ public:
     bool has_extension() const;
     bool is_absolute() const;
     bool is_relative() const;
+    // Iterators
+    auto iterable() const {
+        return path_ | std::views::transform([](const std::filesystem::path& p) {
+            return Utf8Path{p, construct_path};
+        });
+    }
+    // Comparator
     std::strong_ordering operator <=> (const Utf8Path& rhs) const;
 private:
     Utf8Path(std::filesystem::path p, ConstructPathType);

@@ -146,10 +146,6 @@ Mlib::u8string Utf8Path::u8string() const {
 #endif
 }
 
-std::string Utf8Path::generic_string() const {
-    return path_.generic_string();
-}
-
 const char* Utf8Path::c_str() const {
     u8path_ = u8string();
     return U8::str(u8path_.c_str());

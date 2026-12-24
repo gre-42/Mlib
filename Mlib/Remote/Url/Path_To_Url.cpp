@@ -33,7 +33,7 @@ boost::urls::url Mlib::path_to_url(Utf8Path root, boost::urls::url prefix, Utf8P
 
     auto segments = prefix.segments();
 
-    for (auto const& seg : rel) {
+    for (auto const& seg : rel.iterable()) {
         if (seg == "." || seg == "..") {
             throw std::runtime_error("Detected illegal character in path");
         }
