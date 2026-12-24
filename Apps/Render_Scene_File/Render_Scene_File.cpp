@@ -312,6 +312,7 @@ static void main_func(
 int main(int argc, char** argv) {
     enable_floating_point_exceptions();
     convert_sigterm_to_exception();
+    init_file_storage();
     reserve_realtime_threads(0);
     ThreadInitializer ti{"Main", ThreadAffinity::POOL};
 

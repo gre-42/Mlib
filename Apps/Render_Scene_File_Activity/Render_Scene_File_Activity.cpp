@@ -352,6 +352,8 @@ void android_main(android_app* app)
     // it is now moved to the NdkTestActivity Java class.
     // AUi::SetRequestedScreenOrientation(ScreenOrientation::SCREEN_ORIENTATION_LANDSCAPE);
 
+    init_file_storage();
+
     // This currently has no effect, because the implementation is empty on Android.
     // The render-loop is called by the system, which is therefore in control of the frame rate.
     RealtimeThreadsGuard rttsg{ 0 };
