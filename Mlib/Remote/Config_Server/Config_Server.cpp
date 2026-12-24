@@ -16,7 +16,6 @@
 #include <boost/beast/core.hpp>
 #include <boost/beast/http.hpp>
 #include <boost/url/parse.hpp>
-#include <boost/url/parse_path.hpp>
 #include <boost/url/url_view.hpp>
 
 using namespace Mlib;
