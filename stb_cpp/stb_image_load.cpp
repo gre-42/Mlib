@@ -5,7 +5,7 @@
 #include <stb/stb_image_bpc.h>
 #include <stdexcept>
 
-#ifdef __ANDROID__
+#if defined(__ANDROID__) || defined(__EMSCRIPTEN__)
 #include <Mlib/Os/Os.hpp>
 #endif
 
