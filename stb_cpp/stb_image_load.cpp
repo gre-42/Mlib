@@ -72,7 +72,7 @@ std::variant<StbInfo<uint8_t>, StbInfo<uint16_t>> stb_load(
             0,
             &bytes_per_pixel);
     } else {
-#ifdef __ANDROID__
+#if defined(__ANDROID__) || defined(__EMSCRIPTEN__)
         std::vector<std::byte> buffer = Mlib::read_file_bytes(filename);
         if (buffer.size() > INT_MAX) {
             throw std::runtime_error("File too large");
