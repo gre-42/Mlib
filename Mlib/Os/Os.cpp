@@ -719,8 +719,11 @@ void Mlib::create_directories(
 }
 
 static Utf8Path strip_base_prefix(const Utf8Path& entry_path, const Utf8Path& prefix) {
-    if (prefix.empty() || (prefix == "/") || !prefix.starts_with("/")) {
-        throw std::runtime_error(std::format("Base path cannot be the root directory or empty, and must start with '/': \"{}\"", prefix.string()));
+    if (prefix.empty()) {
+        return entry_path;
+    }
+    if ((prefix == "/") || !prefix.starts_with("/")) {
+        throw std::runtime_error(std::format("Base path cannot be the root directory, and must start with '/': \"{}\"", prefix.string()));
     }
     if (!entry_path.starts_with(prefix)) {
         throw std::runtime_error(std::format("Path \"{}\" does not start with prefix \"{}\"", entry_path.string(), prefix.string()));
