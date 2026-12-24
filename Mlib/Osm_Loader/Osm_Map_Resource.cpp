@@ -1885,7 +1885,10 @@ OsmMapResource::OsmMapResource(
     FunctionGuard fg{ "OSM map resource" };
 
     fg.update("Load OSM resource from cache");
-    auto ifstr = create_ifstream(level_filename, std::ios::binary);
+    auto ifstr = create_ifstream(
+        level_filename,
+        std::ios::binary,
+        FileStorageSourceTypes::LOCAL | FileStorageSourceTypes::REMOTE);
     if (ifstr->fail()) {
         throw std::runtime_error("Could not open input OSM-map binary file for read: \"" + level_filename + '"');
     }
