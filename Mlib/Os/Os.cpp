@@ -566,7 +566,7 @@ bool fetch_from_remote(const boost::urls::url& url, std::vector<std::byte>& out_
 
 bool fetch_path_from_remote(const Utf8Path& path, std::vector<std::byte>& out_data, bool head_only = false) {
     return fetch_from_remote(
-        path_to_url(get_appdata_directory(), boost::urls::url{"fetch"}, path),
+        path_to_url(get_appdata_directory(), boost::urls::url{"public/fetch"}, path),
         out_data,
         head_only);
 }
