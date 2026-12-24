@@ -47,11 +47,9 @@ target_link_libraries(MlibOs
     PUBLIC
         MlibStrings)
 
-if (EMSCRIPTEN) # Emscripten has the "USE_BOOST_HEADERS=1" flag instead
-    target_compile_definitions(MlibOs
-        PUBLIC
-            BOOST_URL_HEADER_ONLY)
-else()
+# Emscripten has the "USE_BOOST_HEADERS=1" flag instead.
+# Also, "url_to_path" is only used by the dedicated server.
+if (NOT EMSCRIPTEN)
     target_link_libraries(MlibOs
         PUBLIC
             Boost::boost Boost::url)

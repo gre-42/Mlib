@@ -3,7 +3,7 @@
 
 using namespace Mlib;
 
-boost::urls::url Mlib::path_to_url(Utf8Path root, boost::urls::url prefix, Utf8Path target) {
+Mlib::Url Mlib::path_to_url(Utf8Path root, Mlib::Url prefix, Utf8Path target) {
     if (!root.is_absolute() || !target.is_absolute()) {
         throw std::invalid_argument("Both root and target paths must be absolute");
     }

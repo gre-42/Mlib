@@ -525,7 +525,7 @@ private:
     Utf8Path path_;
 };
 
-bool fetch_from_remote(const boost::urls::url& url, std::vector<std::byte>& out_data, bool head_only = false) {
+bool fetch_from_remote(const Url& url, std::vector<std::byte>& out_data, bool head_only = false) {
     emscripten_fetch_attr_t attr;
     emscripten_fetch_attr_init(&attr);
     std::strcpy(attr.requestMethod, head_only ? "HEAD" : "GET");
@@ -566,7 +566,7 @@ bool fetch_from_remote(const boost::urls::url& url, std::vector<std::byte>& out_
 
 bool fetch_path_from_remote(const Utf8Path& path, std::vector<std::byte>& out_data, bool head_only = false) {
     return fetch_from_remote(
-        path_to_url(get_appdata_directory(), boost::urls::url{"public/fetch"}, path),
+        path_to_url(get_appdata_directory(), Url{"public/fetch"}, path),
         out_data,
         head_only);
 }

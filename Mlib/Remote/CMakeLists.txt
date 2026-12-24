@@ -30,9 +30,7 @@ target_link_libraries(MlibRemote
         MlibMemory
         MlibJson)
 
-if (NOT EMSCRIPTEN) # Emscripten has the "USE_BOOST_HEADERS=1" flag instead
-    target_link_libraries(MlibRemote PUBLIC Boost::boost Boost::url)
-else()
+if (EMSCRIPTEN)
     target_link_libraries(MlibRemote PUBLIC AGameHelper)
 endif()
 
