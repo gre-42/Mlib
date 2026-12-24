@@ -45,6 +45,7 @@ endif()
 
 target_link_libraries(MlibOs
     PUBLIC
-        MlibStrings)
+        MlibStrings
+        Boost::boost Boost::url)
 
 try_wrap_allocations(MlibOs)
