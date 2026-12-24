@@ -2,10 +2,12 @@
 #include <Mlib/AGameHelper/Emscripten/AAnimation_Frame_Worker.hpp>
 #include <Mlib/Memory/Destruction_Guard.hpp>
 #include <Mlib/Memory/Float_To_Integral.hpp>
+#include <Mlib/Os/Env.hpp>
 #include <Mlib/Os/Io/Binary.hpp>
 #include <Mlib/Os/Preload.hpp>
 #include <Mlib/Os/Threads/Thread_Top.hpp>
 #include <Mlib/Os/Weakly_Canonical_Preserve_Symlinks.hpp>
+#include <Mlib/Remote/Url/Path_To_Url.hpp>
 #include <cmath>
 #include <filesystem>
 #include <fstream>
@@ -523,7 +525,7 @@ private:
     Utf8Path path_;
 };
 
-bool fetch_from_remote(const std::string& url, std::vector<std::byte>& out_data, bool head_only = false) {
+bool fetch_from_remote(const boost::urls::url& url, std::vector<std::byte>& out_data, bool head_only = false) {
     emscripten_fetch_attr_t attr;
     emscripten_fetch_attr_init(&attr);
     std::strcpy(attr.requestMethod, head_only ? "HEAD" : "GET");
@@ -559,14 +561,21 @@ bool fetch_from_remote(const std::string& url, std::vector<std::byte>& out_data,
     } else if (head_only) {
         return false;
     }
-    throw std::runtime_error(std::format("Fetch error (HTTP {}) at: \"{}\"", fetch->status, url));
+    throw std::runtime_error(std::format("Fetch error (HTTP {}) at: \"{}\"", fetch->status, url.buffer()));
+}
+
+bool fetch_path_from_remote(const Utf8Path& path, std::vector<std::byte>& out_data, bool head_only = false) {
+    return fetch_from_remote(
+        path_to_url(get_appdata_directory(), boost::urls::url{"fetch"}, path),
+        out_data,
+        head_only);
 }
 
 #else
 
 // PC stubs for remote access. Not yet implemented, pathes need to be
 // relative to some folder, or $__APPDATA__ must be replaced by something else.
-bool fetch_from_remote(const std::string& url, std::vector<std::byte>&, bool head_only = false) {
+bool fetch_path_from_remote(const Utf8Path& url, std::vector<std::byte>& out_data, bool head_only = false) {
     return false;
 }
 
@@ -609,7 +618,7 @@ std::unique_ptr<std::istream> Mlib::create_ifstream(
     }
     if (any(source_types & FileStorageSourceTypes::REMOTE)) {
         std::vector<std::byte> data;
-        if (fetch_from_remote(filename.generic_string(), data, false)) {
+        if (fetch_path_from_remote(filename, data, false)) {
             cache_if_requested(filename, data, source_types);
             return std::make_unique<MemoryIStream>(std::move(data));
         }
@@ -636,7 +645,7 @@ std::vector<std::byte> Mlib::read_file_bytes(const Utf8Path& filename, FileStora
 
     if (any(source_types & FileStorageSourceTypes::REMOTE)) {
         std::vector<std::byte> buffer;
-        if (fetch_from_remote(filename.generic_string(), buffer, false)) {
+        if (fetch_path_from_remote(filename, buffer, false)) {
             cache_if_requested(filename, buffer, source_types);
             return buffer;
         }
@@ -672,7 +681,7 @@ bool Mlib::path_exists(const Utf8Path& filename, FileStorageSourceTypes source_t
     }
     if (any(source_types & FileStorageSourceTypes::REMOTE)) {
         std::vector<std::byte> dummy;
-        return fetch_from_remote(filename.generic_string(), dummy, true);
+        return fetch_path_from_remote(filename, dummy, true);
     }
     return false;
 }

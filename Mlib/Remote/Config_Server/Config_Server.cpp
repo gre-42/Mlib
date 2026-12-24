@@ -11,6 +11,7 @@
 #include <Mlib/Remote/Network_Transmission_Status.hpp>
 #include <Mlib/Remote/Remote_Socket.hpp>
 #include <Mlib/Remote/Sockets/Websocket.hpp>
+#include <Mlib/Remote/Url/Url_To_Path.hpp>
 #include <Mlib/Strings/Base64.hpp>
 #include <boost/beast/core.hpp>
 #include <boost/beast/http.hpp>
@@ -25,28 +26,6 @@ namespace http = beast::http;
 namespace websocket = beast::websocket;
 namespace asio = boost::asio;
 using tcp = asio::ip::tcp;
-
-template <typename T>
-concept UrlSegment = std::convertible_to<T, boost::urls::url_view>;
-
-template <UrlSegment... Args>
-static Utf8Path concatenate(Utf8Path root, Args&&... targets) {
-    auto process_one = [&](boost::core::string_view target) {
-        auto parsed = boost::urls::parse_path(target);
-        if (parsed.has_error()) {
-            throw std::system_error(parsed.error(), (std::stringstream() << "Could not parse \"" << target << '"').str());
-        }
-        for (auto const& seg : *parsed) {
-            if ((seg == ".") || (seg == "..")) {
-                throw std::runtime_error("Detected illegal character in URL");
-            }
-            root /= Utf8Path{seg};
-        }
-    };
-
-    (process_one(boost::core::string_view(std::forward<Args>(targets))), ...);
-    return root;
-}
 
 ConfigServer::ConfigServer(
     const RemoteSocket& remote_socket,
