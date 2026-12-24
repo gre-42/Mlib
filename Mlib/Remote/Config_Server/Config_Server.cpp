@@ -114,7 +114,7 @@ boost::beast::http::message_generator ConfigServer::handle_request(
         status = http::status::bad_request; 
     } else {
         auto url_path = url_res->path();
-        RequestOverrides reo{headers, req, url_path, concatenate(static_dir_, url_path), std::nullopt};
+        RequestOverrides reo{headers, req, url_path, url_to_path(static_dir_, url_path), std::nullopt};
         
         for (const auto& g : response_generators_) {
             auto response = g->reply(reo);
@@ -130,7 +130,7 @@ boost::beast::http::message_generator ConfigServer::handle_request(
         }
     }
 
-    RequestOverrides reo{headers, req, "server/error.html", concatenate(static_dir_, "server", "error.html"), status};
+    RequestOverrides reo{headers, req, "server/error.html", url_to_path(static_dir_, "server", "error.html"), status};
     auto response = error_generator_->reply(reo);
     
     if (auto* message = std::get_if<http::message_generator>(&response)) {
