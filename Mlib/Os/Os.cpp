@@ -786,10 +786,12 @@ Generator<OverlayDirectoryEntry> list_dir_impl(
                     ec);
             }
             Utf8Path rel = strip_base_prefix(Utf8Path::from_path(it->path()), base);
-            if (!seen.insert(rel).second) {
-                throw std::runtime_error(std::format("Found multiple pathes: \"{}\"", rel.string()));
+            auto entry = OverlayDirectoryEntry{std::move(rel), *it};
+            if (seen.insert(rel).second) {
+                co_yield std::move(entry);
+            } else if (!entry.is_listable()) {
+                throw std::runtime_error(std::format("Found multiple files: \"{}\"", rel.string()));
             }
-            co_yield OverlayDirectoryEntry{std::move(rel), *it};
         }
         if (ec) {
             throw std::filesystem::filesystem_error(
