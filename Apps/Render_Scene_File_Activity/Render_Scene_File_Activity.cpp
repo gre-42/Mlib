@@ -359,8 +359,10 @@ void android_main(android_app* app)
     RealtimeThreadsGuard rttsg{ 0 };
     ThreadInitializer ti{"Main", ThreadAffinity::POOL};
 
-    const ArgParser parser(
+    const char* help =
         "Usage: render_scene_file working_directory scene.scn.json\n"
+        "    [--help]\n"
+        "    [--fetch_url <url>]\n"
         "    [--wire_frame]\n"
         "    [--cull_faces]\n"
         "    [--fly]\n"
@@ -482,7 +484,9 @@ void android_main(android_app* app)
         "    [--print_remote_data\n"
         "    [--print_remote_metadata\n"
         "    [--debug_vector_allocation\n"
-        "    [--verbose]",
+        "    [--verbose]";
+    const ArgParser parser(
+        help,
         {"--wire_frame",
          "--cull_faces",
          "--fly",
@@ -529,7 +533,8 @@ void android_main(android_app* app)
          "--print_remote_stats",
          "--debug_vector_allocation",
          "--verbose"},
-        {"--record_track_basename",
+        {"--fetch_url",
+         "--record_track_basename",
          "--flavor",
          "--mesh",
          "--animated_mesh",
@@ -609,12 +614,21 @@ void android_main(android_app* app)
          "--rgba_debug_image",
          "--shader_platform"});
     try {
-#ifdef __EMSCRIPTEN__
+        #ifdef __EMSCRIPTEN__
         const auto args = parser.parsed(argc, argv);
-#else
+        #else
         const char* argv[] = {"appname", "/;/data", "/levels/main/main.scn.json"};
         const auto args = parser.parsed(sizeof(argv) / sizeof(argv[0]), argv);
-#endif
+        #endif
+        if (args.has_named("--help")) {
+            lout() << help;
+            return 0;
+        }
+        #ifdef __EMSCRIPTEN__
+        if (args.has_named_value("--fetch_url")) {
+            set_fetch_url(Url{args.named_value("--fetch_url")});
+        }
+        #endif
         args.assert_num_unnamed(2);
         auto search_path = split_semicolon_separated_pathes(args.unnamed_value(0));
         auto initial_main_scene_filename = std::filesystem::absolute(args.unnamed_value(1)).string();

@@ -27,16 +27,21 @@ struct ValueAndListIterator {
 
 template <class TList, class TMap>
 class OrderedGenericMap {
+    OrderedGenericMap(const OrderedGenericMap&) = delete;
+    OrderedGenericMap& operator = (const OrderedGenericMap&) = delete;
 public:
     using key_type = TMap::key_type;
-    using value_type = TMap::value_type;    
+    using value_type = TMap::value_type;
     using mapped_type = TMap::mapped_type;
     using node_type = TMap::node_type;
     using iterator = TList::iterator;
+    using const_iterator = TList::const_iterator;
     using iterated_type = TList::value_type;
     using payload_type = mapped_type::Value;
     OrderedGenericMap() = default;
     template <class... Args>
+        requires (!std::same_as<std::remove_cvref_t<Args>, OrderedGenericMap> && ...)
+                && std::constructible_from<TMap, Args...>
     explicit OrderedGenericMap(Args&&... v)
         : map_(std::forward<Args>(v)...)
     {
@@ -44,20 +49,26 @@ public:
             throw std::runtime_error("Ordered map not empty upon initialization");
         }
     }
-    template <class... Args>
-    std::pair<payload_type&, bool> try_emplace(const key_type& key, Args&&... args) {
-        auto res = map_.try_emplace(key, std::forward<Args>(args)...);
-        if (res.second) {
-            auto list_iterator = elements_.emplace(elements_.end(), res.first->first, res.first->second.value);
-            res.first->second.list_iterator = list_iterator;
+    OrderedGenericMap(std::initializer_list<std::pair<key_type, payload_type>> init) {
+        for (auto&& [k, v] : init) {
+            // Initializer lists are const, so no std::move here.
+            if (!try_emplace(k, v).second) {
+                throw std::runtime_error("Duplicate key during map initialization");
+            }
         }
-        return {res.first->second.value, res.second};
     }
     template <class TKey, class... Args>
     std::pair<payload_type&, bool> try_emplace(TKey&& key, Args&&... args) {
         auto res = map_.try_emplace(std::forward<TKey>(key), std::forward<Args>(args)...);
         if (res.second) {
-            auto list_iterator = elements_.emplace(elements_.end(), res.first->first, res.first->second.value);
+            auto list_iterator = [&](){
+                try {
+                    return elements_.emplace(elements_.end(), res.first->first, res.first->second.value);
+                } catch (...) {
+                    map_.erase(res.first);
+                    throw;
+                }
+            }();
             res.first->second.list_iterator = list_iterator;
         }
         return {res.first->second.value, res.second};
@@ -65,13 +76,23 @@ public:
     decltype(auto) insert(node_type&& nh) {
         auto res = map_.insert(std::move(nh));
         if (res.inserted) {
-            auto list_iterator = elements_.emplace(elements_.end(), res.position->first, res.position->second.value);
+            auto list_iterator = [&](){
+                try {
+                    return elements_.emplace(elements_.end(), res.position->first, res.position->second.value);
+                } catch (...) {
+                    nh = map_.extract(res.first);
+                    throw;
+                }
+            }();
             res.position->second.list_iterator = list_iterator;
         }
         return res;
     }
     payload_type& at(const key_type& k) {
         return map_.at(k).value;
+    }
+    const payload_type& at(const key_type& k) const {
+        return const_cast<OrderedGenericMap&>(*this).at(k);
     }
     node_type extract(const key_type& k) {
         auto res = map_.extract(k);
@@ -94,6 +115,12 @@ public:
     size_t erase(const key_type& k) {
         auto res = try_extract(k);
         return !res.empty();
+    }
+    decltype(auto) begin() {
+        return elements_.begin();
+    }
+    decltype(auto) end() {
+        return elements_.end();
     }
     decltype(auto) begin() const {
         return elements_.begin();

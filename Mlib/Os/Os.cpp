@@ -331,43 +331,8 @@ LLog Mlib::lout(LogFlags flags) {
         }};
 }
 
-// Platform-specific pathes (CACHE preceeds RESOURCES)
-#ifdef __EMSCRIPTEN__
-
-static constexpr FileStorageLocationType LOCAL_SEARCH_ORDER[] = {
-    FileStorageLocationType::CACHE,
-    FileStorageLocationType::EXTERNAL,
-    FileStorageLocationType::RESOURCES
-};
-
-Utf8Path get_base_path(FileStorageLocationType type) {
-    switch (type) {
-        case FileStorageLocationType::RESOURCES: return "/res";
-        case FileStorageLocationType::EXTERNAL:  return "/ext";
-        case FileStorageLocationType::CACHE:     return "/cache";
-    }
-    throw std::runtime_error("Unknown file location type");
-}
-
-#else
-
-static constexpr FileStorageLocationType LOCAL_SEARCH_ORDER[] = {
-    FileStorageLocationType::EXTERNAL
-};
-
-Utf8Path get_base_path(FileStorageLocationType type) {
-    switch (type) {
-        case FileStorageLocationType::EXTERNAL:  return "";
-    }
-    throw std::runtime_error("Unknown file location type");
-}
-
-#endif
-
 // Path concatenation with '+' instead of std::filesystem::path::operator/
-Utf8Path resolve_path(FileStorageLocationType type, const Utf8Path& filename) {
-    auto base = get_base_path(type);
-
+Utf8Path resolve_path(const Utf8Path& base, const Utf8Path& filename) {
     if (base.empty()) {
         return filename;
     }
@@ -555,7 +520,7 @@ bool fetch_from_remote(const Url& url, std::vector<std::byte>& out_data, bool he
 
 bool fetch_path_from_remote(const Utf8Path& path, std::vector<std::byte>& out_data, bool head_only = false) {
     return fetch_from_remote(
-        path_to_url(get_appdata_directory(), Url{"public/fetch"}, path),
+        path_to_url(get_appdata_directory(), get_fetch_url(), path),
         out_data,
         head_only);
 }
@@ -596,9 +561,9 @@ std::unique_ptr<std::istream> Mlib::create_ifstream(
         lwarn() << "Opening file \"" << filename.string() << '"';
         break;
     }
-    for (auto type : LOCAL_SEARCH_ORDER) {
+    for (const auto& [type, base] : get_mount_points()) {
         if (any(source_types & type)) {
-            Utf8Path full_path = resolve_path(type, filename);
+            Utf8Path full_path = resolve_path(base, filename);
             auto stream = std::make_unique<std::ifstream>(full_path, mode);
             if (stream->is_open()) {
                 return stream;
@@ -649,7 +614,7 @@ std::unique_ptr<std::ostream> Mlib::create_ofstream(
     FileStorageDestinationType storage_type) 
 {
     auto loc_type = (FileStorageLocationType)storage_type;
-    Utf8Path full_path = resolve_path(loc_type, filename);
+    Utf8Path full_path = resolve_path(get_base_path(loc_type), filename);
 
 #ifdef __EMSCRIPTEN__
     // SyncingOfstream sets the fail but in the constructor, if buf_.open() fails
@@ -671,9 +636,9 @@ static bool full_path_exists(const Utf8Path& resolved_path) {
 }
 
 bool Mlib::path_exists(const Utf8Path& filename, FileStorageSourceTypes source_types) {
-    for (auto type : LOCAL_SEARCH_ORDER) {
+    for (const auto& [type, base] : get_mount_points()) {
         if (any(source_types & type)) {
-            if (full_path_exists(resolve_path(type, filename))) {
+            if (full_path_exists(resolve_path(base, filename))) {
                 return true;
             }
         }
@@ -763,12 +728,11 @@ Generator<OverlayDirectoryEntry> list_dir_impl(
     std::unordered_set<std::string> seen;
     bool found_any = false;
 
-    for (auto type : LOCAL_SEARCH_ORDER) {
+    for (const auto& [type, base] : get_mount_points()) {
         if (!any(source_types & type)) {
             continue;
         }
-        auto base = get_base_path(type);
-        auto full = resolve_path(type, path);
+        auto full = resolve_path(base, path);
         if (!full_path_exists(full)) {
             continue;
         }
@@ -846,7 +810,6 @@ void Mlib::init_file_storage() {
     mkdir("/persist/ext", 0777);
     mkdir("/persist/cache", 0777);
 
-    // Bestehende Pfade /ext und /cache beibehalten
     symlink("/persist/ext", "/ext");
     symlink("/persist/cache", "/cache");
 }

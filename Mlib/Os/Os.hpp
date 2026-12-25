@@ -121,20 +121,6 @@ ndk_helper::DirectoryIterator list_dir(
     FileStorageSourceTypes source_types = FileStorageSourceTypes::LOCAL);
 bool is_listable(const ndk_helper::DirectoryEntry& entry);
 #else
-#ifdef __EMSCRIPTEN__
-enum class FileStorageLocationType {
-    RESOURCES = (int)FileStorageSourceTypes::RESOURCES,
-    EXTERNAL = (int)FileStorageSourceTypes::EXTERNAL,
-    CACHE = (int)FileStorageSourceTypes::CACHE,
-};
-#else
-enum class FileStorageLocationType {
-    EXTERNAL = (int)FileStorageSourceTypes::EXTERNAL,
-};
-#endif
-inline FileStorageSourceTypes operator & (FileStorageSourceTypes a, FileStorageLocationType b) {
-    return (FileStorageSourceTypes)((int)a & (int)b);
-}
 class OverlayDirectoryEntry {
 public:
     OverlayDirectoryEntry(

@@ -319,7 +319,8 @@ int main(int argc, char** argv) {
     const char* help =
         "Usage: render_scene_file working_directory scene.scn.json\n"
         "    [--help]\n"
-        "    [--app_reldir]\n"
+        "    [--app_reldir <dir>]\n"
+        "    [--www_dir <dir>]\n"
         "    [--wire_frame]\n"
         "    [--cull_faces]\n"
         "    [--fly]\n"
@@ -504,6 +505,7 @@ int main(int argc, char** argv) {
          "--wrap_malloc",
          "--verbose"},
         {"--app_reldir",
+         "--www_dir",
          "--record_track_basename",
          "--flavor",
          "--mesh",
@@ -599,7 +601,9 @@ int main(int argc, char** argv) {
             set_app_reldir(args.named_value("--app_reldir"));
             create_directories(get_appdata_directory());
         }
-
+        if (args.has_named_value("--www_dir")) {
+            append_www_dir(args.named_value("--www_dir"));
+        }
         args.assert_num_unnamed(2);
         if (args.has_named_value("--thread_limit")) {
             set_thread_limit(safe_sto<uint32_t>(args.named_svalue("--thread_limit")));

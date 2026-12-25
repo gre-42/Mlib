@@ -1,13 +1,10 @@
 #include "stb_image_load.hpp"
 #include <Mlib/Misc/Features.hpp>
+#include <Mlib/Os/Os.hpp>
 #include <climits>
 #include <cstdlib>
 #include <stb/stb_image_bpc.h>
 #include <stdexcept>
-
-#if defined(__ANDROID__) || defined(__EMSCRIPTEN__)
-#include <Mlib/Os/Os.hpp>
-#endif
 
 #ifdef WITHOUT_THREAD_LOCAL
 #include <mutex>
@@ -72,7 +69,6 @@ std::variant<StbInfo<uint8_t>, StbInfo<uint16_t>> stb_load(
             0,
             &bytes_per_pixel);
     } else {
-#if defined(__ANDROID__) || defined(__EMSCRIPTEN__)
         std::vector<std::byte> buffer = Mlib::read_file_bytes(filename);
         if (buffer.size() > INT_MAX) {
             throw std::runtime_error("File too large");
@@ -85,15 +81,14 @@ std::variant<StbInfo<uint8_t>, StbInfo<uint16_t>> stb_load(
             &nrChannels,
             0,
             &bytes_per_pixel);
-#else
-        image = stbi_load_bpc(
-                filename.c_str(),
-                &width,
-                &height,
-                &nrChannels,
-                0,
-                &bytes_per_pixel);
-#endif
+        // Does not work for remote files
+        // image = stbi_load_bpc(
+        //         filename.c_str(),
+        //         &width,
+        //         &height,
+        //         &nrChannels,
+        //         0,
+        //         &bytes_per_pixel);
     }
     if (image == nullptr) {
         throw std::runtime_error("Could not load \"" + filename.string() + '"');
