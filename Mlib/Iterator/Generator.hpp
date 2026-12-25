@@ -14,5 +14,5 @@
 
 namespace Mlib {
     template <class Ref>
-    using Generator = MLIB_GENERATOR_NS::generator<T>;
+    using Generator = MLIB_GENERATOR_NS::generator<Ref>;
 }
