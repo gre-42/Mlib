@@ -57,21 +57,13 @@ public:
             }
         }
     }
+    template <class... Args>
+    std::pair<payload_type&, bool> try_emplace(const key_type&& key, Args&&... args) {
+        return try_emplace_internal(key, std::forward<Args>(args)...);
+    }
     template <class TKey, class... Args>
     std::pair<payload_type&, bool> try_emplace(TKey&& key, Args&&... args) {
-        auto res = map_.try_emplace(std::forward<TKey>(key), std::forward<Args>(args)...);
-        if (res.second) {
-            auto list_iterator = [&](){
-                try {
-                    return elements_.emplace(elements_.end(), res.first->first, res.first->second.value);
-                } catch (...) {
-                    map_.erase(res.first);
-                    throw;
-                }
-            }();
-            res.first->second.list_iterator = list_iterator;
-        }
-        return {res.first->second.value, res.second};
+        return try_emplace_internal(std::forward<TKey>(key), std::forward<Args>(args)...);
     }
     decltype(auto) insert(node_type&& nh) {
         auto res = map_.insert(std::move(nh));
@@ -139,6 +131,22 @@ public:
         elements_.clear();
     }
 private:
+    template <class TKey, class... Args>
+    std::pair<payload_type&, bool> try_emplace_internal(TKey&& key, Args&&... args) {
+        auto res = map_.try_emplace(std::forward<TKey>(key), std::forward<Args>(args)...);
+        if (res.second) {
+            auto list_iterator = [&](){
+                try {
+                    return elements_.emplace(elements_.end(), res.first->first, res.first->second.value);
+                } catch (...) {
+                    map_.erase(res.first);
+                    throw;
+                }
+            }();
+            res.first->second.list_iterator = list_iterator;
+        }
+        return {res.first->second.value, res.second};
+    }
     TMap map_;
     TList elements_;
 };
