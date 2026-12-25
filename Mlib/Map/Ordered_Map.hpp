@@ -72,7 +72,7 @@ public:
                 try {
                     return elements_.emplace(elements_.end(), res.position->first, res.position->second.value);
                 } catch (...) {
-                    nh = map_.extract(res.first);
+                    nh = map_.extract(res.position);
                     throw;
                 }
             }();
