@@ -57,6 +57,7 @@
 #include <Mlib/Os/Threads/Thread_Affinity.hpp>
 #include <Mlib/Os/Threads/Thread_Initializer.hpp>
 #include <Mlib/Os/Threads/Thread_Safe_Promise.hpp>
+#include <Mlib/Os/Url/Url.hpp>
 #include <Mlib/Physics/Bullets/Bullet_Property_Db.hpp>
 #include <Mlib/Physics/Dynamic_Lights/Dynamic_Light_Db.hpp>
 #include <Mlib/Physics/Smoke_Generation/Surface_Contact_Db.hpp>
