@@ -49,8 +49,11 @@ const Url& Mlib::get_fetch_url() {
 }
 #else
 void Mlib::append_www_dir(Utf8Path path) {
-    get_mount_points_internal().emplace_back(
+    if (!get_mount_points_internal().try_emplace(
         FileStorageLocationType::WWW_DIR,
-        std::move(path));
+        std::move(path)).second)
+    {
+        throw std::runtime_error("www_dir already added");
+    }
 }
 #endif
