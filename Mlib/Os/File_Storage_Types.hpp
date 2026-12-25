@@ -1,10 +1,10 @@
 #pragma once
 #include <Mlib/Iterator/Generator.hpp>
+#include <Mlib/Strings/Utf8_Path.hpp>
 
 namespace Mlib {
 
 class Url;
-class Utf8Path;
 
 enum class FileStorageSourceTypes {
     NONE = 0,
@@ -50,7 +50,7 @@ inline FileStorageSourceTypes operator & (FileStorageSourceTypes a, FileStorageL
 
 struct OverlayMountPoint{
     FileStorageLocationType location_type;
-    const Utf8Path& path;
+    Utf8Path path;
 };
 
 Generator<OverlayMountPoint> get_mount_points();
