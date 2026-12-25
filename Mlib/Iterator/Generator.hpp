@@ -13,6 +13,6 @@
 #endif
 
 namespace Mlib {
-    template <class T>
+    template <class Ref>
     using Generator = MLIB_GENERATOR_NS::generator<T>;
 }
