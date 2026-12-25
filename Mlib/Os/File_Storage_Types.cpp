@@ -49,7 +49,7 @@ const Url& Mlib::get_fetch_url() {
 }
 #else
 void Mlib::append_www_dir(Utf8Path path) {
-    mount_points_internal().emplace_back(
+    get_mount_points_internal().emplace_back(
         FileStorageLocationType::WWW_DIR,
         std::move(path));
 }
