@@ -27,7 +27,7 @@
 #include <filesystem>
 #include <stdexcept>
 
-static uint32_t CACHE_FILE_VERSION = 94;
+static uint32_t CACHE_FILE_VERSION = 95;
 
 namespace fs = std::filesystem;
 
