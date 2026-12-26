@@ -14,6 +14,7 @@ using namespace Mlib;
 namespace KnownArgs {
 BEGIN_ARGUMENT_LIST;
 DECLARE_ARGUMENT(duration);
+DECLARE_ARGUMENT(must_exist);
 }
 
 ResetCountdown::ResetCountdown(PhysicsScene& physics_scene)
@@ -22,7 +23,7 @@ ResetCountdown::ResetCountdown(PhysicsScene& physics_scene)
 
 void ResetCountdown::execute(const LoadSceneJsonUserFunctionArgs& args) {
     args.arguments.validate(KnownArgs::options);
-    if (countdown_start == nullptr) {
+    if ((countdown_start == nullptr) && args.arguments.at<bool>(KnownArgs::must_exist, true)) {
         throw std::runtime_error("Countdown not instantiated");
     }
     countdown_start->reset(args.arguments.at<float>(KnownArgs::duration) * seconds);
