@@ -423,6 +423,9 @@ bool fetch_from_remote(const Url& url, std::vector<std::byte>& out_data, WhatToF
         }
         return true;
     } else if (what_to_fetch == WhatToFetch::HEAD) {
+        if (fetch->status != 404) {
+            throw std::runtime_error(std::format("HTTP status code is not 404, but {} for URL \"{}\"", fetch->status, url.buffer()));
+        }
         return false;
     }
     throw std::runtime_error(std::format("Fetch error (HTTP {}) at: \"{}\"", fetch->status, url.buffer()));
