@@ -387,6 +387,8 @@ enum class WhatToFetch {
     HEAD
 };
 
+#ifdef __EMSCRIPTEN__
+
 bool fetch_from_remote(const Url& url, std::vector<std::byte>& out_data, WhatToFetch what_to_fetch) {
     emscripten_fetch_attr_t attr;
     emscripten_fetch_attr_init(&attr);
