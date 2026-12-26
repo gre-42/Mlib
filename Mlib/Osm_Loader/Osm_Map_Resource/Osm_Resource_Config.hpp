@@ -90,6 +90,7 @@ struct OsmResourceConfig {
     bool truncate_out_of_bounds = false;
     double small_margin = 0.5 * meters;
     double large_margin = 2. * small_margin;
+    CompressedScenePos bounding_segment_length = (CompressedScenePos)(0 * meters);
     std::string heightmap;
     std::string heightmap_mask;
     size_t heightmap_extension = 0;

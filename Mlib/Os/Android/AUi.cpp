@@ -44,7 +44,7 @@ void AUi::RequestReadExternalStoragePermission() {
 std::unique_ptr<std::istream> AUi::OpenFile(
     const Utf8Path& filename,
     std::ios_base::openmode mode,
-    FileStorageSourceTypes storage_types)
+    FileStorageLocationTypes storage_types)
 {
     std::vector<std::byte> buffer = ndk_helper::JNIHelper::GetInstance()->ReadFile(
         filename.lexically_normal().c_str(),
@@ -55,14 +55,14 @@ std::unique_ptr<std::istream> AUi::OpenFile(
 
 std::vector<std::byte> AUi::ReadFile(
     const Utf8Path& filename,
-    FileStorageSourceTypes storage_types)
+    FileStorageLocationTypes storage_types)
 {
     return ndk_helper::JNIHelper::GetInstance()->ReadFile(filename.lexically_normal().c_str(), storage_types);
 }
 
 bool AUi::PathExists(
     const Utf8Path& path,
-    FileStorageSourceTypes storage_types)
+    FileStorageLocationTypes storage_types)
 {
     return ndk_helper::JNIHelper::GetInstance()->PathExists(path.lexically_normal().c_str(), storage_types);
 }
@@ -71,7 +71,7 @@ ndk_helper::DirectoryIterator AUi::ListDir(const Utf8Path& dirname) {
     return ndk_helper::JNIHelper::GetInstance()->ListDir(dirname.lexically_normal().c_str());
 }
 
-std::string AUi::GetFilesDir(FileStorageDestinationType storage_type) {
+std::string AUi::GetFilesDir(FileStorageLocationTypes storage_type) {
     return ndk_helper::JNIHelper::GetInstance()->GetFilesDir(storage_type);
 }
 

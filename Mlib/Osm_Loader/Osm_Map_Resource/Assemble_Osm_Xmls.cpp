@@ -44,7 +44,7 @@ void Mlib::assemble_osm_xmls(
                     truncate_geo_out_of_bounds(layer_naws, layer_bounds.lat_lon_aabb());
                 }
             }
-            if (config.truncate_out_of_bounds && !layer_bounds.empty() && !layer_naws.geo_nodes.empty()) {
+            if (!layer_bounds.empty() && !layer_naws.geo_nodes.empty()) {
                 bounds_bvh.insert(
                     TransformationMatrix<double, double, 2>::identity(),
                     layer_bounds.global_meters_aabb(osm_bounds.normalization_matrix()),
@@ -77,8 +77,8 @@ void Mlib::assemble_osm_xmls(
             transform_osm_nodes(inserted_naws, insert.transform, inserted_bounds.normalization_matrix());
             if (config.truncate_out_of_bounds) {
                 truncate_meters_out_of_bounds(inserted_naws, bounds_bvh);
-                bounds_bvh.insert(insert.transform, inserted_bounds.local_meters_aabb(), insert.style);
             }
+            bounds_bvh.insert(insert.transform, inserted_bounds.local_meters_aabb(), insert.style);
             if (insert.style.smoothen_ways.has_value()) {
                 set_smoothen_ways(inserted_naws, *insert.style.smoothen_ways);
             }

@@ -154,7 +154,7 @@ OsmMapResource::OsmMapResource(
     SceneNodeResources& scene_node_resources,
     const OsmResourceConfig& config,
     const std::string& debug_prefix,
-    FileStorageDestinationType file_storage_type)
+    FileStorageLocationTypes file_storage_type)
     : ISceneNodeResource{"OsmMapResource"}
     , hri_{ scene_node_resources, { 90.f * degrees, 0.f, 0.f }, config.scale }
     , scene_node_resources_{ scene_node_resources }
@@ -492,9 +492,9 @@ OsmMapResource::OsmMapResource(
         osm_bounds.local_meters_aabb().casted<CompressedScenePos>(),
         map_outer_contour,
         nodes,
-        (CompressedScenePos)100.,   // border_width_explicit
-        (CompressedScenePos)10.,    // border_width_auto
-        (CompressedScenePos)50. };
+        (CompressedScenePos)100.,           // border_width_explicit
+        (CompressedScenePos)10.,            // border_width_auto
+        config.bounding_segment_length };   // segment_length
 
     auto draw_terrain_triangles = [&config](TriangleList<CompressedScenePos>& dest, const std::list<FixedArray<ColoredVertex<CompressedScenePos>, 3>>& source){
         for (const auto& t : source) {
@@ -1888,7 +1888,7 @@ OsmMapResource::OsmMapResource(
     auto ifstr = create_ifstream(
         level_filename,
         std::ios::binary,
-        FileStorageSourceTypes::LOCAL | FileStorageSourceTypes::REMOTE);
+        FileStorageLocationTypes::LOCAL | FileStorageLocationTypes::REMOTE);
     if (ifstr->fail()) {
         throw std::runtime_error("Could not open input OSM-map binary file for read: \"" + level_filename + '"');
     }
@@ -1915,7 +1915,7 @@ const StreetBvh3d& OsmMapResource::street_bvh() const {
 
 void OsmMapResource::save_to_file(
     const std::string& filename,
-    FileStorageDestinationType file_storage_type) const
+    FileStorageLocationTypes file_storage_type) const
 {
     auto ofstr = create_ofstream(filename, std::ios::binary, file_storage_type);
     if (ofstr->fail()) {

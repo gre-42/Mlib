@@ -215,6 +215,7 @@ DECLARE_ARGUMENT(smoothed_aeroways);
 DECLARE_ARGUMENT(max_smooth_highway_length);
 DECLARE_ARGUMENT(steiner_point_distances_road);
 DECLARE_ARGUMENT(steiner_point_distances_steiner);
+DECLARE_ARGUMENT(bounding_segment_length);
 DECLARE_ARGUMENT(min_dist_to_terrain_region);
 DECLARE_ARGUMENT(curb_alpha);
 DECLARE_ARGUMENT(curb2_alpha);
@@ -922,6 +923,9 @@ static void load_osm_resource(const LoadSceneJsonUserFunctionArgs& args) {
         if (args.arguments.contains(KnownArgs::steiner_point_distances_steiner)) {
             config.steiner_point_distances_steiner = args.arguments.at_vector_non_null<double>(KnownArgs::steiner_point_distances_steiner, from_meters);
         }
+        if (args.arguments.contains(KnownArgs::bounding_segment_length)) {
+            config.bounding_segment_length = fixed_from_meters(args.arguments.at<ScenePos>(KnownArgs::bounding_segment_length));
+        }
         if (args.arguments.contains(KnownArgs::min_dist_to_terrain_region)) {
             config.min_dist_to_terrain_region = args.arguments.at<float>(KnownArgs::min_dist_to_terrain_region);
         }
@@ -1172,19 +1176,20 @@ static void load_osm_resource(const LoadSceneJsonUserFunctionArgs& args) {
         } else {
             fg.update("Load OSM map (cache disabled)");
         }
+        auto location_types = FileStorageLocationTypes::CACHE | FileStorageLocationTypes::EXTERNAL;
         osm_map_resource = std::make_shared<OsmMapResource>(
             scene_node_resources,
             config,
             *resource_name,
-            FileStorageDestinationType::CACHE);
+            location_types);
         if (enable_cache) {
-            osm_map_resource->save_to_file(cache_filename, FileStorageDestinationType::CACHE);
+            osm_map_resource->save_to_file(cache_filename, location_types);
             if (old_cache_file_version != CACHE_FILE_VERSION) {
                 std::scoped_lock lock{cache_file_mutex};
                 auto ofstr = create_ofstream(
                     cache_version_filename,
                     std::ios::out,
-                    FileStorageDestinationType::CACHE);
+                    location_types);
                 if (ofstr->fail()) {
                     throw std::runtime_error("Could not open cache version file \"" + cache_version_filename + "\" for writing");
                 }

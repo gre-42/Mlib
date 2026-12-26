@@ -22,14 +22,19 @@ static OrderedUnorderedMap<FileStorageLocationType, Utf8Path>& get_mount_points_
     return result;
 }
 
-Generator<OverlayMountPoint> Mlib::get_mount_points() {
+Generator<OverlayMountPoint> Mlib::get_mount_points(FileStorageLocationTypes filter) {
     for (const auto& [type, base] : get_mount_points_internal()) {
-        co_yield OverlayMountPoint{type, base};
+        if (any(filter & type)) {
+            co_yield OverlayMountPoint{type, base};
+        }
     }
 }
 
-const Utf8Path& Mlib::get_base_path(FileStorageLocationType type) {
-    return get_mount_points_internal().at(type);
+const OverlayMountPoint& Mlib::get_first_mount_point(FileStorageLocationTypes filter) {
+    for (const auto& m : get_mount_points(filter)) {
+        return m;
+    }
+    throw std::runtime_error(std::format("Could not find destination mount point of type {}", (int)filter));
 }
 
 #ifdef __ANDROID__

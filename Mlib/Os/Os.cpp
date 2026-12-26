@@ -102,7 +102,7 @@ std::ostream& LLog::ref() const {
 
 static Utf8Path get_path_in_files_dir(
     const std::initializer_list<std::string>& child_path,
-    FileStorageDestinationType storage_type)
+    FileStorageLocationTypes storage_type)
 {
     std::string res = AUi::GetFilesDir(storage_type);
     for (const auto& s : child_path) {
@@ -183,7 +183,7 @@ LLog Mlib::lout(LogFlags flags) {
 std::unique_ptr<std::istream> Mlib::create_ifstream(
     const Utf8Path& filename,
     std::ios_base::openmode mode,
-    FileStorageSourceTypes source_types)
+    FileStorageLocationTypes source_types)
 {
     switch (get_not_preloaded_behavior()) {
     case NotPreloadedBehavior::SILENT:
@@ -198,7 +198,7 @@ std::unique_ptr<std::istream> Mlib::create_ifstream(
 
 std::vector<std::byte> Mlib::read_file_bytes(
     const Utf8Path& filename,
-    FileStorageSourceTypes source_types)
+    FileStorageLocationTypes source_types)
 {
     return AUi::ReadFile(filename, source_types);
 }
@@ -206,19 +206,19 @@ std::vector<std::byte> Mlib::read_file_bytes(
 std::unique_ptr<std::ostream> Mlib::create_ofstream(
     const Utf8Path& filename,
     std::ios_base::openmode mode,
-    FileStorageDestinationType storage_type)
+    FileStorageLocationTypes storage_type)
 {
     auto fn = get_path_in_files_dir({filename}, storage_type);
     return std::make_unique<std::ofstream>(fn, mode);
 }
 
-bool Mlib::path_exists(const Utf8Path& filename, FileStorageSourceTypes source_types) {
+bool Mlib::path_exists(const Utf8Path& filename, FileStorageLocationTypes source_types) {
     return AUi::PathExists(filename, source_types);
 }
 
 void Mlib::remove_path(
     const Utf8Path& path,
-    FileStorageDestinationType storage_type)
+    FileStorageLocationTypes storage_type)
  {
     std::error_code ec;
     if (!std::filesystem::remove(get_path_in_files_dir({path}, storage_type), ec)) {
@@ -229,7 +229,7 @@ void Mlib::remove_path(
 void Mlib::rename_path(
     const Utf8Path& from,
     const Utf8Path& to,
-    FileStorageDestinationType storage_type)
+    FileStorageLocationTypes storage_type)
 {
     std::error_code ec;
     std::filesystem::rename(
@@ -243,7 +243,7 @@ void Mlib::rename_path(
 
 void Mlib::create_directories(
     const Utf8Path& dirname,
-    FileStorageDestinationType storage_type)
+    FileStorageLocationTypes storage_type)
 {
     std::error_code ec;
     std::filesystem::create_directories(get_path_in_files_dir({dirname}, storage_type), ec);
@@ -536,9 +536,9 @@ bool fetch_path_from_remote(const Utf8Path& url, std::vector<std::byte>& out_dat
 #endif // __EMSCRIPTEN__
 
 // Save downloaded data in cache, if CACHE flag is set
-void cache_if_requested(const Utf8Path& filename, const std::vector<std::byte>& data, FileStorageSourceTypes source_types) {
-    if (any(source_types & FileStorageSourceTypes::CACHE)) {
-        if (auto out = create_ofstream(filename, std::ios::binary, FileStorageDestinationType::CACHE)) {
+void cache_if_requested(const Utf8Path& filename, const std::vector<std::byte>& data, FileStorageLocationTypes source_types) {
+    if (any(source_types & FileStorageLocationTypes::CACHE)) {
+        if (auto out = create_ofstream(filename, std::ios::binary, FileStorageLocationTypes::CACHE)) {
             out->write(reinterpret_cast<const char*>(data.data()), integral_cast<std::streamsize>(data.size()));
             out->flush();
             if (out->fail()) {
@@ -551,7 +551,7 @@ void cache_if_requested(const Utf8Path& filename, const std::vector<std::byte>& 
 std::unique_ptr<std::istream> Mlib::create_ifstream(
     const Utf8Path& filename,
     std::ios_base::openmode mode,
-    FileStorageSourceTypes source_types)
+    FileStorageLocationTypes source_types)
 {
     switch (get_not_preloaded_behavior()) {
     case NotPreloadedBehavior::SILENT:
@@ -561,16 +561,14 @@ std::unique_ptr<std::istream> Mlib::create_ifstream(
         lwarn() << "Opening file \"" << filename.string() << '"';
         break;
     }
-    for (const auto& [type, base] : get_mount_points()) {
-        if (any(source_types & type)) {
-            Utf8Path full_path = resolve_path(base, filename);
-            auto stream = std::make_unique<std::ifstream>(full_path, mode);
-            if (stream->is_open()) {
-                return stream;
-            }
+    for (const auto& [type, base] : get_mount_points(source_types)) {
+        Utf8Path full_path = resolve_path(base, filename);
+        auto stream = std::make_unique<std::ifstream>(full_path, mode);
+        if (stream->is_open()) {
+            return stream;
         }
     }
-    if (any(source_types & FileStorageSourceTypes::REMOTE)) {
+    if (any(source_types & FileStorageLocationTypes::REMOTE)) {
         std::vector<std::byte> data;
         if (fetch_path_from_remote(filename, data, false)) {
             cache_if_requested(filename, data, source_types);
@@ -584,8 +582,8 @@ std::unique_ptr<std::istream> Mlib::create_ifstream(
     }
 }
 
-std::vector<std::byte> Mlib::read_file_bytes(const Utf8Path& filename, FileStorageSourceTypes source_types) {
-    auto local_sources = source_types & FileStorageSourceTypes::LOCAL;
+std::vector<std::byte> Mlib::read_file_bytes(const Utf8Path& filename, FileStorageLocationTypes source_types) {
+    auto local_sources = source_types & FileStorageLocationTypes::LOCAL;
     if (any(local_sources)) {
         auto f = create_ifstream(filename, std::ios::binary, local_sources);
         if (!f->fail()) {
@@ -597,7 +595,7 @@ std::vector<std::byte> Mlib::read_file_bytes(const Utf8Path& filename, FileStora
         }
     }
 
-    if (any(source_types & FileStorageSourceTypes::REMOTE)) {
+    if (any(source_types & FileStorageLocationTypes::REMOTE)) {
         std::vector<std::byte> buffer;
         if (fetch_path_from_remote(filename, buffer, false)) {
             cache_if_requested(filename, buffer, source_types);
@@ -611,10 +609,9 @@ std::vector<std::byte> Mlib::read_file_bytes(const Utf8Path& filename, FileStora
 std::unique_ptr<std::ostream> Mlib::create_ofstream(
     const Utf8Path& filename,
     std::ios_base::openmode mode,
-    FileStorageDestinationType storage_type) 
+    FileStorageLocationTypes storage_type) 
 {
-    auto loc_type = (FileStorageLocationType)storage_type;
-    Utf8Path full_path = resolve_path(get_base_path(loc_type), filename);
+    Utf8Path full_path = resolve_path(get_first_mount_point(storage_type).path, filename);
 
 #ifdef __EMSCRIPTEN__
     // SyncingOfstream sets the fail but in the constructor, if buf_.open() fails
@@ -635,15 +632,13 @@ static bool full_path_exists(const Utf8Path& resolved_path) {
     return false;
 }
 
-bool Mlib::path_exists(const Utf8Path& filename, FileStorageSourceTypes source_types) {
-    for (const auto& [type, base] : get_mount_points()) {
-        if (any(source_types & type)) {
-            if (full_path_exists(resolve_path(base, filename))) {
-                return true;
-            }
+bool Mlib::path_exists(const Utf8Path& filename, FileStorageLocationTypes source_types) {
+    for (const auto& [type, base] : get_mount_points(source_types)) {
+        if (full_path_exists(resolve_path(base, filename))) {
+            return true;
         }
     }
-    if (any(source_types & FileStorageSourceTypes::REMOTE)) {
+    if (any(source_types & FileStorageLocationTypes::REMOTE)) {
         std::vector<std::byte> dummy;
         return fetch_path_from_remote(filename, dummy, true);
     }
@@ -652,7 +647,7 @@ bool Mlib::path_exists(const Utf8Path& filename, FileStorageSourceTypes source_t
 
 void Mlib::remove_path(
     const Utf8Path& path,
-    FileStorageDestinationType storage_type)
+    FileStorageLocationTypes storage_type)
 {
     std::error_code ec;
     if (!std::filesystem::remove(path, ec)) {
@@ -663,7 +658,7 @@ void Mlib::remove_path(
 void Mlib::rename_path(
     const Utf8Path& from,
     const Utf8Path& to,
-    FileStorageDestinationType storage_type)
+    FileStorageLocationTypes storage_type)
 {
     std::error_code ec;
     std::filesystem::rename(from, to, ec);
@@ -674,7 +669,7 @@ void Mlib::rename_path(
 
 void Mlib::create_directories(
     const Utf8Path& dirname,
-    FileStorageDestinationType storage_type)
+    FileStorageLocationTypes storage_type)
 {
     std::error_code ec;
     std::filesystem::create_directories(dirname, ec);
@@ -723,15 +718,12 @@ bool OverlayDirectoryEntry::is_listable() const {
 template <typename UnderlyingIterator>
 Generator<OverlayDirectoryEntry> list_dir_impl(
     Utf8Path path,
-    FileStorageSourceTypes source_types)
+    FileStorageLocationTypes source_types)
 {
     std::unordered_set<std::string> seen;
     bool found_any = false;
 
-    for (const auto& [type, base] : get_mount_points()) {
-        if (!any(source_types & type)) {
-            continue;
-        }
+    for (const auto& [type, base] : get_mount_points(source_types)) {
         auto full = resolve_path(base, path);
         if (!full_path_exists(full)) {
             continue;
@@ -777,14 +769,14 @@ Generator<OverlayDirectoryEntry> list_dir_impl(
 
 Generator<OverlayDirectoryEntry> Mlib::list_dir(
     Utf8Path path,
-    FileStorageSourceTypes source_types)
+    FileStorageLocationTypes source_types)
 {
     return list_dir_impl<std::filesystem::directory_iterator>(std::move(path), source_types);
 }
 
 Generator<OverlayDirectoryEntry> Mlib::list_dir_recursive(
     Utf8Path path,
-    FileStorageSourceTypes source_types)
+    FileStorageLocationTypes source_types)
 {
     return list_dir_impl<std::filesystem::recursive_directory_iterator>(std::move(path), source_types);
 }

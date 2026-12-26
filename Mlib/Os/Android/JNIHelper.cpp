@@ -35,9 +35,9 @@ inline size_t stream_off_cast(std::streamoff source) {
     return (size_t)source;
 }
 
-static const Mlib::FileStorageDestinationType DESTINATION_FILE_STORAGES[] = {
-  Mlib::FileStorageDestinationType::EXTERNAL,
-  Mlib::FileStorageDestinationType::CACHE
+static const Mlib::FileStorageLocationTypes DESTINATION_FILE_STORAGES[] = {
+  Mlib::FileStorageLocationTypes::EXTERNAL,
+  Mlib::FileStorageLocationTypes::CACHE
 };
 
 namespace fs = std::filesystem;
@@ -160,7 +160,7 @@ static size_t AssetNameStart(const char* path) {
 //---------------------------------------------------------------------------
 std::vector<std::byte> JNIHelper::ReadFile(
   const char* fileName,
-  Mlib::FileStorageSourceTypes storage_types)
+  Mlib::FileStorageLocationTypes storage_types)
 {
   if (activity_ == nullptr) {
     Mlib::verbose_abort(
@@ -184,7 +184,7 @@ std::vector<std::byte> JNIHelper::ReadFile(
       }
     }
   }
-  if (any(storage_types & Mlib::FileStorageSourceTypes::RESOURCES)) {
+  if (any(storage_types & Mlib::FileStorageLocationTypes::RESOURCES)) {
     // Fallback to assetManager
     size_t start = AssetNameStart(fileName);
     AAssetManager* assetManager = activity_->assetManager;
@@ -211,7 +211,7 @@ std::vector<std::byte> JNIHelper::ReadFile(
 //---------------------------------------------------------------------------
 bool JNIHelper::PathExists(
   const char* fileName,
-  Mlib::FileStorageSourceTypes storage_types)
+  Mlib::FileStorageLocationTypes storage_types)
 {
   if (activity_ == nullptr) {
     Mlib::verbose_abort(
@@ -232,7 +232,7 @@ bool JNIHelper::PathExists(
       }
     }
   }
-  if (any(storage_types & Mlib::FileStorageSourceTypes::RESOURCES)) {
+  if (any(storage_types & Mlib::FileStorageLocationTypes::RESOURCES)) {
     // Fallback to assetManager
     size_t start = AssetNameStart(fileName);
     AAssetManager *assetManager = activity_->assetManager;
@@ -256,9 +256,9 @@ bool JNIHelper::PathExists(
 
 bool JNIHelper::PathExists(
   const char* file_name,
-  Mlib::FileStorageDestinationType storage_type)
+  Mlib::FileStorageLocationTypes storage_type)
 {
-  return PathExists(file_name, (Mlib::FileStorageSourceTypes)storage_type);
+  return PathExists(file_name, (Mlib::FileStorageLocationTypes)storage_type);
 }
 
 DirectoryEntry::DirectoryEntry(
@@ -323,10 +323,10 @@ DirectoryIterator::DirectoryIterator(
     filesystem_directory_iterators_it_ = filesystem_directory_iterators_.end();
   }
   auto dirs_file = fs::path{dir_name} / "directories.txt";
-  if (JNIHelper::GetInstance()->PathExists(dirs_file.c_str(), Mlib::FileStorageSourceTypes::RESOURCES)) {
+  if (JNIHelper::GetInstance()->PathExists(dirs_file.c_str(), Mlib::FileStorageLocationTypes::RESOURCES)) {
     std::vector<std::byte> buffer = JNIHelper::GetInstance()->ReadFile(
       dirs_file.c_str(),
-      Mlib::FileStorageSourceTypes::RESOURCES);
+      Mlib::FileStorageLocationTypes::RESOURCES);
     std::istringstream isstr{std::string((char *) buffer.data(), buffer.size())};
     std::string line;
     while (std::getline(isstr, line)) {
@@ -408,7 +408,7 @@ bool DirectoryIterator::subdir_iterator_not_at_end() const {
   return !subdirs_.empty() && (subdir_it_ != subdirs_.end());
 }
 
-std::string JNIHelper::GetFilesDir(Mlib::FileStorageDestinationType storage_type) {
+std::string JNIHelper::GetFilesDir(Mlib::FileStorageLocationTypes storage_type) {
   if (activity_ == nullptr) {
     Mlib::verbose_abort(
     "JNIHelper has not been initialized. Call init() to initialize the "
@@ -561,7 +561,7 @@ jclass JNIHelper::RetrieveClass(JNIEnv* jni, const char* class_name) {
   return class_retrieved;
 }
 
-jstring JNIHelper::GetFilesDirJString(JNIEnv* env, Mlib::FileStorageDestinationType storage_type) {
+jstring JNIHelper::GetFilesDirJString(JNIEnv* env, Mlib::FileStorageLocationTypes storage_type) {
   if (activity_ == nullptr) {
     Mlib::verbose_abort(
         "JNIHelper has not been initialized. Call init() to initialize the "
@@ -573,7 +573,7 @@ jstring JNIHelper::GetFilesDirJString(JNIEnv* env, Mlib::FileStorageDestinationT
   jobject obj_File;
   [&](){
     switch (storage_type) {
-      case Mlib::FileStorageDestinationType::EXTERNAL: {
+      case Mlib::FileStorageLocationTypes::EXTERNAL: {
         jmethodID mid = env->GetMethodID(cls_Env, "getExternalFilesDir",
                                         "(Ljava/lang/String;)Ljava/io/File;");
         if (mid == nullptr) {
@@ -585,7 +585,7 @@ jstring JNIHelper::GetFilesDirJString(JNIEnv* env, Mlib::FileStorageDestinationT
         }
         return;
       }
-      case Mlib::FileStorageDestinationType::CACHE: {
+      case Mlib::FileStorageLocationTypes::CACHE: {
         jmethodID mid = env->GetMethodID(cls_Env, "getCacheDir",
                                         "()Ljava/io/File;");
         if (mid == nullptr) {

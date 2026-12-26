@@ -72,8 +72,8 @@ private:
   bool subdir_iterator_not_at_end() const;
   std::unique_ptr<AAssetDir, decltype(&AAssetDir_close)> asset_dir_;
   const char* current_asset_filename_;
-  std::list<std::pair<std::filesystem::directory_iterator, Mlib::FileStorageDestinationType>> filesystem_directory_iterators_;
-  std::list<std::pair<std::filesystem::directory_iterator, Mlib::FileStorageDestinationType>>::iterator filesystem_directory_iterators_it_;
+  std::list<std::pair<std::filesystem::directory_iterator, Mlib::FileStorageLocationTypes>> filesystem_directory_iterators_;
+  std::list<std::pair<std::filesystem::directory_iterator, Mlib::FileStorageLocationTypes>>::iterator filesystem_directory_iterators_it_;
   std::filesystem::directory_iterator filesystem_directory_iterator_;
   std::list<std::string> subdirs_;
   std::list<std::string>::iterator subdir_it_;
@@ -107,7 +107,7 @@ class JNIHelper {
   jobject jni_helper_java_ref_;
   jclass jni_helper_java_class_;
 
-  jstring GetFilesDirJString(JNIEnv* env, Mlib::FileStorageDestinationType storage_type);
+  jstring GetFilesDirJString(JNIEnv* env, Mlib::FileStorageLocationTypes storage_type);
   jclass RetrieveClass(JNIEnv* jni, const char* class_name);
 
   JNIHelper();
@@ -189,14 +189,14 @@ class JNIHelper {
    */
   std::vector<std::byte> ReadFile(
     const char* file_name,
-    Mlib::FileStorageSourceTypes storage_types = Mlib::FileStorageSourceTypes::LOCAL);
+    Mlib::FileStorageLocationTypes storage_types = Mlib::FileStorageLocationTypes::LOCAL);
 
   bool PathExists(
     const char* file_name,
-    Mlib::FileStorageSourceTypes storage_types = Mlib::FileStorageSourceTypes::LOCAL);
+    Mlib::FileStorageLocationTypes storage_types = Mlib::FileStorageLocationTypes::LOCAL);
   bool PathExists(
     const char* file_name,
-    Mlib::FileStorageDestinationType storage_type);
+    Mlib::FileStorageLocationTypes storage_type);
   DirectoryIterator ListDir(const char* dir_name);
 
   /*
@@ -215,7 +215,7 @@ class JNIHelper {
    *
    * return: std::string containing external file diretory
    */
-  std::string GetFilesDir(Mlib::FileStorageDestinationType storage_type);
+  std::string GetFilesDir(Mlib::FileStorageLocationTypes storage_type);
 
   /*
    * Retrieve string resource with a given name

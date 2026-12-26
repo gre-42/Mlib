@@ -19,7 +19,7 @@ void Mlib::generate_racing_line_playback(
     const std::string& playback_filename,
     const EquirectangularProjection& normalization_matrix,
     const GroundBvh& ground_bvh,
-    FileStorageDestinationType file_storage_type)
+    FileStorageLocationTypes file_storage_type)
 {
     auto mat = Array<double>::load_txt_2d(racing_line_filename, ArrayShape{0, 6});
     if (mat.shape(1) != 6) {

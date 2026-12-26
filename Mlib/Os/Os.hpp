@@ -87,38 +87,38 @@ void init_file_storage();
 std::unique_ptr<std::istream> create_ifstream(
     const Utf8Path& filename,
     std::ios_base::openmode mode = std::ios_base::in,
-    FileStorageSourceTypes source_types = FileStorageSourceTypes::LOCAL);
+    FileStorageLocationTypes source_types = FileStorageLocationTypes::LOCAL);
 
 std::unique_ptr<std::ostream> create_ofstream(
     const Utf8Path& filename,
     std::ios_base::openmode mode = std::ios_base::out,
-    FileStorageDestinationType storage_type = FileStorageDestinationType::EXTERNAL);
+    FileStorageLocationTypes storage_type = FileStorageLocationTypes::EXTERNAL);
 
 std::vector<std::byte> read_file_bytes(
     const Utf8Path& filename,
-    FileStorageSourceTypes source_types = FileStorageSourceTypes::LOCAL);
+    FileStorageLocationTypes source_types = FileStorageLocationTypes::LOCAL);
 
 bool path_exists(
     const Utf8Path& filename,
-    FileStorageSourceTypes source_types = FileStorageSourceTypes::LOCAL);
+    FileStorageLocationTypes source_types = FileStorageLocationTypes::LOCAL);
 
 void remove_path(
     const Utf8Path& path,
-    FileStorageDestinationType storage_type = FileStorageDestinationType::EXTERNAL);
+    FileStorageLocationTypes storage_type = FileStorageLocationTypes::EXTERNAL);
 
 void rename_path(
     const Utf8Path& from,
     const Utf8Path& to,
-    FileStorageDestinationType storage_type = FileStorageDestinationType::EXTERNAL);
+    FileStorageLocationTypes storage_type = FileStorageLocationTypes::EXTERNAL);
 
 void create_directories(
     const Utf8Path& dirname,
-    FileStorageDestinationType storage_type = FileStorageDestinationType::EXTERNAL);
+    FileStorageLocationTypes storage_type = FileStorageLocationTypes::EXTERNAL);
 
 #ifdef __ANDROID__
 ndk_helper::DirectoryIterator list_dir(
     const Utf8Path& path,
-    FileStorageSourceTypes source_types = FileStorageSourceTypes::LOCAL);
+    FileStorageLocationTypes source_types = FileStorageLocationTypes::LOCAL);
 bool is_listable(const ndk_helper::DirectoryEntry& entry);
 #else
 class OverlayDirectoryEntry {
@@ -135,10 +135,10 @@ private:
 };
 Generator<OverlayDirectoryEntry> list_dir_recursive(
     Utf8Path path,
-    FileStorageSourceTypes source_types = FileStorageSourceTypes::LOCAL);
+    FileStorageLocationTypes source_types = FileStorageLocationTypes::LOCAL);
 Generator<OverlayDirectoryEntry> list_dir(
     Utf8Path path,
-    FileStorageSourceTypes source_types = FileStorageSourceTypes::LOCAL);
+    FileStorageLocationTypes source_types = FileStorageLocationTypes::LOCAL);
 bool is_listable(const OverlayDirectoryEntry& entry);
 #endif
 

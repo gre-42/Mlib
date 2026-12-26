@@ -86,6 +86,16 @@ public:
     const payload_type& at(const key_type& k) const {
         return const_cast<OrderedGenericMap&>(*this).at(k);
     }
+    payload_type* try_at(const key_type& k) {
+        auto it = map_.find(k);
+        if (it == map_.end()) {
+            return nullptr;
+        }
+        return &it->second.value;
+    }
+    const payload_type* try_at(const key_type& k) const {
+        return const_cast<OrderedGenericMap&>(*this).try_at(k);
+    }
     node_type extract(const key_type& k) {
         auto res = map_.extract(k);
         if (!res.empty()) {

@@ -6,7 +6,7 @@ namespace Mlib {
 
 class Url;
 
-enum class FileStorageSourceTypes {
+enum class FileStorageLocationTypes {
     NONE = 0,
     CACHE = 1 << 0,
     EXTERNAL = 1 << 1,
@@ -16,36 +16,27 @@ enum class FileStorageSourceTypes {
     LOCAL = CACHE | EXTERNAL | RESOURCES | WWW_DIR
 };
 
-inline FileStorageSourceTypes operator & (FileStorageSourceTypes a, FileStorageSourceTypes b) {
-    return (FileStorageSourceTypes)((int)a & (int)b);
+inline FileStorageLocationTypes operator & (FileStorageLocationTypes a, FileStorageLocationTypes b) {
+    return (FileStorageLocationTypes)((int)a & (int)b);
 }
 
-inline FileStorageSourceTypes operator | (FileStorageSourceTypes a, FileStorageSourceTypes b) {
-    return (FileStorageSourceTypes)((int)a | (int)b);
+inline FileStorageLocationTypes operator | (FileStorageLocationTypes a, FileStorageLocationTypes b) {
+    return (FileStorageLocationTypes)((int)a | (int)b);
 }
 
-inline bool any(FileStorageSourceTypes s) {
-    return s != FileStorageSourceTypes::NONE;
-}
-
-enum class FileStorageDestinationType {
-    CACHE = (int)FileStorageSourceTypes::CACHE,
-    EXTERNAL = (int)FileStorageSourceTypes::EXTERNAL,
-};
-
-inline FileStorageSourceTypes operator & (FileStorageSourceTypes a, FileStorageDestinationType b) {
-    return (FileStorageSourceTypes)((int)a & (int)b);
+inline bool any(FileStorageLocationTypes s) {
+    return s != FileStorageLocationTypes::NONE;
 }
 
 enum class FileStorageLocationType {
-    CACHE = (int)FileStorageSourceTypes::CACHE,
-    EXTERNAL = (int)FileStorageSourceTypes::EXTERNAL,
-    RESOURCES = (int)FileStorageSourceTypes::RESOURCES,
-    WWW_DIR = (int)FileStorageSourceTypes::WWW_DIR,
+    CACHE = (int)FileStorageLocationTypes::CACHE,
+    EXTERNAL = (int)FileStorageLocationTypes::EXTERNAL,
+    RESOURCES = (int)FileStorageLocationTypes::RESOURCES,
+    WWW_DIR = (int)FileStorageLocationTypes::WWW_DIR,
 };
 
-inline FileStorageSourceTypes operator & (FileStorageSourceTypes a, FileStorageLocationType b) {
-    return (FileStorageSourceTypes)((int)a & (int)b);
+inline FileStorageLocationTypes operator & (FileStorageLocationTypes a, FileStorageLocationType b) {
+    return (FileStorageLocationTypes)((int)a & (int)b);
 }
 
 struct OverlayMountPoint{
@@ -53,8 +44,8 @@ struct OverlayMountPoint{
     Utf8Path path;
 };
 
-Generator<OverlayMountPoint> get_mount_points();
-const Utf8Path& get_base_path(FileStorageLocationType type);
+Generator<OverlayMountPoint> get_mount_points(FileStorageLocationTypes filter);
+const OverlayMountPoint& get_first_mount_point(FileStorageLocationTypes filter);
 
 #ifdef __ANDROID__
 // Do nothing
