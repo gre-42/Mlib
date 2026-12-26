@@ -2,6 +2,7 @@
 #include <Mlib/AGameHelper/Emscripten/AAnimation_Frame_Worker.hpp>
 #include <Mlib/Memory/Destruction_Guard.hpp>
 #include <Mlib/Memory/Float_To_Integral.hpp>
+#include <Mlib/Memory/Integral_To_Float.hpp>
 #include <Mlib/Os/Env.hpp>
 #include <Mlib/Os/Io/Binary.hpp>
 #include <Mlib/Os/Preload.hpp>
@@ -404,7 +405,9 @@ bool fetch_from_remote(const Url& url, std::vector<std::byte>& out_data, WhatToF
                 verbose_abort("Progress callback not set");
             }
             if (fetch->totalBytes > 0) {
-                int percent = float_to_integral<int>(std::round((fetch->dataOffset * 100) / fetch->totalBytes));
+                auto offset = integral_to_float<double>(fetch->dataOffset);
+                auto total = integral_to_float<double>(fetch->totalBytes);
+                int percent = float_to_integral<int>(std::round((offset * 100.) / total));
                 pfg->update(std::format("Download [{}]: {}%", fetch->url, percent));
             } else {
                 pfg->update(std::format("Download [{}]: {} bytes", fetch->url, fetch->dataOffset));
@@ -413,13 +416,19 @@ bool fetch_from_remote(const Url& url, std::vector<std::byte>& out_data, WhatToF
     }
 
     emscripten_fetch_t* fetch = emscripten_fetch(&attr, url.c_str());
+    if (fetch == nullptr) {
+        throw std::runtime_error(std::format("Failed to initialize fetch for URL \"{}\"", url.buffer()));
+    }
     DestructionGuard dg{[fetch](){
         emscripten_fetch_close(fetch);
     }};
     if (fetch->status >= 200 && fetch->status < 300) {
-        if ((what_to_fetch == WhatToFetch::ALL) && fetch->data && fetch->numBytes > 0) {
-            out_data.resize(fetch->numBytes);
-            std::memcpy(out_data.data(), fetch->data, fetch->numBytes);
+        if (what_to_fetch == WhatToFetch::ALL) {
+            out_data.clear();
+            if ((fetch->data != nullptr) && (fetch->numBytes > 0)) {
+                out_data.resize(fetch->numBytes);
+                std::memcpy(out_data.data(), fetch->data, fetch->numBytes);
+            }
         }
         return true;
     } else if (what_to_fetch == WhatToFetch::HEAD) {
