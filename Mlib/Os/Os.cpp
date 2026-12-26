@@ -746,10 +746,10 @@ Generator<OverlayDirectoryEntry> list_dir_impl(
             }
             Utf8Path rel = strip_base_prefix(Utf8Path::from_path(it->path()), base);
             auto entry = OverlayDirectoryEntry{std::move(rel), *it};
-            if (seen.insert(rel).second) {
+            if (seen.insert(entry.path()).second) {
                 co_yield std::move(entry);
             } else if (!entry.is_listable()) {
-                throw std::runtime_error(std::format("Found multiple files: \"{}\"", rel.string()));
+                throw std::runtime_error(std::format("Found multiple files: \"{}\"", entry.path().string()));
             }
         }
         if (ec) {
