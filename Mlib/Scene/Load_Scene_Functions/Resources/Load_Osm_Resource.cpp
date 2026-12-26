@@ -1195,6 +1195,7 @@ static void load_osm_resource(const LoadSceneJsonUserFunctionArgs& args) {
                     throw std::runtime_error("Could not open cache version file \"" + cache_version_filename + "\" for writing");
                 }
                 *ofstr << CACHE_FILE_VERSION;
+                ofstr->flush();
                 if (ofstr->fail()) {
                     throw std::runtime_error("Could not write to cache version file \"" + cache_version_filename + '"');
                 }
