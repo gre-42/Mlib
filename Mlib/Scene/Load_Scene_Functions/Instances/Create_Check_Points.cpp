@@ -113,7 +113,12 @@ void CreateCheckPoints::execute(const LoadSceneJsonUserFunctionArgs& args)
     std::unique_ptr<ITrackElementSequence> sequence;
     if (args.arguments.contains_non_null(KnownArgs::track_filename)) {
         auto filename = args.arguments.path(KnownArgs::track_filename);
-        sequence = std::make_unique<TrackElementFile>(create_ifstream(filename), filename);
+        sequence = std::make_unique<TrackElementFile>(
+            create_ifstream(
+                filename,
+                std::ios::binary,
+                FileStorageLocationTypes::LOCAL | FileStorageLocationTypes::REMOTE),
+            filename);
     } else {
         sequence = std::make_unique<TrackElementVector>(args.arguments.at<std::vector<std::vector<double>>>(KnownArgs::track));
     }

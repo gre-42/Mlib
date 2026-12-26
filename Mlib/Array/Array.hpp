@@ -1009,10 +1009,11 @@ public:
 
     static Array load_txt_2d(
         const Utf8Path& filename,
-        const ArrayShape& empty_shape = ArrayShape())
+        const ArrayShape& empty_shape = ArrayShape(),
+        FileStorageLocationTypes location_types = FileStorageLocationTypes::LOCAL)
     {
         std::list<Array> result;
-        auto ifs_p = create_ifstream(filename);
+        auto ifs_p = create_ifstream(filename, std::ios::binary, location_types);
         auto& ifs = *ifs_p;
         if (ifs.fail()) {
             throw std::runtime_error("Could not open file for read: \"" + filename.string() + '"');

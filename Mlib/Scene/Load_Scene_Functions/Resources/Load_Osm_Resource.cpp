@@ -1142,8 +1142,9 @@ static void load_osm_resource(const LoadSceneJsonUserFunctionArgs& args) {
     static std::mutex cache_file_mutex;
     {
         std::scoped_lock lock{cache_file_mutex};
-        if (path_exists(cache_version_filename)) {
-            auto ifstr = create_ifstream(cache_version_filename);
+        auto location_types = FileStorageLocationTypes::LOCAL | FileStorageLocationTypes::REMOTE;
+        if (path_exists(cache_version_filename, location_types)) {
+            auto ifstr = create_ifstream(cache_version_filename, std::ios::binary, location_types);
             if (ifstr->fail()) {
                 throw std::runtime_error("Could not open cache version file \"" + cache_version_filename + "\" for reading");
             }

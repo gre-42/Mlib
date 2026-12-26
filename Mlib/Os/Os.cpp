@@ -380,6 +380,11 @@ private:
     VectorStreamBuf buf_;
 };
 
+enum class WhatToFetch {
+    ALL,
+    HEAD
+};
+
 // Emscripten: IDBFS debounced sync, SyncingOfstream & fetch API
 #ifdef __EMSCRIPTEN__
 
@@ -479,14 +484,14 @@ private:
     Utf8Path path_;
 };
 
-bool fetch_from_remote(const Url& url, std::vector<std::byte>& out_data, bool head_only = false) {
+bool fetch_from_remote(const Url& url, std::vector<std::byte>& out_data, WhatToFetch what_to_fetch) {
     emscripten_fetch_attr_t attr;
     emscripten_fetch_attr_init(&attr);
-    std::strcpy(attr.requestMethod, head_only ? "HEAD" : "GET");
+    std::strcpy(attr.requestMethod, (what_to_fetch == WhatToFetch::HEAD) ? "HEAD" : "GET");
     attr.attributes = EMSCRIPTEN_FETCH_LOAD_TO_MEMORY | EMSCRIPTEN_FETCH_SYNCHRONOUS;
 
     std::optional<FunctionGuard> fg;
-    if (!head_only) {
+    if (what_to_fetch == WhatToFetch::ALL) {
         fg.emplace("Fetch from remote");
         attr.userData = &fg;
         attr.onprogress = [](emscripten_fetch_t* fetch) {
@@ -507,30 +512,33 @@ bool fetch_from_remote(const Url& url, std::vector<std::byte>& out_data, bool he
         emscripten_fetch_close(fetch);
     }};
     if (fetch->status >= 200 && fetch->status < 300) {
-        if (!head_only && fetch->data && fetch->numBytes > 0) {
+        if ((what_to_fetch == WhatToFetch::ALL) && fetch->data && fetch->numBytes > 0) {
             out_data.resize(fetch->numBytes);
             std::memcpy(out_data.data(), fetch->data, fetch->numBytes);
         }
         return true;
-    } else if (head_only) {
+    } else if (what_to_fetch == WhatToFetch::HEAD) {
         return false;
     }
     throw std::runtime_error(std::format("Fetch error (HTTP {}) at: \"{}\"", fetch->status, url.buffer()));
 }
 
-bool fetch_path_from_remote(const Utf8Path& path, std::vector<std::byte>& out_data, bool head_only = false) {
+bool fetch_path_from_remote(const Utf8Path& path, std::vector<std::byte>& out_data, WhatToFetch what_to_fetch = WhatToFetch::ALL) {
     return fetch_from_remote(
         path_to_url(get_appdata_directory(), get_fetch_url(), path),
         out_data,
-        head_only);
+        what_to_fetch);
 }
 
 #else
 
 // PC stubs for remote access. Not yet implemented, pathes need to be
 // relative to some folder, or $__APPDATA__ must be replaced by something else.
-bool fetch_path_from_remote(const Utf8Path& url, std::vector<std::byte>& out_data, bool head_only = false) {
-    return false;
+bool fetch_path_from_remote(const Utf8Path& url, std::vector<std::byte>& out_data, WhatToFetch what_to_fetch = WhatToFetch::ALL) {
+    if (what_to_fetch == WhatToFetch::HEAD) {
+        return false;
+    }
+    throw std::runtime_error("Fetch not implemented for PC");
 }
 
 #endif // __EMSCRIPTEN__
@@ -570,7 +578,7 @@ std::unique_ptr<std::istream> Mlib::create_ifstream(
     }
     if (any(source_types & FileStorageLocationTypes::REMOTE)) {
         std::vector<std::byte> data;
-        if (fetch_path_from_remote(filename, data, false)) {
+        if (fetch_path_from_remote(filename, data, WhatToFetch::ALL)) {
             cache_if_requested(filename, data, source_types);
             return std::make_unique<MemoryIStream>(std::move(data));
         }
@@ -597,7 +605,7 @@ std::vector<std::byte> Mlib::read_file_bytes(const Utf8Path& filename, FileStora
 
     if (any(source_types & FileStorageLocationTypes::REMOTE)) {
         std::vector<std::byte> buffer;
-        if (fetch_path_from_remote(filename, buffer, false)) {
+        if (fetch_path_from_remote(filename, buffer, WhatToFetch::ALL)) {
             cache_if_requested(filename, buffer, source_types);
             return buffer;
         }
@@ -640,7 +648,7 @@ bool Mlib::path_exists(const Utf8Path& filename, FileStorageLocationTypes source
     }
     if (any(source_types & FileStorageLocationTypes::REMOTE)) {
         std::vector<std::byte> dummy;
-        return fetch_path_from_remote(filename, dummy, true);
+        return fetch_path_from_remote(filename, dummy, WhatToFetch::HEAD);
     }
     return false;
 }
