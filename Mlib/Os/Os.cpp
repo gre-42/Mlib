@@ -407,12 +407,14 @@ bool fetch_from_remote(const Url& url, std::vector<std::byte>& out_data, WhatToF
             if (fetch->totalBytes > 0) {
                 auto offset = integral_to_float<double>(fetch->dataOffset);
                 auto total = integral_to_float<double>(fetch->totalBytes);
-                int percent = float_to_integral<int>(std::round((offset * 100.) / total));
+                uint32_t percent = float_to_integral<uint32_t>(std::round((offset * 100.) / total));
                 pfg->update(std::format("Download [{}]: {}%", fetch->url, percent));
             } else {
                 pfg->update(std::format("Download [{}]: {} bytes", fetch->url, fetch->dataOffset));
             }
         };
+    } else {
+        fg.emplace("Fetch headers from remote");
     }
 
     emscripten_fetch_t* fetch = emscripten_fetch(&attr, url.c_str());
