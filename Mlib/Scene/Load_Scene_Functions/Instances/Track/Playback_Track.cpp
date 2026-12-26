@@ -45,7 +45,7 @@ void PlaybackTrack::execute(const LoadSceneJsonUserFunctionArgs& args) {
     auto playback = std::make_shared<RigidBodyPlayback>(
         std::make_unique<TrackElementFile>(create_ifstream(filename), filename),
         countdown_start,
-        scene_node_resources.get_geographic_mapping(VariableAndHash<std::string>{"world.inverse"}),
+        scene_node_resources.get_geographic_mapping(VariableAndHash<std::string>{"world"}),
         args.arguments.at<float>(KnownArgs::speed),
         node_prefixes.size());
     physics_engine.advance_times_.add_advance_time({ *playback, CURRENT_SOURCE_LOCATION }, CURRENT_SOURCE_LOCATION);

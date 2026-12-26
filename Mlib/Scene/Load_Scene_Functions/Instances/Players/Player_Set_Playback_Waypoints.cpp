@@ -25,12 +25,12 @@ PlayerSetPlaybackWaypoints::PlayerSetPlaybackWaypoints(PhysicsScene& physics_sce
 void PlayerSetPlaybackWaypoints::execute(const LoadSceneJsonUserFunctionArgs& args) {
     args.arguments.validate(KnownArgs::options);
     auto player = players.get_player(args.arguments.at<VariableAndHash<std::string>>(KnownArgs::player), CURRENT_SOURCE_LOCATION);
-    auto* inverse_geographic_mapping = scene_node_resources.get_geographic_mapping(VariableAndHash<std::string>{"world.inverse"});
-    if (inverse_geographic_mapping == nullptr) {
-        throw std::runtime_error("Could not find geographic mapping with name \"world.inverse\"");
+    auto* geographic_mapping = scene_node_resources.get_geographic_mapping(VariableAndHash<std::string>{"world"});
+    if (geographic_mapping == nullptr) {
+        throw std::runtime_error("Could not find geographic mapping with name \"world\"");
     }
     player->playback_waypoints().set_waypoints(
-        *inverse_geographic_mapping, args.arguments.path(KnownArgs::filename),
+        *geographic_mapping, args.arguments.path(KnownArgs::filename),
         args.arguments.at<float>(KnownArgs::speedup));
 }
 

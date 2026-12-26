@@ -129,7 +129,7 @@ void CreateCheckPoints::execute(const LoadSceneJsonUserFunctionArgs& args)
         std::move(sequence),
         nframes,
         nlaps,
-        scene_node_resources.get_geographic_mapping(VariableAndHash<std::string>{"world.inverse"}),
+        scene_node_resources.get_geographic_mapping(VariableAndHash<std::string>{"world"}),
         moving_asset_id,
         args.arguments.at<VariableAndHash<std::string>>(KnownArgs::resource),
         viewable,
