@@ -422,7 +422,7 @@ bool fetch_from_remote(const Url& url, std::vector<std::byte>& out_data, WhatToF
     DestructionGuard dg{[fetch](){
         emscripten_fetch_close(fetch);
     }};
-    if (fetch->status >= 200 && fetch->status < 300) {
+    if (fetch->status == 200) {
         if (what_to_fetch == WhatToFetch::ALL) {
             out_data.clear();
             if ((fetch->data != nullptr) && (fetch->numBytes > 0)) {
