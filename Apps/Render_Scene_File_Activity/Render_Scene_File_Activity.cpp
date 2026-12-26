@@ -627,7 +627,7 @@ void android_main(android_app* app)
         }
         #ifdef __EMSCRIPTEN__
         auto remote_secret = args.try_named_value("--remote_secret");
-        if ((remote_secret != nullptr) && (h->size() < 8)) {
+        if ((remote_secret != nullptr) && (remote_secret->size() < 8)) {
             throw std::runtime_error("Remote secret must have at least 8 bytes");
         }
         if (args.has_named_value("--fetch_url")) {
