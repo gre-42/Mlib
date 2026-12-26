@@ -48,10 +48,16 @@ public:
     bool ends_with(const Utf8Path& suffix) const;
     // Format observers
     operator const std::filesystem::path& () const;
+#if defined(WITHOUT_ICU) && !defined(_WIN32)
+    operator const std::string& () const;
+    const std::string& string() const;
+#else
     operator std::string () const;
     std::string string() const;
-    Mlib::u8string u8string() const;
+#endif
+    const Mlib::u8string& u8string() const;
     // std::string generic_string() const; // deactivated, use "path_to_url" instead.
+    Mlib::u8string_view u8string_view() const;
     const char* c_str() const;
     // Queries
     bool empty() const;
@@ -76,7 +82,9 @@ public:
 private:
     Utf8Path(std::filesystem::path p, ConstructPathType);
     std::filesystem::path path_;
+#if !defined(WITHOUT_ICU) || defined(_WIN32)
     mutable Mlib::u8string u8path_;
+#endif
 };
 
 std::ostream& operator << (std::ostream& ostr, const Utf8Path& p);

@@ -16,46 +16,43 @@ Utf8Path::Utf8Path(std::u8string s)
 {}
 #endif
 
-Utf8Path::Utf8Path(std::string s)
-{
+static void validate_ascii(std::string_view s) {
     for (char c : s) {
         if (!is_ascii(c)) {
-            throw std::runtime_error("Detected non-ascii characters in \"" + s + '"');
+            throw std::runtime_error(std::format("Detected non-ASCII characters in \"{}\"", s));
         }
     }
+}
+
+Utf8Path::Utf8Path(std::string s) {
+    validate_ascii(s);
     path_ = std::move(s);
 }
 
 Utf8Path::Utf8Path(std::string_view s)
     : path_{s}
 {
-    for (char c : s) {
-        if (!is_ascii(c)) {
-            throw std::runtime_error("Detected non-ascii characters in \"" + (std::string)s + '"');
-        }
-    }
+    validate_ascii(s);
 }
 
 Utf8Path::Utf8Path(const char* s)
-    : path_{s}
-{
-    for (const char* c = s; *c != 0; ++c) {
-        if (!is_ascii(*c)) {
-            throw std::runtime_error("Detected non-ascii characters in \"" + std::string{s} + '"');
-        }
-    }
-}
+    : Utf8Path(std::string_view{s})
+{}
 
 // Concatenation
 Utf8Path& Utf8Path::operator /= (const Utf8Path& rhs) {
     path_ /= rhs.path_;
+#if !defined(WITHOUT_ICU) || defined(_WIN32)
     u8path_.clear();
+#endif
     return *this;
 }
 
 Utf8Path& Utf8Path::operator += (const Utf8Path& rhs) {
     path_ += rhs.path_;
+#if !defined(WITHOUT_ICU) || defined(_WIN32)
     u8path_.clear();
+#endif
     return *this;
 }
 
@@ -76,7 +73,9 @@ Utf8Path Utf8Path::operator / (const Utf8Path& rhs) const {
 // Modifiers
 Utf8Path& Utf8Path::replace_extension(const Utf8Path& replacement) {
     path_.replace_extension(replacement.path_);
+#if !defined(WITHOUT_ICU) || defined(_WIN32)
     u8path_.clear();
+#endif
     return *this;
 }
 
@@ -132,15 +131,34 @@ Utf8Path::operator const std::filesystem::path& () const {
     return path_;
 }
 
+#if defined(WITHOUT_ICU) && !defined(_WIN32)
+Utf8Path::operator const std::string& () const {
+    return path_.native();
+}
+
+const std::string& Utf8Path::string() const {
+    return path_.native();
+}
+
+const Mlib::u8string& Utf8Path::u8string() const {
+    return path_.native();
+}
+#else
 Utf8Path::operator std::string () const {
     return this->string();
 }
 
+#ifdef WITHOUT_ICU
+std::string Utf8Path::string() const {
+    return u8string();
+}
+#else
 std::string Utf8Path::string() const {
     return U8::str(u8string());
 }
+#endif
 
-Mlib::u8string Utf8Path::u8string() const {
+const Mlib::u8string& Utf8Path::u8string() const {
     if (u8path_.empty() && !path_.empty()) {
 #ifdef WITHOUT_ICU
         u8path_ = path_.string();
@@ -150,16 +168,14 @@ Mlib::u8string Utf8Path::u8string() const {
     }
     return u8path_;
 }
+#endif
 
 const char* Utf8Path::c_str() const {
-    if (u8path_.empty() && !path_.empty()) {
-#ifdef WITHOUT_ICU
-        u8path_ = path_.string();
-#else
-        u8path_ = path_.u8string();
-#endif
-    }
-    return U8::str(u8path_.c_str());
+    return U8::str(u8string().c_str());
+}
+
+Mlib::u8string_view Utf8Path::u8string_view() const {
+    return u8string();
 }
 
 // Queries
@@ -207,7 +223,9 @@ bool Utf8Path::is_relative() const {
     return path_.is_relative();
 }
 
-std::strong_ordering Utf8Path::operator <=> (const Utf8Path& rhs) const = default;
+std::strong_ordering Utf8Path::operator <=> (const Utf8Path& rhs) const {
+    return path_ <=> rhs.path_;
+}
 
 bool Mlib::operator == (const Utf8Path& a, const Utf8Path& b) {
     return a.path_ == b.path_;
