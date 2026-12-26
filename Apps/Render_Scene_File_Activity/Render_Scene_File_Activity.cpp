@@ -626,8 +626,16 @@ void android_main(android_app* app)
             return 0;
         }
         #ifdef __EMSCRIPTEN__
+        auto remote_secret = args.try_named_value("--remote_secret");
+        if ((remote_secret != nullptr) && (h->size() < 8)) {
+            throw std::runtime_error("Remote secret must have at least 8 bytes");
+        }
         if (args.has_named_value("--fetch_url")) {
-            set_fetch_url(Url{args.named_value("--fetch_url")});
+            auto url = Url{args.named_value("--fetch_url")};
+            if (remote_secret != nullptr) {
+                url.params().push_back("remote_secret", *remote_secret);
+            }
+            set_fetch_url(url);
         }
         #endif
         args.assert_num_unnamed(2);
@@ -785,11 +793,8 @@ void android_main(android_app* app)
                     throw std::runtime_error("Could not decode Base64 \"" + *h + "\": " + e.what());
                 }
             }
-            if (auto h = args.try_named_value("--remote_secret"); h != nullptr) {
-                if (h->size() < 8) {
-                    throw std::runtime_error("Remote secret must have at least 8 bytes");
-                }
-                remote_params->socket.remote_secret = *h;
+            if (remote_secret != nullptr) {
+                remote_params->socket.remote_secret = *remote_secret;
             }
             #endif
         }
