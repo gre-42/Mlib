@@ -26,7 +26,6 @@
 #include <emscripten.h>
 #include <emscripten/fetch.h>
 #include <emscripten/wasmfs.h>
-#include <semaphore>
 #include <sys/stat.h>
 #include <unistd.h>
 #endif
@@ -395,83 +394,50 @@ bool fetch_from_remote(const Url& url, std::vector<std::byte>& out_data, WhatToF
     emscripten_fetch_attr_t attr;
     emscripten_fetch_attr_init(&attr);
     std::strcpy(attr.requestMethod, (what_to_fetch == WhatToFetch::HEAD) ? "HEAD" : "GET");
-    attr.attributes = EMSCRIPTEN_FETCH_LOAD_TO_MEMORY;
+    attr.attributes = EMSCRIPTEN_FETCH_LOAD_TO_MEMORY | EMSCRIPTEN_FETCH_SYNCHRONOUS;
 
-    struct FetchContext {
-        std::binary_semaphore done{0};
-        std::optional<FunctionGuard> fg;
-        bool success = false;
-        unsigned short status = 0;
-        std::vector<std::byte>* out_data = nullptr;
-        WhatToFetch what_to_fetch;
-    };
-
-    FetchContext ctx;
-    ctx.out_data = &out_data;
-    ctx.what_to_fetch = what_to_fetch;
-
+    std::optional<FunctionGuard> fg;
     if (what_to_fetch == WhatToFetch::ALL) {
-        ctx.fg.emplace("Fetch all from remote");
-    } else {
-        ctx.fg.emplace("Fetch headers from remote");
-    }
-
-    attr.userData = &ctx;
-
-    attr.onprogress = [](emscripten_fetch_t* fetch) {
-        auto* c = static_cast<FetchContext*>(fetch->userData);
-        if (!c || !c->fg) return;
-
-        if (fetch->totalBytes > 0) {
-            auto offset = integral_to_float<double>(fetch->dataOffset);
-            auto total = integral_to_float<double>(fetch->totalBytes);
-            int percent = float_to_integral<int>(std::round((offset * 100.) / total));
-            c->fg->update(std::format("Download [{}]: {}%", fetch->url, percent));
-        } else {
-            c->fg->update(std::format("Download [{}]: {} bytes", fetch->url, fetch->dataOffset));
-        }
-    };
-
-    attr.onsuccess = [](emscripten_fetch_t* fetch) {
-        auto* c = static_cast<FetchContext*>(fetch->userData);
-        c->status = fetch->status;
-        c->success = true;
-        if (c->what_to_fetch == WhatToFetch::ALL) {
-            c->out_data->clear();
-            if (fetch->data && (fetch->numBytes > 0)) {
-                c->out_data->resize(fetch->numBytes);
-                std::memcpy(c->out_data->data(), fetch->data, fetch->numBytes);
+        attr.userData = &fg.emplace("Fetch from remote");
+        attr.onprogress = [](emscripten_fetch_t* fetch) {
+            auto* pfg = static_cast<FunctionGuard*>(fetch->userData);
+            if (pfg == nullptr) {
+                verbose_abort("Progress callback not set");
             }
-        }
-        emscripten_fetch_close(fetch);
-        c->done.release();
-    };
-
-    attr.onerror = [](emscripten_fetch_t* fetch) {
-        auto* c = static_cast<FetchContext*>(fetch->userData);
-        c->status = fetch->status;
-        c->success = false;
-        emscripten_fetch_close(fetch);
-        c->done.release();
-    };
+            if (fetch->totalBytes > 0) {
+                auto offset = integral_to_float<double>(fetch->dataOffset);
+                auto total = integral_to_float<double>(fetch->totalBytes);
+                int percent = float_to_integral<int>(std::round((offset * 100.) / total));
+                pfg->update(std::format("Download [{}]: {}%", fetch->url, percent));
+            } else {
+                pfg->update(std::format("Download [{}]: {} bytes", fetch->url, fetch->dataOffset));
+            }
+        };
+    }
 
     emscripten_fetch_t* fetch = emscripten_fetch(&attr, url.c_str());
     if (fetch == nullptr) {
-        throw std::runtime_error(std::format("Failed to start fetch for URL \"{}\"", url.buffer()));
+        throw std::runtime_error(std::format("Failed to initialize fetch for URL \"{}\"", url.buffer()));
     }
-
-    // Wait until onsuccess or onerror are finished (event loop of the worker remains free)
-    ctx.done.acquire();
-
-    if (ctx.success && (ctx.status >= 200) && (ctx.status < 300)) {
+    DestructionGuard dg{[fetch](){
+        emscripten_fetch_close(fetch);
+    }};
+    if (fetch->status >= 200 && fetch->status < 300) {
+        if (what_to_fetch == WhatToFetch::ALL) {
+            out_data.clear();
+            if ((fetch->data != nullptr) && (fetch->numBytes > 0)) {
+                out_data.resize(fetch->numBytes);
+                std::memcpy(out_data.data(), fetch->data, fetch->numBytes);
+            }
+        }
         return true;
     } else if (what_to_fetch == WhatToFetch::HEAD) {
-        if (ctx.status != 404) {
-            throw std::runtime_error(std::format("HTTP status code is not 404, but {} for URL \"{}\"", ctx.status, url.buffer()));
+        if (fetch->status != 404) {
+            throw std::runtime_error(std::format("HTTP status code is not 404, but {} for URL \"{}\"", fetch->status, url.buffer()));
         }
         return false;
     }
-    throw std::runtime_error(std::format("Fetch error (HTTP {}) at: \"{}\"", ctx.status, url.buffer()));
+    throw std::runtime_error(std::format("Fetch error (HTTP {}) at: \"{}\"", fetch->status, url.buffer()));
 }
 
 bool fetch_path_from_remote(const Utf8Path& path, std::vector<std::byte>& out_data, WhatToFetch what_to_fetch = WhatToFetch::ALL) {
