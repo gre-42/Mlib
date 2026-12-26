@@ -1165,7 +1165,7 @@ static void load_osm_resource(const LoadSceneJsonUserFunctionArgs& args) {
     } else {
         linfo() << "OSM cache file does not exist";
     }
-    if (enable_cache && (old_cache_file_version == CACHE_FILE_VERSION) || cache_file_exists) {
+    if (enable_cache && (old_cache_file_version == CACHE_FILE_VERSION) && cache_file_exists) {
         linfo() << "Reusing cached OSM map";
         try {
             osm_map_resource = std::make_shared<OsmMapResource>(
