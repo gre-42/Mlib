@@ -21,8 +21,9 @@ IHttpResponseGenerator::ResponseVariant StaticHttpResponseGenerator::reply(
     
     static const std::map<std::string, std::string> mime_types = {
         {".data", "application/octet-stream"},
-        {".js", "text/javascript"},
         {".html", "text/html"},
+        {".js", "text/javascript"},
+        {".json", "application/json"},
         {".png", "image/png"},
         {".wasm", "application/wasm"},
     };

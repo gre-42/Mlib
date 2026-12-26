@@ -1137,7 +1137,7 @@ static void load_osm_resource(const LoadSceneJsonUserFunctionArgs& args) {
     }
     std::shared_ptr<OsmMapResource> osm_map_resource;
     bool enable_cache = getenv_default_bool("ENABLE_OSM_MAP_CACHE", true);
-    std::string cache_version_filename = cache_filename + ".version";
+    std::string cache_version_filename = cache_filename + ".version.json";
     uint32_t old_cache_file_version = 0;
     static std::mutex cache_file_mutex;
     {
