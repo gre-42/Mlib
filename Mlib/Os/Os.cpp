@@ -25,7 +25,9 @@
 #include <cstring>
 #include <emscripten.h>
 #include <emscripten/fetch.h>
+#include <emscripten/threading.h>
 #include <emscripten/wasmfs.h>
+#include <semaphore>
 #include <sys/stat.h>
 #include <unistd.h>
 #endif
@@ -390,56 +392,101 @@ enum class WhatToFetch {
 
 #ifdef __EMSCRIPTEN__
 
-bool fetch_from_remote(const Url& url, std::vector<std::byte>& out_data, WhatToFetch what_to_fetch) {
+struct AsyncFetchContext {
+    const char* url;
+    WhatToFetch what_to_fetch;
+    FunctionGuard* fg;
+    std::vector<std::byte>* out_data;
+    std::binary_semaphore sem{0};
+    unsigned short status = 0;
+    bool init_failed = false;
+};
+
+// Executed on the unblocked main thread
+static void start_fetch_on_main_thread(int unused, void* arg) {
+    auto* ctx = static_cast<AsyncFetchContext*>(arg);
+
     emscripten_fetch_attr_t attr;
     emscripten_fetch_attr_init(&attr);
-    std::strcpy(attr.requestMethod, (what_to_fetch == WhatToFetch::HEAD) ? "HEAD" : "GET");
-    attr.attributes = EMSCRIPTEN_FETCH_LOAD_TO_MEMORY | EMSCRIPTEN_FETCH_SYNCHRONOUS;
+    std::strcpy(attr.requestMethod, (ctx->what_to_fetch == WhatToFetch::HEAD) ? "HEAD" : "GET");
+    attr.attributes = EMSCRIPTEN_FETCH_LOAD_TO_MEMORY; // async
+    attr.userData = ctx;
 
-    std::optional<FunctionGuard> fg;
-    if (what_to_fetch == WhatToFetch::ALL) {
-        attr.userData = &fg.emplace("Fetch from remote");
+    if (ctx->what_to_fetch == WhatToFetch::ALL) {
         attr.onprogress = [](emscripten_fetch_t* fetch) {
-            auto* pfg = static_cast<FunctionGuard*>(fetch->userData);
-            if (pfg == nullptr) {
+            auto* c = static_cast<AsyncFetchContext*>(fetch->userData);
+            if (c->fg == nullptr) {
                 verbose_abort("Progress callback not set");
             }
             if (fetch->totalBytes > 0) {
                 auto offset = integral_to_float<double>(fetch->dataOffset);
                 auto total = integral_to_float<double>(fetch->totalBytes);
                 uint32_t percent = float_to_integral<uint32_t>(std::round((offset * 100.) / total));
-                pfg->update(std::format("Download [{}]: {}%", fetch->url, percent));
+                c->fg->update(std::format("Download [{}]: {}%", fetch->url, percent));
             } else {
-                pfg->update(std::format("Download [{}]: {} bytes", fetch->url, fetch->dataOffset));
+                c->fg->update(std::format("Download [{}]: {} bytes", fetch->url, fetch->dataOffset));
             }
         };
-    } else {
-        fg.emplace("Fetch headers from remote");
     }
 
-    emscripten_fetch_t* fetch = emscripten_fetch(&attr, url.c_str());
-    if (fetch == nullptr) {
-        throw std::runtime_error(std::format("Failed to initialize fetch for URL \"{}\"", url.buffer()));
-    }
-    DestructionGuard dg{[fetch](){
-        emscripten_fetch_close(fetch);
-    }};
-    if (fetch->status == 200) {
-        if (what_to_fetch == WhatToFetch::ALL) {
-            out_data.clear();
+    attr.onsuccess = [](emscripten_fetch_t* fetch) {
+        auto* c = static_cast<AsyncFetchContext*>(fetch->userData);
+        c->status = fetch->status;
+        if (c->what_to_fetch == WhatToFetch::ALL) {
+            c->out_data->clear();
             if ((fetch->data != nullptr) && (fetch->numBytes > 0)) {
-                out_data.resize(fetch->numBytes);
-                std::memcpy(out_data.data(), fetch->data, fetch->numBytes);
+                c->out_data->resize(fetch->numBytes);
+                std::memcpy(c->out_data->data(), fetch->data, fetch->numBytes);
             }
         }
+        emscripten_fetch_close(fetch);
+        c->sem.release(); // Wake up the waiting pthread
+    };
+
+    attr.onerror = [](emscripten_fetch_t* fetch) {
+        auto* c = static_cast<AsyncFetchContext*>(fetch->userData);
+        c->status = fetch->status; // Contains e.g. 404, 500 or 0 in case of network/CORS errors
+        emscripten_fetch_close(fetch);
+        c->sem.release(); // Wake up the waiting pthread
+    };
+
+    emscripten_fetch_t* fetch = emscripten_fetch(&attr, ctx->url);
+    if (fetch == nullptr) {
+        ctx->init_failed = true;
+        ctx->sem.release();
+    }
+}
+
+bool fetch_from_remote(const Url& url, std::vector<std::byte>& out_data, WhatToFetch what_to_fetch) {
+    FunctionGuard fg{(what_to_fetch == WhatToFetch::ALL)
+        ? "Fetch from remote"
+        : "Fetch headers from remote"};
+
+    AsyncFetchContext ctx{
+        .url = url.c_str(),
+        .what_to_fetch = what_to_fetch,
+        .fg = &fg,
+        .out_data = &out_data
+    };
+
+    // Delegate to the main thread and wait for the semaphore below
+    emscripten_async_run_in_main_runtime_thread(EM_FUNC_SIG_VIP, start_fetch_on_main_thread, 42, &ctx);
+    ctx.sem.acquire();
+
+    if (ctx.init_failed) {
+        throw std::runtime_error(std::format("Failed to initialize fetch for URL \"{}\"", url.buffer()));
+    }
+
+    if (ctx.status == 200) {
         return true;
     } else if (what_to_fetch == WhatToFetch::HEAD) {
-        if (fetch->status != 404) {
-            throw std::runtime_error(std::format("HTTP status code is not 404, but {} for URL \"{}\"", fetch->status, url.buffer()));
+        if (ctx.status != 404) {
+            throw std::runtime_error(std::format("HTTP status code is not 404, but {} for URL \"{}\"", ctx.status, url.buffer()));
         }
         return false;
     }
-    throw std::runtime_error(std::format("Fetch error (HTTP {}) at: \"{}\"", fetch->status, url.buffer()));
+
+    throw std::runtime_error(std::format("Fetch error (HTTP {}) at: \"{}\"", ctx.status, url.buffer()));
 }
 
 bool fetch_path_from_remote(const Utf8Path& path, std::vector<std::byte>& out_data, WhatToFetch what_to_fetch = WhatToFetch::ALL) {
