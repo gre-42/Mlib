@@ -20,6 +20,8 @@
 #include <unordered_set>
 
 #ifdef __EMSCRIPTEN__
+#include <cerrno>
+#include <cstring>
 #include <emscripten.h>
 #include <emscripten/fetch.h>
 #include <emscripten/wasmfs.h>
@@ -385,105 +387,6 @@ enum class WhatToFetch {
     HEAD
 };
 
-// Emscripten: IDBFS debounced sync, SyncingOfstream & fetch API
-#ifdef __EMSCRIPTEN__
-
-EM_JS(void, js_schedule_idbfs_sync, (int delay), {
-    if (!Module._idbfsSyncState) {
-        Module._idbfsSyncState = {
-            timerId: null,
-            isSyncing: false,
-            needsFollowUp: false
-        };
-    }
-
-    const state = Module._idbfsSyncState;
-    const performSync = function() {
-        state.timerId = null;
-        if (state.isSyncing) {
-            state.needsFollowUp = true;
-            return;
-        }
-
-        state.isSyncing = true;
-        state.needsFollowUp = false;
-
-        FS.syncfs(false, function(err) {
-            state.isSyncing = false;
-            if (err) {
-                console.error('IDBFS write error:', err);
-            }
-            if (state.needsFollowUp) {
-                performSync();
-            }
-        });
-    };
-
-    if (state.timerId !== null) {
-        clearTimeout(state.timerId);
-    }
-    state.timerId = setTimeout(performSync, delay);
-});
-
-void schedule_idbfs_sync(int delay_ms = 500) {
-    execute_in_main_thread([delay_ms]() {
-        js_schedule_idbfs_sync(delay_ms);
-    });
-}
-
-class SyncingFileBuf : public std::filebuf {
-public:
-    bool needs_flush() const { return dirty_; }
-
-protected:
-    int_type overflow(int_type c = traits_type::eof()) override {
-        dirty_ = true;
-        return std::filebuf::overflow(c);
-    }
-
-    std::streamsize xsputn(const char* s, std::streamsize n) override {
-        dirty_ = true;
-        return std::filebuf::xsputn(s, n);
-    }
-
-    int sync() override {
-        int res = std::filebuf::sync();
-        if (res == 0) {
-            dirty_ = false;
-        }
-        return res;
-    }
-
-private:
-    bool dirty_ = false;
-};
-
-class SyncingOfstream : public std::ostream {
-public:
-    SyncingOfstream(const Utf8Path& path, std::ios_base::openmode mode)
-        : std::ostream(&buf_), path_(path) {
-        if (!buf_.open((const std::filesystem::path&)path, mode)) {
-            setstate(std::ios_base::failbit);
-        }
-    }
-
-    ~SyncingOfstream() override {
-        if (buf_.is_open()) {
-            if (buf_.needs_flush()) {
-                lwarn() << "SyncingOfstream closed without flush(): " << path_;
-            }
-            buf_.close();
-            schedule_idbfs_sync(500);
-        }
-    }
-
-    bool is_open() const { return buf_.is_open(); }
-
-private:
-    SyncingFileBuf buf_;
-    Utf8Path path_;
-};
-
 bool fetch_from_remote(const Url& url, std::vector<std::byte>& out_data, WhatToFetch what_to_fetch) {
     emscripten_fetch_attr_t attr;
     emscripten_fetch_attr_init(&attr);
@@ -546,12 +449,14 @@ bool fetch_path_from_remote(const Utf8Path& url, std::vector<std::byte>& out_dat
 // Save downloaded data in cache, if CACHE flag is set
 void cache_if_requested(const Utf8Path& filename, const std::vector<std::byte>& data, FileStorageLocationTypes source_types) {
     if (any(source_types & FileStorageLocationTypes::CACHE)) {
-        if (auto out = create_ofstream(filename, std::ios::binary, FileStorageLocationTypes::CACHE)) {
-            out->write(reinterpret_cast<const char*>(data.data()), integral_cast<std::streamsize>(data.size()));
-            out->flush();
-            if (out->fail()) {
-                throw std::runtime_error(std::format("Could not write to \"{}\"", filename.string()));
-            }
+        auto out = create_ofstream(filename, std::ios::binary, FileStorageLocationTypes::CACHE);
+        if (out->fail()) {
+            throw std::runtime_error(std::format("Could not open for write: \"{}\"", filename.string()));
+        }
+        out->write(reinterpret_cast<const char*>(data.data()), integral_cast<std::streamsize>(data.size()));
+        out->flush();
+        if (out->fail()) {
+            throw std::runtime_error(std::format("Could not write to \"{}\"", filename.string()));
         }
     }
 }
@@ -620,13 +525,7 @@ std::unique_ptr<std::ostream> Mlib::create_ofstream(
     FileStorageLocationTypes storage_type) 
 {
     Utf8Path full_path = resolve_path(get_first_mount_point(storage_type).path, filename);
-
-#ifdef __EMSCRIPTEN__
-    // SyncingOfstream sets the fail but in the constructor, if buf_.open() fails
-    return std::make_unique<SyncingOfstream>(full_path, mode);
-#else
     return std::make_unique<std::ofstream>(full_path, mode);
-#endif
 }
 
 static bool full_path_exists(const Utf8Path& resolved_path) {
@@ -803,15 +702,37 @@ void Mlib::set_thread_name(const std::string& name) {
 
 void Mlib::init_file_storage() {
     backend_t opfs = wasmfs_create_opfs_backend();
-    if (!opfs || wasmfs_create_directory("/persist", 0777, opfs) != 0) {
-        throw std::runtime_error("WasmFS OPFS initialization failed");
+    if (!opfs) {
+        throw std::runtime_error("WasmFS OPFS backend creation failed");
     }
 
-    mkdir("/persist/ext", 0777);
-    mkdir("/persist/cache", 0777);
+    if (wasmfs_create_directory("/persist", 0777, opfs) != 0) {
+        throw std::runtime_error(
+            std::string("Failed to create /persist directory: ") + std::strerror(errno)
+        );
+    }
 
-    symlink("/persist/ext", "/ext");
-    symlink("/persist/cache", "/cache");
+    auto ensure_dir = [](const char* path) {
+        if (mkdir(path, 0777) != 0 && errno != EEXIST) {
+            throw std::runtime_error(
+                std::string("mkdir failed for ") + path + ": " + std::strerror(errno)
+            );
+        }
+    };
+
+    auto ensure_symlink = [](const char* target, const char* linkpath) {
+        if (symlink(target, linkpath) != 0 && errno != EEXIST) {
+            throw std::runtime_error(
+                std::string("symlink failed for ") + linkpath + ": " + std::strerror(errno)
+            );
+        }
+    };
+
+    ensure_dir("/persist/ext");
+    ensure_dir("/persist/cache");
+
+    ensure_symlink("/persist/ext", "/ext");
+    ensure_symlink("/persist/cache", "/cache");
 }
 
 #else
