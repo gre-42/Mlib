@@ -56,11 +56,12 @@ public:
         SceneNodeResources& scene_node_resources,
         const OsmResourceConfig& config,
         const std::string& debug_prefix,
-        FileStorageLocationTypes file_storage_type);
+        FileStorageLocationTypes location_types);
     OsmMapResource(
         SceneNodeResources& scene_node_resources,
         const std::string& level_filename,
-        const std::string& debug_prefix);
+        const std::string& debug_prefix,
+        FileStorageLocationTypes location_types);
     virtual ~OsmMapResource() override;
 
     // ISceneNodeResource, Misc

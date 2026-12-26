@@ -154,7 +154,7 @@ OsmMapResource::OsmMapResource(
     SceneNodeResources& scene_node_resources,
     const OsmResourceConfig& config,
     const std::string& debug_prefix,
-    FileStorageLocationTypes file_storage_type)
+    FileStorageLocationTypes location_types)
     : ISceneNodeResource{"OsmMapResource"}
     , hri_{ scene_node_resources, { 90.f * degrees, 0.f, 0.f }, config.scale }
     , scene_node_resources_{ scene_node_resources }
@@ -1296,7 +1296,7 @@ OsmMapResource::OsmMapResource(
                 config.racing_line_playback,
                 normalization_matrix_,
                 *ground_bvh,
-                file_storage_type);
+                location_types);
         }
         fg.update("Add models to model nodes");
         try {
@@ -1873,7 +1873,8 @@ OsmMapResource::OsmMapResource(
 OsmMapResource::OsmMapResource(
     SceneNodeResources& scene_node_resources,
     const std::string& level_filename,
-    const std::string& debug_prefix)
+    const std::string& debug_prefix,
+    FileStorageLocationTypes location_types)
     : ISceneNodeResource{"OsmMapResource"}
     , hri_{ scene_node_resources, { NAN, NAN, NAN }, NAN }
     , scene_node_resources_{ scene_node_resources }
@@ -1888,7 +1889,7 @@ OsmMapResource::OsmMapResource(
     auto ifstr = create_ifstream(
         level_filename,
         std::ios::binary,
-        FileStorageLocationTypes::LOCAL | FileStorageLocationTypes::REMOTE);
+        location_types);
     if (ifstr->fail()) {
         throw std::runtime_error("Could not open input OSM-map binary file for read: \"" + level_filename + '"');
     }
@@ -1915,9 +1916,9 @@ const StreetBvh3d& OsmMapResource::street_bvh() const {
 
 void OsmMapResource::save_to_file(
     const std::string& filename,
-    FileStorageLocationTypes file_storage_type) const
+    FileStorageLocationTypes location_types) const
 {
-    auto ofstr = create_ofstream(filename, std::ios::binary, file_storage_type);
+    auto ofstr = create_ofstream(filename, std::ios::binary, location_types);
     if (ofstr->fail()) {
         throw std::runtime_error("Could not open output OSM-map binary file for write: \"" + filename + '"');
     }

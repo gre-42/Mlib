@@ -1140,9 +1140,9 @@ static void load_osm_resource(const LoadSceneJsonUserFunctionArgs& args) {
     std::string cache_version_filename = cache_filename + ".version.json";
     uint32_t old_cache_file_version = 0;
     static std::mutex cache_file_mutex;
+    auto location_types = FileStorageLocationTypes::LOCAL | FileStorageLocationTypes::REMOTE;
     {
         std::scoped_lock lock{cache_file_mutex};
-        auto location_types = FileStorageLocationTypes::LOCAL | FileStorageLocationTypes::REMOTE;
         if (path_exists(cache_version_filename, location_types)) {
             auto ifstr = create_ifstream(cache_version_filename, std::ios::binary, location_types);
             if (ifstr->fail()) {
@@ -1159,13 +1159,14 @@ static void load_osm_resource(const LoadSceneJsonUserFunctionArgs& args) {
     } else {
         linfo() << "OSM cache disabled";
     }
-    if (enable_cache && (old_cache_file_version == CACHE_FILE_VERSION) && path_exists(cache_filename)) {
+    if (enable_cache && (old_cache_file_version == CACHE_FILE_VERSION) && path_exists(cache_filename, location_types)) {
         linfo() << "Reusing cached OSM map";
         try {
             osm_map_resource = std::make_shared<OsmMapResource>(
                 scene_node_resources,
                 cache_filename,
-                *resource_name);
+                *resource_name,
+                location_types);
         } catch (const std::exception& e) {
             throw std::runtime_error("Could not load from \"" + cache_filename + "\": " + e.what());
         }
