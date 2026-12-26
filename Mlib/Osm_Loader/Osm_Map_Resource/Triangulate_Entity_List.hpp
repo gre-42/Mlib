@@ -86,7 +86,7 @@ void triangulate_entity_list(
     };
     if (bounding_contour.empty()) {
         if (bounding_info.segment_length == (CompressedScenePos)(0 * meters)) {
-            throw std::runtime_error("Neither \"outer contour\" not \"bounding segment length\" are set");
+            throw std::runtime_error("Neither \"outer contour\" nor \"bounding segment length\" are set");
         }
         std::list<FixedArray<CompressedScenePos, 2>> bc0 = {
             {bounding_info.aabb.min(0) - bounding_info.border_width, bounding_info.aabb.min(1) - bounding_info.border_width},
