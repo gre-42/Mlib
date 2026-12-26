@@ -446,7 +446,7 @@ int main(int argc, char** argv) {
                             continue;
                         }
                         for (const auto& source_name : list_dir_recursive(source_dir / cm.path)) {
-                            if (source_name.is_directory()) {
+                            if (source_name.is_listable()) {
                                 continue;
                             }
                             auto rel_source_name = Utf8Path::from_path(source_name.path().lexically_relative(source_dir));
