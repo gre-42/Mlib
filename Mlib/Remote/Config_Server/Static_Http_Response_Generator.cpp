@@ -20,6 +20,7 @@ IHttpResponseGenerator::ResponseVariant StaticHttpResponseGenerator::reply(
     auto extension = request.public_path.extension();
     
     static const std::map<std::string, std::string> mime_types = {
+        {".binary", "application/octet-stream"},
         {".data", "application/octet-stream"},
         {".html", "text/html"},
         {".js", "text/javascript"},
