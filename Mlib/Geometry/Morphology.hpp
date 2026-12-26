@@ -22,6 +22,7 @@ struct Morphology {
         archive(physics_material);
         archive(center_distances2);
         archive(max_triangle_distance);
+        archive(max_triangle_count);
         archive(object_cluster_width);
         archive(triangle_cluster_width);
     }
