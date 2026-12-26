@@ -12,7 +12,12 @@ class Utf8Path {
     friend bool operator == (const Utf8Path& a, const Utf8Path& b);
     friend bool operator != (const Utf8Path& a, const Utf8Path& b);
 public:
-    Utf8Path();
+    Utf8Path() = default;
+    Utf8Path(const Utf8Path&) = default;
+    Utf8Path& operator=(const Utf8Path&) = default;
+    Utf8Path(Utf8Path&&) noexcept = default;
+    Utf8Path& operator=(Utf8Path&&) noexcept = default;
+    ~Utf8Path() = default;
     static Utf8Path from_path(std::filesystem::path p);
 #ifndef WITHOUT_ICU
     Utf8Path(std::u8string s);
@@ -20,7 +25,6 @@ public:
     Utf8Path(std::string s);
     Utf8Path(std::string_view s);
     Utf8Path(const char* s);
-    ~Utf8Path();
     // Concatenation
     Utf8Path& operator /= (const Utf8Path& rhs);
     Utf8Path& operator += (const Utf8Path& rhs);

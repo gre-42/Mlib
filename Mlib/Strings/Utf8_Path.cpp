@@ -6,8 +6,6 @@
 
 using namespace Mlib;
 
-Utf8Path::Utf8Path() = default;
-
 Utf8Path Utf8Path::from_path(std::filesystem::path p) {
     return {std::move(p), construct_path};
 }
@@ -48,25 +46,27 @@ Utf8Path::Utf8Path(const char* s)
     }
 }
 
-Utf8Path::~Utf8Path() = default;
-
 // Concatenation
 Utf8Path& Utf8Path::operator /= (const Utf8Path& rhs) {
     path_ /= rhs.path_;
+    u8path_.clear();
     return *this;
 }
 
 Utf8Path& Utf8Path::operator += (const Utf8Path& rhs) {
     path_ += rhs.path_;
+    u8path_.clear();
     return *this;
 }
 
 Utf8Path Utf8Path::operator + (const Utf8Path& rhs) const {
-    return path_.string() + rhs.string();
+    return from_path(path_.native() + rhs.path_.native());
 }
 
 Utf8Path Utf8Path::operator + (char8_t c) const {
-    return path_.string() + (char)c;
+    auto res = path_.native();
+    res += static_cast<std::filesystem::path::value_type>(c);
+    return from_path(std::move(res));
 }
 
 Utf8Path Utf8Path::operator / (const Utf8Path& rhs) const {
@@ -75,7 +75,8 @@ Utf8Path Utf8Path::operator / (const Utf8Path& rhs) const {
 
 // Modifiers
 Utf8Path& Utf8Path::replace_extension(const Utf8Path& replacement) {
-    path_.replace_extension(replacement);
+    path_.replace_extension(replacement.path_);
+    u8path_.clear();
     return *this;
 }
 
@@ -113,16 +114,17 @@ Utf8Path Utf8Path::extension() const {
     return from_path(path_.extension());
 }
 
+// Queries
 bool Utf8Path::starts_with(const Utf8Path& prefix) const {
-    return u8string().starts_with(prefix.u8string());
+    return path_.native().starts_with(prefix.path_.native());
 }
 
 bool Utf8Path::starts_with(char8_t c) const {
-    return string().starts_with((char)c);
+    return path_.native().starts_with(static_cast<std::filesystem::path::value_type>(c));
 }
 
 bool Utf8Path::ends_with(const Utf8Path& suffix) const {
-    return u8string().ends_with(suffix.u8string());
+    return path_.native().ends_with(suffix.path_.native());
 }
 
 // Format observers
@@ -139,15 +141,24 @@ std::string Utf8Path::string() const {
 }
 
 Mlib::u8string Utf8Path::u8string() const {
+    if (u8path_.empty() && !path_.empty()) {
 #ifdef WITHOUT_ICU
-    return path_.string();
+        u8path_ = path_.string();
 #else
-    return path_.u8string();
+        u8path_ = path_.u8string();
 #endif
+    }
+    return u8path_;
 }
 
 const char* Utf8Path::c_str() const {
-    u8path_ = u8string();
+    if (u8path_.empty() && !path_.empty()) {
+#ifdef WITHOUT_ICU
+        u8path_ = path_.string();
+#else
+        u8path_ = path_.u8string();
+#endif
+    }
     return U8::str(u8path_.c_str());
 }
 
