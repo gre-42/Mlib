@@ -45,7 +45,7 @@ struct OverlayMountPoint{
 };
 
 Generator<OverlayMountPoint> get_mount_points(FileStorageLocationTypes filter);
-const OverlayMountPoint& get_first_mount_point(FileStorageLocationTypes filter);
+OverlayMountPoint get_first_mount_point(FileStorageLocationTypes filter);
 
 #ifdef __ANDROID__
 // Do nothing

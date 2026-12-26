@@ -30,9 +30,9 @@ Generator<OverlayMountPoint> Mlib::get_mount_points(FileStorageLocationTypes fil
     }
 }
 
-const OverlayMountPoint& Mlib::get_first_mount_point(FileStorageLocationTypes filter) {
-    for (const auto& m : get_mount_points(filter)) {
-        return m;
+OverlayMountPoint Mlib::get_first_mount_point(FileStorageLocationTypes filter) {
+    for (auto&& m : get_mount_points(filter)) {
+        return std::move(m);
     }
     throw std::runtime_error(std::format("Could not find destination mount point of type {}", (int)filter));
 }
