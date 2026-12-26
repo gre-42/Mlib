@@ -397,17 +397,17 @@ bool fetch_from_remote(const Url& url, std::vector<std::byte>& out_data, WhatToF
 
     std::optional<FunctionGuard> fg;
     if (what_to_fetch == WhatToFetch::ALL) {
-        fg.emplace("Fetch from remote");
-        attr.userData = &fg;
+        attr.userData = &fg.emplace("Fetch from remote");
         attr.onprogress = [](emscripten_fetch_t* fetch) {
-            auto* guard = static_cast<std::optional<FunctionGuard>*>(fetch->userData);
-            if (guard && *guard) {
-                if (fetch->totalBytes > 0) {
-                    int percent = float_to_integral<int>(std::round((fetch->dataOffset * 100) / fetch->totalBytes));
-                    (*guard)->update(std::format("Download [{}]: {}%", fetch->url, percent));
-                } else {
-                    (*guard)->update(std::format("Download [{}]: {} bytes", fetch->url, fetch->dataOffset));
-                }
+            auto* pfg = static_cast<FunctionGuard*>(fetch->userData);
+            if (pfg == nullptr) {
+                verbose_abort("Progress callback not set");
+            }
+            if (fetch->totalBytes > 0) {
+                int percent = float_to_integral<int>(std::round((fetch->dataOffset * 100) / fetch->totalBytes));
+                pfg->update(std::format("Download [{}]: {}%", fetch->url, percent));
+            } else {
+                pfg->update(std::format("Download [{}]: {} bytes", fetch->url, fetch->dataOffset));
             }
         };
     }
