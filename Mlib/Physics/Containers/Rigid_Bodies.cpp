@@ -73,7 +73,7 @@ void RigidBodies::add_rigid_body(
 {
     MALLOC_GUARD(malloc_guard, "add_rigid_body");
     if (is_colliding_ && any(collidable_mode & CollidableMode::COLLIDE)) {
-        throw std::runtime_error(std::format("Attempt to add rigid body during collision phase (0): \"{}\"", o.rigid_body->name_));
+        throw std::runtime_error(std::format("Attempt to add rigid body during collision phase (0): \"{}\"", rigid_body.name_));
     }
     auto& rb = rigid_body;
     bool has_meshes_or_intersectables = !s_hitboxes.empty() || !d_hitboxes.empty() || !intersectables.empty();
