@@ -1,29 +1,29 @@
-# 1. Planer stage: Creates the recipe for the dependencies
-FROM rust:latest AS planner
+# syntax=docker/dockerfile:1
+
+# Base image with preinstalled cargo-chef (without apt-get)
+FROM lukemathwalker/cargo-chef:latest-rust-1 AS chef
 WORKDIR /app
-RUN cargo install cargo-chef
+
+# Planner stage: Create the dependency recipe
+FROM chef AS planner
 COPY . .
 RUN cargo chef prepare --recipe-path recipe.json
 
-# 2. Cacher stage: Builds on the dependencies based on the recipe
-FROM rust:latest AS cacher
-WORKDIR /app
-RUN cargo install cargo-chef
-RUN apt-get update && apt-get install -y pkg-config libssl-dev && rm -rf /var/lib/apt/lists/*
+# Builder state: Build dependencies first, then the actual code
+FROM chef AS builder
 COPY --from=planner /app/recipe.json recipe.json
-RUN cargo chef cook --release --recipe-path recipe.json
 
-# 3. Builder stage: Copies the real source code and uses the cache from stage 2
-FROM rust:latest AS builder
-WORKDIR /app
-RUN apt-get update && apt-get install -y pkg-config libssl-dev && rm -rf /var/lib/apt/lists/*
+# Build only the dependencies (cached if Cargo.toml/Cargo.lock stay the same)
+RUN --mount=type=cache,target=/usr/local/cargo/registry \
+    --mount=type=cache,target=/usr/local/cargo/git \
+    cargo chef cook --release --recipe-path recipe.json
+
 COPY . .
-# Copies the previously compiled dependencies
-COPY --from=cacher /app/target target
-COPY --from=cacher /usr/local/cargo /usr/local/cargo
-RUN cargo build --release
+RUN --mount=type=cache,target=/usr/local/cargo/registry \
+    --mount=type=cache,target=/usr/local/cargo/git \
+    cargo build --release
 
-# 4. Final, minimal runtime stage
+# Final, minimal runtime stage
 FROM debian:bookworm-slim
 WORKDIR /app
 RUN apt-get update && apt-get install -y ca-certificates && rm -rf /var/lib/apt/lists/*
