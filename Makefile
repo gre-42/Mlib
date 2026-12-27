@@ -23,7 +23,6 @@ else
     PLATFORM_CHAR := U
 endif
 BUILD_DIR := $(PLATFORM_CHAR)$(CMAKE_BUILD_TYPE)
-DEPEND_PREFIX := $(PLATFORM_CHAR)
 # ASAN
 ifeq ($(ASAN),1)
     CFLAGS    += -fsanitize=address
@@ -89,7 +88,6 @@ ifeq ($(EMSDK64),1)
     CXXFLAGS  += -m64 ${EM_COMPILEFLAGS_COMMON} -fwasm-exceptions
     LDFLAGS   += ${EM_LDFLAGS_COMMON} -m64 -sINITIAL_MEMORY=4294967296 -sALLOW_MEMORY_GROWTH=0
     BUILD_DIR     := E64$(BUILD_DIR)
-    DEPEND_PREFIX := E64
     CMAKE_CMD     := /emsdk/upstream/emscripten/emcmake
     CONTAINER     := mgame/emsdk
     SHARED        := OFF
@@ -99,7 +97,6 @@ ifeq ($(EMSDK32),1)
     CXXFLAGS  += -m32 ${EM_COMPILEFLAGS_COMMON} -fwasm-exceptions
     LDFLAGS   += ${EM_LDFLAGS_COMMON} -m32 -sINITIAL_MEMORY=2146435072 -sALLOW_MEMORY_GROWTH=0
     BUILD_DIR     := E32$(BUILD_DIR)
-    DEPEND_PREFIX := E32
     CMAKE_CMD     := /emsdk/upstream/emscripten/emcmake
     CONTAINER     := mgame/emsdk
     SHARED        := OFF
@@ -110,7 +107,6 @@ ifeq ($(PROF),1)
     CXXFLAGS  += --profiling
     LDFLAGS   += --profiling
     BUILD_DIR     := P$(BUILD_DIR)
-    DEPEND_PREFIX := P$(DEPEND_PREFIX)
 endif
 ENV += $(E_FLAG) CFLAGS="$(CFLAGS)"
 ENV += $(E_FLAG) CXXFLAGS="$(CXXFLAGS)"
@@ -138,12 +134,11 @@ emsdk_image:
 	podman build -f Dockerfile.build.emsdk -t mgame/emsdk
 
 cmake:
-	$(CMAKE_CMD) cmake -G Ninja -DCMAKE_BUILD_TYPE="$(CMAKE_BUILD_TYPE)" -B "$(BUILD_DIR)" -D DEPEND_PREFIX=$(DEPEND_PREFIX) $(CMAKE_OPTIONS)
+	$(CMAKE_CMD) cmake -G Ninja -DCMAKE_BUILD_TYPE="$(CMAKE_BUILD_TYPE)" -B "$(BUILD_DIR)" $(CMAKE_OPTIONS)
 
 cmake_fresh:
 	# This is the same as "cmake $(BUILD_DIR) --fresh"
 	rm -rf "$(BUILD_DIR)/CMakeCache.txt" "$(BUILD_DIR)/CMakeFiles"
-	rm -rf "$(DEPEND_PREFIX)RecastBuild/CMakeCache.txt" "$(DEPEND_PREFIX)RecastBuild/CMakeFiles"
 
 build:
 	$(BUILD_CMD) cmake --build "$(BUILD_DIR)" --verbose

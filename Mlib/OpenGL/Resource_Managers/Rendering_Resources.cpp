@@ -27,28 +27,7 @@
 #include <Mlib/Memory/Destruction_Guard.hpp>
 #include <Mlib/Memory/Integral_To_Float.hpp>
 #include <Mlib/Misc/Log.hpp>
-#include <Mlib/OpenGL/CHK.hpp>
-#include <Mlib/OpenGL/Context_Query.hpp>
-#include <Mlib/OpenGL/Deallocate/Render_Allocator.hpp>
-#include <Mlib/OpenGL/Deallocate/Render_Garbage_Collector.hpp>
-#include <Mlib/OpenGL/Gl_Extensions.hpp>
-#include <Mlib/OpenGL/Instance_Handles/Bind_Texture_Guard.hpp>
-#include <Mlib/OpenGL/Instance_Handles/Colored_Render_Program.hpp>
-#include <Mlib/OpenGL/Instance_Handles/Frame_Buffer.hpp>
-#include <Mlib/OpenGL/Instance_Handles/Render_Guards.hpp>
-#include <Mlib/OpenGL/Instance_Handles/Texture.hpp>
-#include <Mlib/OpenGL/Instance_Handles/Wrap_Mode.hpp>
-#include <Mlib/OpenGL/Render_Logics/Clear_Mode.hpp>
-#include <Mlib/OpenGL/Render_Logics/Fill_Pixel_Region_With_Texture_Logic.hpp>
-#include <Mlib/OpenGL/Render_Logics/Fill_With_Texture_Logic.hpp>
-#include <Mlib/OpenGL/Render_Logics/Resource_Update_Cycle.hpp>
-#include <Mlib/OpenGL/Render_Texture_Atlas.hpp>
-#include <Mlib/OpenGL/Render_To_Texture/Render_To_Texture_2D.hpp>
-#include <Mlib/OpenGL/Render_To_Texture/Render_To_Texture_2D_Array.hpp>
-#include <Mlib/OpenGL/Resource_Managers/Lazy_Texture.hpp>
 #include <Mlib/OpenGL/Resource_Managers/Texture_Warn_Flags.hpp>
-#include <Mlib/OpenGL/Text/Loaded_Font.hpp>
-#include <Mlib/OpenGL/Viewport_Guard.hpp>
 #include <Mlib/Os/Env.hpp>
 #include <Mlib/Os/Os.hpp>
 #include <Mlib/Os/Preload.hpp>
@@ -88,7 +67,43 @@
 #include <string>
 #include <vector>
 
+#ifndef WITHOUT_GRAPHICS
+#include <Mlib/OpenGL/CHK.hpp>
+#include <Mlib/OpenGL/Context_Query.hpp>
+#include <Mlib/OpenGL/Deallocate/Render_Allocator.hpp>
+#include <Mlib/OpenGL/Deallocate/Render_Garbage_Collector.hpp>
+#include <Mlib/OpenGL/Gl_Extensions.hpp>
+#include <Mlib/OpenGL/Instance_Handles/Bind_Texture_Guard.hpp>
+#include <Mlib/OpenGL/Instance_Handles/Colored_Render_Program.hpp>
+#include <Mlib/OpenGL/Instance_Handles/Frame_Buffer.hpp>
+#include <Mlib/OpenGL/Instance_Handles/Render_Guards.hpp>
+#include <Mlib/OpenGL/Instance_Handles/Texture.hpp>
+#include <Mlib/OpenGL/Instance_Handles/Wrap_Mode.hpp>
+#include <Mlib/OpenGL/Render_Logics/Clear_Mode.hpp>
+#include <Mlib/OpenGL/Render_Logics/Fill_Pixel_Region_With_Texture_Logic.hpp>
+#include <Mlib/OpenGL/Render_Logics/Fill_With_Texture_Logic.hpp>
+#include <Mlib/OpenGL/Render_Logics/Resource_Update_Cycle.hpp>
+#include <Mlib/OpenGL/Render_Texture_Atlas.hpp>
+#include <Mlib/OpenGL/Render_To_Texture/Render_To_Texture_2D.hpp>
+#include <Mlib/OpenGL/Render_To_Texture/Render_To_Texture_2D_Array.hpp>
+#include <Mlib/OpenGL/Resource_Managers/Lazy_Texture.hpp>
+#include <Mlib/OpenGL/Text/Loaded_Font.hpp>
+#include <Mlib/OpenGL/Viewport_Guard.hpp>
+#endif
+
 using namespace Mlib;
+
+#ifndef WITHOUT_GRAPHICS
+
+struct TextureSizeAndMipmaps {
+    std::shared_ptr<ITextureHandle> handle;
+    GLsizei width;
+    GLsizei height;
+    GLsizei nchannels;
+    GLsizei mip_level_count;
+    FixedArray<float, 4> border_color;
+    std::shared_ptr<ITextureHandle> flipped_vertically(float aniso) const;
+};
 
 // Android makes use of the "deallocation_token_" and probably keeps the
 // processed data for performance reasons.
@@ -123,11 +138,15 @@ static std::shared_ptr<StbInfo<uint8_t>> to_shared(StbInfo<uint8_t>&& i) {
     return std::make_shared<StbInfo<uint8_t>>(std::move(i));
 }
 
+#endif
+
 template <class TContainer, class... TArgs>
 auto& RenderingResources::add(TContainer& container, TArgs&&... args) const {
     assert_true(mutex_.is_owner());
     return container.add(std::forward<TArgs>(args)...);
 }
+
+#ifndef WITHOUT_GRAPHICS
 
 template <class TContainer, class... TArgs>
 auto& RenderingResources::add_font(TContainer& container, TArgs&&... args) const {
@@ -144,6 +163,8 @@ auto RenderingResources::get_or_extract(TContainer& container, const TKey& key) 
         return container.try_get(key);
     }
 }
+
+#endif
 
 std::ostream& Mlib::operator << (std::ostream& ostr, const AutoAtlasTileDescriptor& aatd) {
     ostr <<
@@ -166,6 +187,8 @@ std::ostream& Mlib::operator << (std::ostream& ostr, const AutoTextureAtlasDescr
     }
     return ostr;
 }
+
+#ifndef WITHOUT_GRAPHICS
 
 static StbInfo<uint8_t> stb_load_texture(
     const Utf8Path& filename,
@@ -608,6 +631,8 @@ static double mean_opacity(const StbInfo<uint8_t>& si) {
     return opacity / double(si.width * si.height);
 }
 
+#endif
+
 static void check_color_mode(
     const ColormapWithModifiers& color,
     TextureRole role)
@@ -682,8 +707,11 @@ void RenderingResources::print(std::ostream& ostr, size_t indentation) const {
 }
 
 RenderingResources::RenderingResources(
-    std::string name,
-    unsigned int max_anisotropic_filtering_level)
+    std::string name
+    #ifndef WITHOUT_GRAPHICS
+    , unsigned int max_anisotropic_filtering_level
+    #endif
+)
     : preloaded_processed_texture_data_{
         "Preloaded processed texture data",
         [](const ColormapWithModifiers& e) { return e.filename.string(); } }
@@ -712,7 +740,9 @@ RenderingResources::RenderingResources(
     , colormap_variable_descriptors_{ "Colormap variable descriptor" }
     , colormap_file_descriptors_{ "Colormap file descriptor" }
     , charsets_{ "Charset" }
+    #ifndef WITHOUT_GRAPHICS
     , font_textures_{ "Font", [](const auto& e) { return e.ttf_filename; } }
+    #endif
     , suppressed_warnings_{ "Suppressed warning", [](const auto& e) { return e.string(); } }
     , aliases_{ "Alias" }
     , vps_{ "VP" }
@@ -720,8 +750,11 @@ RenderingResources::RenderingResources(
     , discreteness_{ "Discreteness" }
     , scales_{ "Scale" }
     , blend_map_textures_{ "Blend-map texture" }
+    #ifndef WITHOUT_GRAPHICS
     , render_programs_{ "Render program", [](const RenderProgramIdentifier& e) { return "<RPI>"; } }
+    #endif
     , name_{ std::move(name) }
+    #ifndef WITHOUT_GRAPHICS
     , max_anisotropic_filtering_level_{ max_anisotropic_filtering_level }
     , preloader_background_loop_{ "Preload_BG" }
     , deallocation_token_{ render_deallocator.insert([this]() {
@@ -741,6 +774,7 @@ RenderingResources::RenderingResources(
         }
         deallocate(DeallocationMode::TEMPORARY);
     }) }
+    #endif
     , lifetime_indicator_{ std::make_shared<int>(42) }
 {}
 
@@ -750,7 +784,9 @@ RenderingResources::~RenderingResources() {
 
 void RenderingResources::deallocate(DeallocationMode deallocation_mode) {
     std::scoped_lock lock{ mutex_ };
+    #ifndef WITHOUT_GRAPHICS
     render_programs_.clear();
+    #endif
     switch (deallocation_mode) {
     case DeallocationMode::FINAL:
         textures_.clear();
@@ -760,9 +796,13 @@ void RenderingResources::deallocate(DeallocationMode deallocation_mode) {
         break;
     }
     texture_targets_.clear();
+    #ifndef WITHOUT_GRAPHICS
     font_textures_.clear();
+    #endif
     texture_sizes_.clear();
 }
+
+#ifndef WITHOUT_GRAPHICS
 
 void RenderingResources::preload(const TextureDescriptor& descriptor) const {
     // auto dit = texture_descriptors_.try_get(descriptor.color.filename.variable_and_hash());
@@ -904,6 +944,7 @@ bool RenderingResources::texture_is_loaded_unsafe(const ColormapWithModifiers& n
     // }
     return false;
 }
+#endif
 
 bool RenderingResources::contains_texture(const ColormapWithModifiers& name) const {
     std::shared_lock lock{ mutex_ };
@@ -990,6 +1031,9 @@ std::string RenderingResources::get_texture_filename(
         !color.mean_color.all_equal(-1.f) ||
         !color.lighten.all_equal(0.f))
     {
+        #ifdef WITHOUT_GRAPHICS
+        throw std::runtime_error("Texture data requires graphics support");
+        #else
         std::vector<std::shared_ptr<StbInfo<uint8_t>>> sis;
         if (is_manual_texture_atlas) {
             sis = get_texture_array_data(color, role, FlipMode::VERTICAL);
@@ -1013,10 +1057,13 @@ std::string RenderingResources::get_texture_filename(
             si.nrChannels,
             si.data());
         return default_filename;
+        #endif
     } else {
         return color.filename.local_path();
     }
 }
+
+#ifndef WITHOUT_GRAPHICS
 
 static GLenum nchannels2sized_internal_format(size_t nchannels) {
     switch (nchannels) {
@@ -1319,6 +1366,7 @@ void RenderingResources::set_textures_lazy(std::function<void()> func)
     }
     append_render_allocator(state->generate_activator());
 }
+#endif
 
 void RenderingResources::add_texture_descriptor(VariableAndHash<std::string> name, TextureDescriptor descriptor)
 {
@@ -1479,6 +1527,8 @@ void RenderingResources::add_cubemap(VariableAndHash<std::string> name, const st
     add(cubemap_descriptors_, std::move(name), CubemapDescriptor{.filenames = filenames});
 }
 
+#ifndef WITHOUT_GRAPHICS
+
 std::vector<std::shared_ptr<StbInfo<uint8_t>>> RenderingResources::get_texture_array_data(
     const ColormapWithModifiers& color,
     TextureRole role,
@@ -1583,6 +1633,8 @@ std::shared_ptr<StbInfo<uint8_t>> RenderingResources::get_texture_data(
     }
     return to_shared(std::move(si));
 }
+
+#endif
 
 std::map<ColormapWithModifiers, ManualUvTile> RenderingResources::generate_manual_texture_atlas(
     const VariableAndHash<std::string>& name,
@@ -1916,9 +1968,13 @@ void RenderingResources::delete_texture(const ColormapWithModifiers& name, Delet
     }
 }
 
+#ifndef WITHOUT_GRAPHICS
+
 GetOrLock<VerboseMap<RenderProgramIdentifier, std::unique_ptr<ColoredRenderProgram>>, SafeAtomicSharedMutex> RenderingResources::render_programs() {
     return {render_programs_, render_programs_mutex_};
 }
+
+#endif
 
 const std::string& RenderingResources::name() const {
     std::shared_lock lock{mutex_};
@@ -1941,6 +1997,8 @@ void RenderingResources::add_charset(VariableAndHash<std::string> name, const st
 const std::unordered_map<char32_t, uint32_t>& RenderingResources::get_charset(const VariableAndHash<std::string>& name) const {
     return charsets_.get(name);
 }
+
+#ifndef WITHOUT_GRAPHICS
 
 const LoadedFont& RenderingResources::get_font_texture(const FontNameAndHeight& font_descriptor) const
 {
@@ -2016,6 +2074,8 @@ void RenderingResources::save_array_to_file(
     }
 }
 
+#endif
+
 void RenderingResources::add_texture(
     const ColormapWithModifiers& name,
     std::vector<std::byte>&& data,
@@ -2082,6 +2142,8 @@ void RenderingResources::add_texture(
         throw std::runtime_error("Unknown file extension: \"" + filename + '"');
     }
 }
+
+#ifndef WITHOUT_GRAPHICS
 
 InitializedTexture RenderingResources::initialize_non_dds_texture(
     const ColormapWithModifiers& color,
@@ -2374,6 +2436,8 @@ std::shared_ptr<ITextureHandle> RenderingResources::initialize_dds_texture(
         throw std::runtime_error("Unsupported flip mode");
     }
 }
+
+#endif
 
 void RenderingResources::prune() {
     preloaded_processed_texture_data_.clear();

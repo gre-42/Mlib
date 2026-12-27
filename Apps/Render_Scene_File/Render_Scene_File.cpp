@@ -7,6 +7,7 @@
 #include <Mlib/Memory/Destruction_Guard.hpp>
 #include <Mlib/Misc/Floating_Point_Exceptions.hpp>
 #include <Mlib/OpenGL/Resource_Managers/Particle_Resources.hpp>
+#include <Mlib/OpenGL/Resource_Managers/Rendering_Resources.hpp>
 #include <Mlib/OpenGL/Resource_Managers/Trail_Resources.hpp>
 #include <Mlib/Os/Env.hpp>
 #include <Mlib/Os/Preload.hpp>
@@ -1033,10 +1034,12 @@ int main(int argc, char** argv) {
                 RenderLogicGallery gallery;
                 RenderableScenes renderable_scenes;
                 #else
+                RenderingResources rendering_resources{"primary_rendering_resources"};
                 RenderingContext primary_rendering_context{
                     .scene_node_resources = scene_node_resources,
                     .particle_resources = particle_resources,
-                    .trail_resources = trail_resources
+                    .trail_resources = trail_resources,
+                    .rendering_resources = rendering_resources
                 };
                 RenderingContextGuard rcg{ primary_rendering_context };
                 #endif

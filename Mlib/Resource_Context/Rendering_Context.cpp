@@ -28,11 +28,11 @@ TrailResources& RenderingContextStack::primary_trail_resources() {
     return instance().trail_resources;
 }
 
-#ifndef WITHOUT_GRAPHICS
 RenderingResources& RenderingContextStack::primary_rendering_resources() {
     return instance().rendering_resources;
 }
 
+#ifndef WITHOUT_GRAPHICS
 IGpuObjectFactory& RenderingContextStack::primary_gpu_object_factory() {
     return instance().gpu_object_factory;
 }

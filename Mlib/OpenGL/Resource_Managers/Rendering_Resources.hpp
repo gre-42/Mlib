@@ -15,7 +15,6 @@
 #include <Mlib/Map/Verbose_Unordered_Map.hpp>
 #include <Mlib/Memory/Deallocation_Token.hpp>
 #include <Mlib/Misc/Activator_Function.hpp>
-#include <Mlib/OpenGL/Any_Gl.hpp>
 #include <Mlib/OpenGL/Resource_Managers/Font_Name_And_Height_Hash.hpp>
 #include <Mlib/OpenGL/Resource_Managers/Texture_Role.hpp>
 #include <Mlib/Os/Threads/Background_Loop.hpp>
@@ -30,6 +29,10 @@
 #include <string>
 #include <unordered_map>
 #include <vector>
+
+#ifndef WITHOUT_GRAPHICS
+#include <Mlib/OpenGL/Any_Gl.hpp>
+#endif
 
 #undef IGNORE
 
@@ -61,16 +64,6 @@ enum class DeallocationRecovery {
 enum class DeallocationMode {
     FINAL,
     TEMPORARY
-};
-
-struct TextureSizeAndMipmaps {
-    std::shared_ptr<ITextureHandle> handle;
-    GLsizei width;
-    GLsizei height;
-    GLsizei nchannels;
-    GLsizei mip_level_count;
-    FixedArray<float, 4> border_color;
-    std::shared_ptr<ITextureHandle> flipped_vertically(float aniso) const;
 };
 
 struct TextureHandleAndOwner {
@@ -154,21 +147,26 @@ struct FlippedTextureData {
     FlipMode flip_mode;
 };
 
+#ifndef WITHOUT_GRAPHICS
 struct InitializedTexture {
     GLuint handle;
     TextureTarget target;
     uint32_t layers;
 };
+#endif
 
 class RenderingResources final: public IDdsResources {
     RenderingResources(const RenderingResources&) = delete;
     RenderingResources& operator = (const RenderingResources&) = delete;
 public:
-    explicit RenderingResources(
-        std::string name,
-        unsigned int max_anisotropic_filtering_level);
+    #ifdef WITHOUT_GRAPHICS
+    explicit RenderingResources(std::string name);
+    #else
+    RenderingResources(std::string name, unsigned int max_anisotropic_filtering_level);
+    #endif
     ~RenderingResources();
     const ColormapWithModifiers& colormap(const ColormapWithModifiers& name) const;
+    #ifndef WITHOUT_GRAPHICS
     void preload(const TextureDescriptor& descriptor) const;
     void preload(const FPath& name) const;
     void preload(Material& material) const;
@@ -190,6 +188,7 @@ public:
     std::shared_ptr<ITextureHandle> get_texture_lazy(
         const ColormapWithModifiers& name,
         TextureRole role = TextureRole::COLOR) const;
+    #endif
     bool contains_texture(const ColormapWithModifiers& name) const;
     TextureTarget texture_target(const ColormapWithModifiers& name, TextureRole role) const;
     FixedArray<int, 2> texture_size(const ColormapWithModifiers& name) const;
@@ -259,6 +258,7 @@ public:
     const std::string& name() const;
     void print(std::ostream& ostr, size_t indentation = 0) const;
 
+    #ifndef WITHOUT_GRAPHICS
     std::vector<std::shared_ptr<StbInfo<uint8_t>>> get_texture_array_data(
         const ColormapWithModifiers& color,
         TextureRole role,
@@ -268,13 +268,16 @@ public:
         const ColormapWithModifiers& color,
         TextureRole role,
         FlipMode flip_mode) const;
+    #endif
 
     void add_charset(VariableAndHash<std::string> name, const std::u32string& charset);
     const std::unordered_map<char32_t, uint32_t>& get_charset(const VariableAndHash<std::string>& name) const;
+    #ifndef WITHOUT_GRAPHICS
     const LoadedFont& get_font_texture(const FontNameAndHeight& font_descriptor) const;
 
     void save_to_file(const std::string& filename, const ColormapWithModifiers& color, TextureRole role) const;
     void save_array_to_file(const std::string& filename_prefix, const ColormapWithModifiers& color, TextureRole role) const;
+    #endif
 
     virtual void add_texture(
         const ColormapWithModifiers& color,
@@ -285,18 +288,22 @@ public:
     void prune();
 
 private:
+    #ifndef WITHOUT_GRAPHICS
     GLuint get_cubemap_unsafe(const VariableAndHash<std::string>& name) const;
+    InitializedTexture initialize_non_dds_texture(const ColormapWithModifiers& name, TextureRole role, float aniso) const;
     void preload(const ColormapWithModifiers& color, TextureRole role) const;
+    #endif
     bool texture_is_loaded_unsafe(const ColormapWithModifiers& name) const;
     void deallocate(DeallocationMode deallocation_mode);
-    InitializedTexture initialize_non_dds_texture(const ColormapWithModifiers& name, TextureRole role, float aniso) const;
     std::shared_ptr<ITextureHandle> initialize_dds_texture(const ColormapWithModifiers& name, float aniso) const;
     template <class TContainer, class... TArgs>
     auto& add(TContainer& container, TArgs&&... args) const;
+    #ifndef WITHOUT_GRAPHICS
     template <class TContainer, class... TArgs>
     auto& add_font(TContainer& container, TArgs&&... args) const;
     template <bool textract, class TContainer, class TKey>
     auto get_or_extract(TContainer& container, const TKey& key) const;
+    #endif
     mutable SafeAtomicRecursiveSharedMutex mutex_;
     mutable SafeAtomicSharedMutex font_mutex_;
     mutable std::list<std::shared_ptr<ActivationState>> set_textures_lazy_;
@@ -314,7 +321,9 @@ private:
     mutable ThreadsafeStringWithHashUnorderedMap<ColormapWithModifiers> colormap_variable_descriptors_;
     mutable ThreadsafeStringWithHashUnorderedMap<ColormapWithModifiers> colormap_file_descriptors_;
     mutable ThreadsafeStringWithHashUnorderedMap<std::unordered_map<char32_t, uint32_t>> charsets_;
+    #ifndef WITHOUT_GRAPHICS
     mutable VerboseUnorderedMap<FontNameAndHeight, LoadedFont> font_textures_;
+    #endif
     ThreadsafeUnorderedMap<FPath, TextureWarnFlags> suppressed_warnings_;
     ThreadsafeStringWithHashUnorderedMap<FPath> aliases_;
     ThreadsafeStringWithHashUnorderedMap<FixedArray<ScenePos, 4, 4>> vps_;
@@ -322,12 +331,16 @@ private:
     ThreadsafeStringWithHashUnorderedMap<float> discreteness_;
     ThreadsafeStringWithHashUnorderedMap<float> scales_;
     ThreadsafeStringWithHashUnorderedMap<BlendMapTexture> blend_map_textures_;
+    #ifndef WITHOUT_GRAPHICS
     mutable VerboseMap<RenderProgramIdentifier, std::unique_ptr<ColoredRenderProgram>> render_programs_;
     mutable SafeAtomicSharedMutex render_programs_mutex_;
+    #endif
     std::string name_;
+    #ifndef WITHOUT_GRAPHICS
     unsigned int max_anisotropic_filtering_level_;
     mutable BackgroundLoop preloader_background_loop_;
     DeallocationToken deallocation_token_;
+    #endif
     std::shared_ptr<int> lifetime_indicator_;
     mutable CoefficientImageCache coefficient_image_cache_;
 };

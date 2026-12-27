@@ -70,6 +70,8 @@ else()
             Resources/Colored_Vertex_Array_Resource/Trail_Storage.hpp
             Resource_Managers/Particle_Resources.cpp
             Resource_Managers/Particle_Resources.hpp
+            Resource_Managers/Rendering_Resources.cpp
+            Resource_Managers/Rendering_Resources.hpp
             Resource_Managers/Trail_Resources.cpp
             Resource_Managers/Trail_Resources.hpp
             Resources/Colored_Vertex_Array_Resource/Trail_Extender.cpp
