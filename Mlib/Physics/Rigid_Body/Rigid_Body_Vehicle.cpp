@@ -143,7 +143,7 @@ void RigidBodyVehicle::reset_forces(const PhysicsPhase& phase) {
     }
     flags_local_ &= ~RigidBodyVehicleFlagsLocal::IS_IN_COLLISION_ERROR_STATE;
     if (is_deactivated()) {
-        throw std::runtime_error("Attempt to reset forces of deactivated rigid body");
+        throw std::runtime_error(std::format("Attempt to reset forces of deactivated rigid body: \"{}\"", name_));
     }
     for (auto& [_, e] : engines_) {
         e.reset_forces();
@@ -1428,22 +1428,25 @@ const ICollisionNormalModifier& RigidBodyVehicle::get_collision_normal_modifier(
 }
 
 void RigidBodyVehicle::get_rigid_pulses(std::unordered_set<RigidBodyPulses*>& rbps) {
+    if (is_deactivated()) {
+        throw std::runtime_error(std::format("Attempt to get rigid pulses of deactivated rigid body: \"{}\"", name_));
+    }
     rbps.insert(&rbp_);
     for (auto&& [tire_id, otire] : cenumerate(tires_)) {
         if (!otire.has_value()) {
-            throw std::runtime_error("Tire " + std::to_string(+tire_id) + " not initialized");
+            throw std::runtime_error(std::format("Tire {} not initialized", +tire_id));
         }
         auto& t = *otire;
-        if (t.rb != nullptr) {
+        if ((t.rb != nullptr) && !t.rb->is_deactivated()) {
             rbps.insert(&t.rb->rbp_);
         }
     }
     for (auto&& [rotor_id, orotor] : cenumerate(rotors_)) {
         if (!orotor.has_value()) {
-            throw std::runtime_error("Rotor " + std::to_string(+rotor_id) + " not initialized");
+            throw std::runtime_error(std::format("Rotor {} not initialized", +rotor_id));
         }
         auto& r = *orotor;
-        if (r.rb != nullptr) {
+        if ((r.rb != nullptr) && !t.rb->is_deactivated()) {
             rbps.insert(&r.rb->rbp_);
         }
     }
