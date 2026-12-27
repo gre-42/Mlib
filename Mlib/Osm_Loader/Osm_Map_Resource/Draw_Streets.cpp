@@ -421,7 +421,7 @@ static void draw_terrain_triangle_hole(
         Colors::from_rgb(way_infos.at(hv(2).way_id).colors[0]));
 }
 
-static void draw_terrain_fan_hole(
+static FixedArray<CompressedScenePos, 2> draw_terrain_fan_hole(
     const Node& center,
     const Array<NodeHoleVertex>& hv,
     const std::map<std::string, WayInfo>& way_infos,
@@ -445,6 +445,7 @@ static void draw_terrain_fan_hole(
             Colors::from_rgb(way_infos.at(hv(j).way_id).colors[0]),
             Colors::from_rgb(center_color));
     }
+    return center_position;
 }
 
 static void draw_street_fan_hole_segment(
@@ -590,10 +591,10 @@ void DrawStreets::draw_holes() {
         } else if (nh.size() >= 3) {
             // Draw center fan
             if (use_terrain_holes) {
-                draw_terrain_fan_hole(nodes.at(nid), hv, way_infos, crossings);
-            }
-            if (with_height_bindings && !nodes.at(nid).tags.contains("bind_height", "no")) {
-                node_height_bindings[make_orderable(nodes.at(nid).position)] = nid;
+                auto center_position = draw_terrain_fan_hole(nodes.at(nid), hv, way_infos, crossings);
+                if (with_height_bindings && !nodes.at(nid).tags.contains("bind_height", "no")) {
+                    node_height_bindings[make_orderable(center_position)] = nid;
+                }
             }
             // Draw corners
             if (curb_alpha_ != 1) {
