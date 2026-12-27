@@ -33,6 +33,7 @@
 #include <Mlib/Math/Transformation/Translation_Matrix.hpp>
 #include <Mlib/Misc/Log.hpp>
 #include <Mlib/Navigation/Navigation_Mesh_Builder.hpp>
+#include <Mlib/OpenGL/Resource_Managers/Rendering_Resources.hpp>
 #include <Mlib/OpenGL/Resources/Colored_Vertex_Array_Resource.hpp>
 #include <Mlib/Os/Env.hpp>
 #include <Mlib/Os/Io/Serialize/Serialize.hpp>
@@ -139,9 +140,6 @@
 #include <poly2tri/point_exception.hpp>
 #include <stb_cpp/stb_array.hpp>
 #include <stb_cpp/stb_image_load.hpp>
-#ifndef WITHOUT_GRAPHICS
-#include <Mlib/OpenGL/Resource_Managers/Rendering_Resources.hpp>
-#endif
 
 // #undef LOG_FUNCTION
 // #undef LOG_INFO
@@ -794,18 +792,14 @@ OsmMapResource::OsmMapResource(
         if (config.roof_rail_texture.empty()) {
             throw std::runtime_error("with_roofs requires roof_rail_texture");
         }
-        #ifndef WITHOUT_GRAPHICS
         auto& primary_rendering_resources = RenderingContextStack::primary_rendering_resources();
-        #endif
         draw_roofs(
             tls_buildings,
             scene_node_resources,
             config.roof_model,
             displacements,
             Material{
-                #ifndef WITHOUT_GRAPHICS
                 .textures_color = { primary_rendering_resources.get_blend_map_texture(config.roof_texture) },
-                #endif
                 .occluder_pass = ExternalRenderPassType::LIGHTMAP_BLACK_GLOBAL_STATIC,
                 .aggregate_mode = (config.object_cluster_width == 0)
                     ? AggregateMode::SORTED_CONTINUOUSLY
@@ -813,9 +807,7 @@ OsmMapResource::OsmMapResource(
                 .shading = material_shading(RawShading::ROOF, config.shading_factors),
                 .draw_distance_noperations = 1000}.compute_color_mode(),
             Material{
-                #ifndef WITHOUT_GRAPHICS
                 .textures_color = { primary_rendering_resources.get_blend_map_texture(config.roof_rail_texture) },
-                #endif
                 .occluder_pass = ExternalRenderPassType::LIGHTMAP_BLACK_GLOBAL_STATIC,
                 .aggregate_mode = (config.object_cluster_width == 0)
                     ? AggregateMode::SORTED_CONTINUOUSLY
@@ -1346,14 +1338,12 @@ OsmMapResource::OsmMapResource(
             throw std::runtime_error("Bridge pier texture not set");
         }
         TextureExpression<BlendMapTexture> textures_color;
-        #ifndef WITHOUT_GRAPHICS
         textures_color.reserve(config.bridge_pier_textures.size());
         auto& primary_rendering_resources = RenderingContextStack::primary_rendering_resources();
         for (const auto& t : config.bridge_pier_textures) {
             BlendMapTexture bt = primary_rendering_resources.get_blend_map_texture(t);
             textures_color.push_back(bt);
         }
-        #endif
         try {
             add_bridge_piers(
                 tls_bridge_piers,
