@@ -606,8 +606,9 @@ int main(int argc, char** argv) {
             set_app_reldir(args.named_value("--app_reldir"));
             create_directories(get_appdata_directory());
         }
-        if (args.has_named_value("--external")) {
-            append_mount_point({args.named_value("--external"), FileStorageLocationType::EXTERNAL});
+        if (auto e = args.try_named_value("--external")) {
+            append_mount_point({*e, FileStorageLocationType::EXTERNAL});
+            create_directories(*e);
         }
         if (args.has_named_value("--resources")) {
             append_mount_point({args.named_value("--resources"), FileStorageLocationType::RESOURCES});
