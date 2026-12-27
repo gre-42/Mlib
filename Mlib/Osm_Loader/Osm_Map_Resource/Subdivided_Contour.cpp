@@ -1,6 +1,7 @@
 #include "Subdivided_Contour.hpp"
 #include <Mlib/Initialization/Default_Uninitialized_Vector.hpp>
 #include <Mlib/Iterator/Iterable.hpp>
+#include <Mlib/Math/Blend.hpp>
 #include <Mlib/Math/Interp.hpp>
 #include <Mlib/Math/Math.hpp>
 #include <Mlib/Memory/Float_To_Integral.hpp>
@@ -9,7 +10,7 @@
 using namespace Mlib;
 
 template <size_t tndim>
-UUInterp<double, FixedArray<double, tndim>> Mlib::interpolated_contour(
+UUInterp<double, FixedArray<double, tndim>> Mlib::contour_interpolator(
     const std::list<FixedArray<CompressedScenePos, tndim>>& contour,
     ContourClosedness contour_closedness)
 {
@@ -21,7 +22,7 @@ UUInterp<double, FixedArray<double, tndim>> Mlib::interpolated_contour(
         {
             auto extended = contour;
             extended.push_back(contour.front());
-            return interpolated_contour(extended, ContourClosedness::OPEN_OR_CLOSED_WITH_LAST_ELEMENT);
+            return contour_interpolator(extended, ContourClosedness::OPEN_OR_CLOSED_WITH_LAST_ELEMENT);
         }
         case ContourClosedness::OPEN_OR_CLOSED_WITH_LAST_ELEMENT:
         {
@@ -47,14 +48,14 @@ UUInterp<double, FixedArray<double, tndim>> Mlib::interpolated_contour(
 }
 
 template <size_t tndim>
-std::list<FixedArray<CompressedScenePos, tndim>> Mlib::subdivided_contour(
+std::list<FixedArray<CompressedScenePos, tndim>> Mlib::interpolated_contour(
     const std::list<FixedArray<CompressedScenePos, tndim>>& contour,
     double scale,
     CompressedScenePos distance,
     ContourClosedness contour_closedness)
 {
     std::list<FixedArray<CompressedScenePos, tndim>> result;
-    auto interp = interpolated_contour(contour, contour_closedness);
+    auto interp = contour_interpolator(contour, contour_closedness);
     auto range = Linspace{
         0.,
         interp.xmax(),
@@ -66,14 +67,52 @@ std::list<FixedArray<CompressedScenePos, tndim>> Mlib::subdivided_contour(
     return result;
 }
 
-template std::list<FixedArray<CompressedScenePos, 2>> Mlib::subdivided_contour(
-    const std::list<FixedArray<CompressedScenePos, 2>>& contour,
+template <size_t tndim>
+std::list<FixedArray<CompressedScenePos, tndim>> Mlib::subdivided_contour(
+    const std::list<FixedArray<CompressedScenePos, tndim>>& contour,
     double scale,
     CompressedScenePos distance,
+    ContourClosedness contour_closedness)
+{
+    if (contour.empty()) {
+        return {};
+    }
+    switch (contour_closedness) {
+        case ContourClosedness::CLOSED_WO_LAST_ELEMENT:
+        {
+            auto extended = contour;
+            extended.push_back(contour.front());
+            return subdivided_contour(extended, scale, distance, ContourClosedness::OPEN_OR_CLOSED_WITH_LAST_ELEMENT);
+        }
+        case ContourClosedness::OPEN_OR_CLOSED_WITH_LAST_ELEMENT:
+        {
+            std::list<FixedArray<CompressedScenePos, tndim>> result;
+            for (auto it = contour.begin(); it != contour.end(); ++it) {
+                auto s = it;
+                ++s;
+                if (s != contour.end()) {
+                    const auto& p0 = *it;
+                    const auto& p1 = *s;
+                    double width = std::sqrt(sum(squared(p0 - p1)));
+                    auto n = std::max<size_t>(2, float_to_integral<size_t>(std::round(width / scale / funpack(distance))));
+                    for (size_t i = 0; i < n - 1; ++i) {
+                        auto m = linspace_multipliers<double>(i, n);
+                        result.emplace_back(blend(p0, p1, m.first, m.second));
+                    }
+                }
+            }
+            return result;
+        }
+    }
+    throw std::runtime_error("Unknown contour closedness");
+}
+
+template UUInterp<double, FixedArray<double, 3>> Mlib::contour_interpolator(
+    const std::list<FixedArray<CompressedScenePos, 3>>& contour,
     ContourClosedness contour_closedness);
 
-template std::list<FixedArray<CompressedScenePos, 3>> Mlib::subdivided_contour(
-    const std::list<FixedArray<CompressedScenePos, 3>>& contour,
+template std::list<FixedArray<CompressedScenePos, 2>> Mlib::subdivided_contour(
+    const std::list<FixedArray<CompressedScenePos, 2>>& contour,
     double scale,
     CompressedScenePos distance,
     ContourClosedness contour_closedness);

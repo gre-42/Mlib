@@ -13,8 +13,15 @@ enum class ContourClosedness {
 };
 
 template <size_t tndim>
-UUInterp<double, FixedArray<double, tndim>> interpolated_contour(
+UUInterp<double, FixedArray<double, tndim>> contour_interpolator(
     const std::list<FixedArray<CompressedScenePos, tndim>>& contour,
+    ContourClosedness contour_closedness);
+
+template <size_t tndim>
+std::list<FixedArray<CompressedScenePos, tndim>> interpolated_contour(
+    const std::list<FixedArray<CompressedScenePos, tndim>>& contour,
+    double scale,
+    CompressedScenePos distance,
     ContourClosedness contour_closedness);
 
 template <size_t tndim>
