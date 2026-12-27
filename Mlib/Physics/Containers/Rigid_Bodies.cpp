@@ -277,6 +277,9 @@ void RigidBodies::add_rigid_body(
 }
 
 void RigidBodies::delete_rigid_body(const RigidBodyVehicle& rigid_body) {
+    if (is_colliding_) {
+        throw std::runtime_error("Attempt to delete rigid body during collision-phase");
+    }
     auto it = collidable_modes_.find(&rigid_body);
     if (it == collidable_modes_.end()) {
         throw std::runtime_error("Could not find rigid body for deletion (collidable mode)");
@@ -451,7 +454,7 @@ std::vector<CollisionGroup> RigidBodies::collision_groups() {
         if (it == collidable_modes_.end()) {
             throw std::runtime_error("Could not determine collidable mode");
         }
-        if (it->second == CollidableMode::MOVE) {
+        if ((it->second == CollidableMode::MOVE) && !m.rigid_body->is_deactivated()) {
             non_colliders_group.rigid_bodies.insert(&m.rigid_body->rbp_);
         }
     }
