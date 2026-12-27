@@ -761,7 +761,7 @@ void android_main(android_app* app)
                 confirm_button_press.emplace_back(button_states, confirm_key_configurations, i, "confirm", "");
             }
         }
-        UiFocuses ui_focuses{ get_path_in_appdata_directory({"focus.json"}) };
+        UiFocuses ui_focuses{ "focus.json", FileStorageLocationTypes::EXTERNAL };
         ui_focuses.try_load();
         NotifyingJsonMacroArguments external_json_macro_arguments;
         // FifoLog fifo_log{10 * 1000};

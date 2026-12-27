@@ -321,6 +321,8 @@ int main(int argc, char** argv) {
         "Usage: render_scene_file working_directory scene.scn.json\n"
         "    [--help]\n"
         "    [--app_reldir <dir>]\n"
+        "    [--external <dir>]\n"
+        "    [--resources <dir>]\n"
         "    [--www_dir <dir>]\n"
         "    [--wire_frame]\n"
         "    [--cull_faces]\n"
@@ -506,6 +508,8 @@ int main(int argc, char** argv) {
          "--wrap_malloc",
          "--verbose"},
         {"--app_reldir",
+         "--external",
+         "--resources",
          "--www_dir",
          "--record_track_basename",
          "--flavor",
@@ -602,15 +606,21 @@ int main(int argc, char** argv) {
             set_app_reldir(args.named_value("--app_reldir"));
             create_directories(get_appdata_directory());
         }
+        if (args.has_named_value("--external")) {
+            append_mount_point({args.named_value("--external"), FileStorageLocationType::EXTERNAL});
+        }
+        if (args.has_named_value("--resources")) {
+            append_mount_point({args.named_value("--resources"), FileStorageLocationType::RESOURCES});
+        }
         if (args.has_named_value("--www_dir")) {
-            append_www_dir(args.named_value("--www_dir"));
+            append_mount_point({args.named_value("--www_dir"), FileStorageLocationType::WWW_DIR});
         }
         args.assert_num_unnamed(2);
         if (args.has_named_value("--thread_limit")) {
             set_thread_limit(safe_sto<uint32_t>(args.named_svalue("--thread_limit")));
         }
         auto search_path = split_semicolon_separated_pathes(args.unnamed_value(0));
-        auto initial_main_scene_filename = std::filesystem::absolute(args.unnamed_value(1)).string();
+        auto initial_main_scene_filename = args.unnamed_value(1);
         auto main_scene_filename = initial_main_scene_filename;
         {
             auto verbosity = IoVerbosity::SILENT;
@@ -744,7 +754,7 @@ int main(int argc, char** argv) {
                 confirm_button_press.emplace_back(button_states, confirm_key_configurations, i, "confirm", "");
             }
         }
-        UiFocuses ui_focuses{ get_path_in_appdata_directory({"focus.json"}) };
+        UiFocuses ui_focuses{ "focus.json", FileStorageLocationTypes::EXTERNAL };
         ui_focuses.try_load();
         // FifoLog fifo_log{10 * 1000};
 

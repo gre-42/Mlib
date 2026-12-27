@@ -254,7 +254,7 @@ void test_physics_engine(unsigned int seed) {
     key_configurations
         .lock_exclusive_for(std::chrono::seconds(2), "Key configurations")
         ->insert(0, "take_screenshot", { {{{.key = S("LEFT_CONTROL")}, {.key = S("P")}}} });
-    UiFocus ui_focus{""};
+    UiFocus ui_focus{"", FileStorageLocationTypes::EXTERNAL};
     FlyingCameraUserClass user_object{
         .button_states = button_states,
         .cursor_states = cursor_states,

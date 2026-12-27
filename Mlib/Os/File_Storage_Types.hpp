@@ -53,7 +53,7 @@ OverlayMountPoint get_first_mount_point(FileStorageLocationTypes filter);
 void set_fetch_url(Url url);
 const Url& get_fetch_url();
 #else
-void append_www_dir(Utf8Path path);
+void append_mount_point(OverlayMountPoint mount_point);
 #endif
 
 }

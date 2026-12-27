@@ -113,7 +113,7 @@ struct EditFocus {
 
 class UiFocus {
 public:
-    explicit UiFocus(std::string filename);
+    explicit UiFocus(std::string filename, FileStorageLocationTypes location_types);
     ~UiFocus();
     UiFocus(const UiFocus&) = delete;
     UiFocus& operator = (const UiFocus&) = delete;
@@ -159,13 +159,14 @@ private:
     NotifyingJsonMacroArguments loaded_persistent_selection_ids;
     NotifyingJsonMacroArguments current_persistent_selection_ids;
     std::string filename_;
+    FileStorageLocationTypes location_types_;
     bool has_changes_;
     std::map<std::string, std::string> requires_reload_;
 };
 
 class UiFocuses {
 public:
-    explicit UiFocuses(std::string filename_prefix);
+    UiFocuses(std::string filename_prefix, FileStorageLocationTypes location_types);
     ~UiFocuses();
     UiFocuses(const UiFocuses&) = delete;
     UiFocuses& operator = (const UiFocuses&) = delete;
@@ -180,6 +181,7 @@ public:
 private:
     std::map<uint32_t, UiFocus> focuses_;
     std::string filename_prefix_;
+    FileStorageLocationTypes location_types_;
 };
 
 Focus single_focus_from_string(const std::string& str);

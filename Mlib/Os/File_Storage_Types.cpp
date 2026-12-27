@@ -16,7 +16,7 @@ static OrderedUnorderedMap<FileStorageLocationType, Utf8Path>& get_mount_points_
         {FileStorageLocationType::EXTERNAL, "/ext"},
         {FileStorageLocationType::RESOURCES, "/res"},
         #else
-        {FileStorageLocationType::EXTERNAL, ""},
+        // Empty list (use "append_mount_point(...)")
         #endif
     }};
     return result;
@@ -53,12 +53,15 @@ const Url& Mlib::get_fetch_url() {
     return *fetch_url_;
 }
 #else
-void Mlib::append_www_dir(Utf8Path path) {
+void append_mount_point(OverlayMountPoint mount_point) {
     if (!get_mount_points_internal().try_emplace(
-        FileStorageLocationType::WWW_DIR,
-        std::move(path)).second)
+        mount_point.location_type,
+        std::move(mount_point.path)).second)
     {
-        throw std::runtime_error("www_dir already added");
+        throw std::runtime_error(std::format(
+            "Mount point already added: {}, \"{}\"",
+            (int)mount_point.location_type,
+            mount_point.path.string()));
     }
 }
 #endif

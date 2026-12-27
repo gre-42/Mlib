@@ -25,6 +25,7 @@ using json = nlohmann::json;
 using namespace Mlib;
 
 static const auto WORLD = VariableAndHash<std::string>{"world"};
+static const FileStorageLocationTypes STORAGE_TYPES = FileStorageLocationTypes::EXTERNAL;
 
 namespace Mlib {
 
@@ -66,14 +67,14 @@ static void save_json(
     const std::string& tmp_filename)
 {
     {
-        auto fstr = create_ofstream(tmp_filename);
+        auto fstr = create_ofstream(tmp_filename, std::ios::binary, STORAGE_TYPES);
         *fstr << j.dump(4);
         fstr->flush();
         if (fstr->fail()) {
             throw std::runtime_error("Could not save temporary file \"" + tmp_filename + '"');
         }
     }
-    if (path_exists(dst_filename)) {
+    if (path_exists(dst_filename, STORAGE_TYPES)) {
         remove_path(dst_filename);
     }
     rename_path(tmp_filename, dst_filename);
@@ -99,7 +100,7 @@ RaceHistory::~RaceHistory() = default;
 
 std::string RaceHistory::race_dirname() const {
     std::shared_lock lock{ mutex_ };
-    return get_path_in_appdata_directory({race_identifier_.dirname()});
+    return race_identifier_.dirname();
 }
 
 std::string RaceHistory::stats_json_filename() const {
@@ -124,8 +125,8 @@ void RaceHistory::set_race_identifier_and_reload(const RaceIdentifier& race_iden
     race_identifier_ = race_identifier;
 
     std::string fn = stats_json_filename();
-    if (path_exists(fn)) {
-        auto fstr = create_ifstream(fn);
+    if (path_exists(fn, STORAGE_TYPES)) {
+        auto fstr = create_ifstream(fn, std::ios::binary, STORAGE_TYPES);
         json j;
         try {
             *fstr >> j;
@@ -146,17 +147,17 @@ void RaceHistory::set_race_identifier_and_reload(const RaceIdentifier& race_iden
 void RaceHistory::start_race(const RaceConfiguration& race_configuration) {
     {
         std::string dn = race_dirname();
-        bool dn_exists = path_exists(dn);
+        bool dn_exists = path_exists(dn, STORAGE_TYPES);
         if (!dn_exists) {
             create_directories(dn);
         }
     }
     {
         std::string cn = config_json_filename();
-        if (!path_exists(cn)) {
+        if (!path_exists(cn, STORAGE_TYPES)) {
             save_json(json(race_configuration), cn, cn + "~");
         } else {
-            auto fstr = create_ifstream(cn);
+            auto fstr = create_ifstream(cn, std::ios::binary, STORAGE_TYPES);
             json j;
             try {
                 *fstr >> j;
@@ -186,7 +187,7 @@ void RaceHistory::save_and_discard() {
                 auto fn = track_m_filename(l.id);
                 if (l.playback_exists) {
                     remove_path(fn);
-                } else if (path_exists(fn)) {
+                } else if (path_exists(fn, STORAGE_TYPES)) {
                     throw std::runtime_error("Did not expect playback \"" + fn + "\" to exist");
                 }
                 return true;

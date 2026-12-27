@@ -498,8 +498,6 @@ bool fetch_path_from_remote(const Utf8Path& path, std::vector<std::byte>& out_da
 
 #else
 
-// PC stubs for remote access. Not yet implemented, pathes need to be
-// relative to some folder, or $__APPDATA__ must be replaced by something else.
 bool fetch_path_from_remote(const Utf8Path& url, std::vector<std::byte>& out_data, WhatToFetch what_to_fetch = WhatToFetch::ALL) {
     if (what_to_fetch == WhatToFetch::HEAD) {
         return false;

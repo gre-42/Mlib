@@ -133,8 +133,9 @@ std::ostream& Mlib::operator << (std::ostream& ostr, const Focuses& focuses) {
     return ostr;
 }
 
-UiFocus::UiFocus(std::string filename)
+UiFocus::UiFocus(std::string filename, FileStorageLocationTypes location_types)
     : filename_{ std::move(filename) }
+    , location_types_{ location_types }
     , has_changes_{ false }
 {}
 
@@ -296,7 +297,7 @@ bool UiFocus::get_has_changes() const {
 }
 
 void UiFocus::load() {
-    auto f = create_ifstream(filename_);
+    auto f = create_ifstream(filename_, std::ios::binary, location_types_);
     if (f->fail()) {
         throw std::runtime_error("Could not open file \"" + filename_ + "\" for read");
     }
@@ -308,7 +309,7 @@ void UiFocus::load() {
 }
 
 void UiFocus::save() {
-    auto f = create_ofstream(filename_);
+    auto f = create_ofstream(filename_, std::ios::binary, location_types_);
     if (f->fail()) {
         throw std::runtime_error("Could not open file \"" + filename_ + "\" for write");
     }
@@ -350,8 +351,9 @@ void UiFocus::pop_invalid_focuses() {
     }
 }
 
-UiFocuses::UiFocuses(std::string filename_prefix)
+UiFocuses::UiFocuses(std::string filename_prefix, FileStorageLocationTypes location_types)
     : filename_prefix_{ std::move(filename_prefix) }
+    , location_types_{ location_types }
 {
     // Ensure the first user exists, so the settings are loaded
     // from disk.
@@ -369,7 +371,8 @@ UiFocus& UiFocuses::operator [] (NUserCountType user_id) {
             // and only for the first user.
             filename_prefix_.empty() || (user_id != 0)
                 ? ""
-                : filename_prefix_ + std::to_string(user_id) + ".json");
+                : filename_prefix_ + std::to_string(user_id) + ".json",
+            location_types_);
         if (!res.second) {
             verbose_abort("Could not create UiFocus");
         }
