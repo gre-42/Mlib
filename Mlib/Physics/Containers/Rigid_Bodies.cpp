@@ -73,7 +73,7 @@ void RigidBodies::add_rigid_body(
 {
     MALLOC_GUARD(malloc_guard, "add_rigid_body");
     if (is_colliding_ && any(collidable_mode & CollidableMode::COLLIDE)) {
-        throw std::runtime_error("Attempt to add rigid body during collision-phase (0)");
+        throw std::runtime_error(std::format("Attempt to add rigid body during collision phase (0): \"{}\"", o.rigid_body->name_));
     }
     auto& rb = rigid_body;
     bool has_meshes_or_intersectables = !s_hitboxes.empty() || !d_hitboxes.empty() || !intersectables.empty();
@@ -277,9 +277,9 @@ void RigidBodies::add_rigid_body(
 }
 
 void RigidBodies::delete_rigid_body(const RigidBodyVehicle& rigid_body) {
-    if (is_colliding_) {
-        throw std::runtime_error("Attempt to delete rigid body during collision-phase");
-    }
+    // if (is_colliding_) {
+    //     throw std::runtime_error(std::format("Attempt to delete rigid body during collision phase: \"{}\"", rigid_body.name_));
+    // }
     auto it = collidable_modes_.find(&rigid_body);
     if (it == collidable_modes_.end()) {
         throw std::runtime_error("Could not find rigid body for deletion (collidable mode)");
@@ -315,10 +315,10 @@ void RigidBodies::delete_rigid_body(const RigidBodyVehicle& rigid_body) {
 
 void RigidBodies::transform_object_and_add(const RigidBodyAndMeshes& o) {
     if (!o.has_meshes()) {
-        throw std::runtime_error("Attempt to add rigid body \"" + o.rigid_body->name() + "\" without meshes");
+        throw std::runtime_error(std::format("Attempt to add rigid body \"{}\" without meshes", o.rigid_body->name_));
     }
     if (is_colliding_) {
-        throw std::runtime_error("Attempt to add rigid body during collision-phase (1)");
+        throw std::runtime_error(std::format("Attempt to add rigid body during collision phase (1): \"{}\"", o.rigid_body->name_));
     }
     auto m = o.rigid_body->get_new_absolute_model_matrix();
     std::list<TypedMesh<std::shared_ptr<IIntersectableMesh>>> transformed_meshes;
