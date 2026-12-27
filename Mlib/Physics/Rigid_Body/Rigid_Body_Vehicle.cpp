@@ -1446,7 +1446,7 @@ void RigidBodyVehicle::get_rigid_pulses(std::unordered_set<RigidBodyPulses*>& rb
             throw std::runtime_error(std::format("Rotor {} not initialized", +rotor_id));
         }
         auto& r = *orotor;
-        if ((r.rb != nullptr) && !t.rb->is_deactivated()) {
+        if ((r.rb != nullptr) && !r.rb->is_deactivated()) {
             rbps.insert(&r.rb->rbp_);
         }
     }
