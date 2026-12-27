@@ -181,7 +181,9 @@ void extract_triangles_inside_contours(
                     try {
                         assert_triangle_compatible(t, contour_id);
                         if (contour_id != it->second) {
-                            throw std::runtime_error(std::format("{}", contour_id, it->second));
+                            throw std::runtime_error(std::format(
+                                "Could not determine contour ID ({} vs. {})",
+                                contour_id, it->second));
                         }
                     } catch (const std::runtime_error& e) {
                         const auto& c = t[(i + 2) % 3];
@@ -211,12 +213,12 @@ void extract_triangles_inside_contours(
                                 throw std::runtime_error("Unknown file extension: " + dbf);
                             }
                             throw edge_exception(a, b,
-                                std::format("{}, debug image saved", e.what(), contour_id, it->second));
+                                std::format("{}, debug image saved", e.what()));
                         } else {
                             throw edge_exception(a, b,
                                 std::format(
                                     "{}, consider setting the CONTOUR_DEBUG_FILENAME environment variable",
-                                    e.what(), contour_id, it->second));
+                                    e.what()));
                         }
                     }
                 }
