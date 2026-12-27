@@ -41,7 +41,6 @@
 #include <Mlib/Scene/Load_Scene_Functions/Instances/Vehicles/Create_Damageable.hpp>
 #include <Mlib/Scene/Load_Scene_Functions/Instances/Vehicles/Create_Gun.hpp>
 #include <Mlib/Scene/Load_Scene_Functions/Instances/Vehicles/Create_Rigid_Cuboid.hpp>
-#include <Mlib/Scene/Load_Scene_Functions/Instances/Vehicles/Create_Rigid_Disk.hpp>
 #include <Mlib/Scene/Load_Scene_Functions/Instantiate/Child_Renderable_Instance.hpp>
 #include <Mlib/Scene/Physics_Scene.hpp>
 #include <Mlib/Scene/Scene_Config.hpp>
@@ -160,7 +159,6 @@ void CreateGenericAvatar::execute(const JsonView& args)
     auto create_child_node = CreateChildNode{ physics_scene };
     auto child_renderable_instance = ChildRenderableInstance{ physics_scene };
     auto create_rigid_cuboid = CreateRigidCuboid{ physics_scene };
-    auto create_rigid_disk = CreateRigidDisk{ physics_scene };
     auto add_weapon_to_cycle = AddWeaponToInventory{ physics_scene, macro_line_executor };
     auto create_gun = CreateGun{ physics_scene, macro_line_executor };
     auto create_damageable = CreateDamageable{ physics_scene };

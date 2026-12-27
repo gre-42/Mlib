@@ -244,6 +244,10 @@ void CreateGenericCar::execute(const JsonView& args)
             .I_rotation = fixed_zeros<float, 3>(),
             .limit_sources = LimitSources::PENETRATION | LimitSources::REMOTE,
             .geographic_coordinates = scene_node_resources.get_geographic_mapping(WORLD),
+            .flags = RigidBodyVehicleFlags::NONE,
+            .flags_local = args.at<bool>(KnownArgs::waiting_for_initial_position)
+                ? RigidBodyVehicleFlagsLocal::WAITING_FOR_INITIAL_POSITION
+                : RigidBodyVehicleFlagsLocal::NONE,
             .waypoint_dy = vdb.at<CompressedScenePos>(KnownDb::waypoint_dy),
             .hitboxes = VariableAndHash<std::string>{asset_id + "_hitboxes"},
             .collidable_mode = CollidableMode::COLLIDE | CollidableMode::MOVE}).set_loc(CURRENT_SOURCE_LOCATION);
@@ -390,9 +394,12 @@ void CreateGenericCar::execute(const JsonView& args)
                         .limit_sources = LimitSources::NONE,
                         .geographic_coordinates = nullptr,
                         .flags = RigidBodyVehicleFlags::NONE,
-                        .flags_local = args.at<bool>(KnownArgs::waiting_for_initial_position)
-                            ? RigidBodyVehicleFlagsLocal::WAITING_FOR_INITIAL_POSITION
-                            : RigidBodyVehicleFlagsLocal::NONE,
+                        // Wheels are added to the physics engine by
+                        // RigidBodyVehicle::get_rigid_pulses, which
+                        // is only called if the vehicle is not deactivated.
+                        // => Activate the wheels here, so it does not need to be
+                        // done recursively.
+                        .flags_local = RigidBodyVehicleFlagsLocal::NONE,
                         .waypoint_dy = (CompressedScenePos)0.f,
                         .hitboxes = std::nullopt,
                         .hitbox_filter = ColoredVertexArrayFilter{
