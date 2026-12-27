@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # Base image with preinstalled cargo-chef (without apt-get)
-FROM lukemathwalker/cargo-chef:latest-rust-1 AS chef
+FROM docker.io/lukemathwalker/cargo-chef:latest-rust-1 AS chef
 WORKDIR /app
 
 # Planner stage: Create the dependency recipe
