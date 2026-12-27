@@ -24,9 +24,8 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
     cargo build --release
 
 # Final, minimal runtime stage
-FROM debian:bookworm-slim
+FROM gcr.io/distroless/cc-debian12:latest
 WORKDIR /app
-RUN apt-get update && apt-get install -y ca-certificates && rm -rf /var/lib/apt/lists/*
 COPY --from=builder /app/target/release/webtransport_proxy /app/webtransport_proxy
 
 EXPOSE 443/tcp

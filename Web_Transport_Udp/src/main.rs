@@ -11,31 +11,35 @@ use wtransport::endpoint::{IncomingSession, SessionRequest};
 #[tokio::main]
 async fn main() -> Result<()> {
     // 1. Parse configuration from environment variables (defined in docker-compose)
-    let listen_addr: SocketAddr = "0.0.0.0:443".parse()?;
+    let listen_port = env::var("LISTEN_PORT").unwrap_or_else(|_| "8443".to_string());
+    let listen_addr: SocketAddr = format!("0.0.0.0:{}", listen_port)
+        .parse()
+        .context("Invalid LISTEN_PORT")?;
+
+    let cert_dir = env::var("CERT_DIR").unwrap_or_else(|_| "/app/certs".to_string());
     let target_host = env::var("TARGET_UDP_HOST").unwrap_or_else(|_| "udp-backend".to_string());
     let target_port = env::var("TARGET_UDP_PORT").unwrap_or_else(|_| "5005".to_string());
     let target_addr_str = format!("{}:{}", target_host, target_port);
-    let remote_secret_opt = std::env::var("REMOTE_SECRET").ok();
+    let remote_secret_opt = env::var("REMOTE_SECRET").ok();
     let verbosity: i32 = env::var("WT_VERBOSE")
-        .expect("WT_VERBOSE environment variable is not set")
+        .unwrap_or_else(|_| "0".to_string())
         .parse()
-        .expect("WT_VERBOSE is not a valid integer");
+        .context("WT_VERBOSE is not a valid integer")?;
 
     println!("Starting WebTransport proxy on {}", listen_addr);
     println!("Target UDP Backend: {}", target_addr_str);
 
     // 2. Load TLS Certificates (Required for WebTransport/QUIC)
-    // Identity::load_pemfiles is async and reads your files directly from disk
-    let identity = Identity::load_pemfiles(
-        "/etc/ssl/certs/cert.pem", 
-        "/etc/ssl/certs/key.pem"
-    )
-    .await  // <-- Crucial: This method requires an .await block
-    .context("Failed to load TLS identity files from /etc/ssl/certs/")?;
+    let cert_path = format!("{}/cert.pem", cert_dir);
+    let key_path = format!("{}/key.pem", cert_dir);
+
+    let identity = Identity::load_pemfiles(&cert_path, &key_path)
+        .await
+        .with_context(|| format!("Failed to load TLS identity files from {}", cert_dir))?;
 
     let config = ServerConfig::builder()
         .with_bind_address(listen_addr)
-        .with_identity(identity) // <-- Pass the loaded identity struct here
+        .with_identity(identity)
         .build();
 
     // 3. Bind the UDP/QUIC Endpoint
