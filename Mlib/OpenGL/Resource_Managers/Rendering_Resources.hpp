@@ -166,10 +166,10 @@ public:
     #endif
     ~RenderingResources();
     const ColormapWithModifiers& colormap(const ColormapWithModifiers& name) const;
+    void preload(Material& material) const;
     #ifndef WITHOUT_GRAPHICS
     void preload(const TextureDescriptor& descriptor) const;
     void preload(const FPath& name) const;
-    void preload(Material& material) const;
     bool texture_is_loaded_and_try_preload(
         const ColormapWithModifiers& color,
         TextureRole role = TextureRole::COLOR) const;

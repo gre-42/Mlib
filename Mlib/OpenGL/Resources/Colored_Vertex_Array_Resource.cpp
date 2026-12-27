@@ -28,6 +28,7 @@
 #include <Mlib/Memory/Integral_Cast.hpp>
 #include <Mlib/OpenGL/Deallocate/Render_Allocator.hpp>
 #include <Mlib/OpenGL/Renderables/Renderable_Colored_Vertex_Array.hpp>
+#include <Mlib/OpenGL/Resource_Managers/Rendering_Resources.hpp>
 #include <Mlib/Resource_Context/Rendering_Context.hpp>
 #include <Mlib/Scene_Graph/Containers/Scene.hpp>
 #include <Mlib/Scene_Graph/Culling/Visibility_Check.hpp>
@@ -57,7 +58,6 @@
 #include <Mlib/Scene_Graph/Render/Render_Deallocator.hpp>
 #include <Mlib/OpenGL/Instance_Handles/Colored_Render_Program.hpp>
 #include <Mlib/OpenGL/Instance_Handles/IArray_Buffer.hpp>
-#include <Mlib/OpenGL/Resource_Managers/Rendering_Resources.hpp>
 #endif
 
 using namespace Mlib;
@@ -68,8 +68,8 @@ ColoredVertexArrayResource::ColoredVertexArrayResource(
     std::list<std::shared_ptr<IGpuVertexArray>> gpu_vertex_arrays)
     : ISceneNodeResource{"ColoredVertexArrayResource"}
     , scene_node_resources_{ RenderingContextStack::primary_scene_node_resources() }
-    #ifndef WITHOUT_GRAPHICS
     , rendering_resources_{ RenderingContextStack::primary_rendering_resources() }
+    #ifndef WITHOUT_GRAPHICS
     , gpu_object_factory_{ RenderingContextStack::primary_gpu_object_factory() }
     , gpu_vertex_data_{ std::move(gpu_vertex_data) }
     , gpu_vertex_arrays_{ std::move(gpu_vertex_arrays) }
@@ -162,7 +162,6 @@ void ColoredVertexArrayResource::preload(
     const RenderableResourceFilter& filter,
     bool recursive)
 {
-    #ifndef WITHOUT_GRAPHICS
     if (triangles_res_ != nullptr) {
         auto preload_cvas = [&](const auto& cvas) {
             for (const auto& [i, cva] : enumerate(cvas)) {
@@ -175,6 +174,7 @@ void ColoredVertexArrayResource::preload(
         preload_cvas(triangles_res_->scvas);
         preload_cvas(triangles_res_->dcvas);
     }
+    #ifndef WITHOUT_GRAPHICS
     for (auto& a : gpu_vertex_arrays_) {
         a->vertices()->preload();
     }

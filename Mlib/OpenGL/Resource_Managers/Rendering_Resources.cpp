@@ -830,19 +830,29 @@ void RenderingResources::preload(const FPath& name) const {
     preload(get_colormap(name), TextureRole::TRUSTED);
 }
 
+#endif
+
 void RenderingResources::preload(Material& material) const {
     for (auto& t : material.textures_color) {
         resolve_aliases(t.texture_descriptor);
+        #ifndef WITHOUT_GRAPHICS
         preload(t.texture_descriptor);
+        #endif
     }
     for (auto& t : material.textures_alpha) {
         resolve_aliases(t.texture_descriptor);
+        #ifndef WITHOUT_GRAPHICS
         preload(t.texture_descriptor);
+        #endif
     }
+    #ifndef WITHOUT_GRAPHICS
     for (const auto& n : material.interior_textures.names) {
         preload(n);
     }
+    #endif
 }
+
+#ifndef WITHOUT_GRAPHICS
 
 void RenderingResources::preload(const ColormapWithModifiers& color, TextureRole role) const {
     LOG_FUNCTION("RenderingResources::preload, color=" + color);
