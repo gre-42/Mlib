@@ -619,7 +619,7 @@ void Mlib::remove_path(
 {
     for (const auto& [type, base] : get_mount_points(storage_type)) {
         std::error_code ec;
-        if (std::filesystem::remove(resolve_path(base, filename), ec)) {
+        if (std::filesystem::remove(resolve_path(base, path), ec)) {
             return;
         }
         if (ec) {
