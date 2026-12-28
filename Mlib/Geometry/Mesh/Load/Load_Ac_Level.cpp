@@ -108,7 +108,13 @@ std::list<ReplacementParameterAndFilename> LoadAcLevel::try_load(const Utf8Path&
             },
             .filename = script_filename_ });
     };
-    for (const auto& level_dir_entry : list_dir(path)) {
+    for (const auto& level_dir_entry : list_dir(
+        path,
+        [](const auto& entry){
+            return entry.path().filename() != ".gitignore"
+        },
+        FileStorageLocationTypes::LOCAL))
+    {
         auto level_dir = Utf8Path::from_path(level_dir_entry.path());
         auto ui_dir = level_dir / "ui";
         if (!path_exists(ui_dir)) {

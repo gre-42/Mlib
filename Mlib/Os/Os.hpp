@@ -116,8 +116,9 @@ void create_directories(
     FileStorageLocationTypes storage_type = FileStorageLocationTypes::EXTERNAL);
 
 #ifdef __ANDROID__
-ndk_helper::DirectoryIterator list_dir(
+Generator<ndk_helper::DirectoryEntry> list_dir(
     const Utf8Path& path,
+    const std::function<bool(const ndk_helper::DirectoryEntry& entry)>& filter = [](const auto&){ return true; },
     FileStorageLocationTypes source_types = FileStorageLocationTypes::LOCAL);
 bool is_listable(const ndk_helper::DirectoryEntry& entry);
 #else
@@ -135,9 +136,11 @@ private:
 };
 Generator<OverlayDirectoryEntry> list_dir_recursive(
     Utf8Path path,
+    const std::function<bool(const OverlayDirectoryEntry& entry)>& filter = [](const auto&){ return true; },
     FileStorageLocationTypes source_types = FileStorageLocationTypes::LOCAL);
 Generator<OverlayDirectoryEntry> list_dir(
     Utf8Path path,
+    const std::function<bool(const OverlayDirectoryEntry& entry)>& filter = [](const auto&){ return true; },
     FileStorageLocationTypes source_types = FileStorageLocationTypes::LOCAL);
 bool is_listable(const OverlayDirectoryEntry& entry);
 #endif

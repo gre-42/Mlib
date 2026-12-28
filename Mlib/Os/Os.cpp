@@ -256,8 +256,16 @@ void Mlib::create_directories(
     }
 }
 
-ndk_helper::DirectoryIterator Mlib::list_dir(const Utf8Path& path) {
-    return AUi::ListDir(path.c_str());
+Generator<ndk_helper::DirectoryEntry> Mlib::list_dir(
+    const Utf8Path& path,
+    const std::function<bool(const ndk_helper::DirectoryEntry& entry)>& filter,
+    FileStorageLocationTypes source_types)
+{
+    for (const auto& entry : AUi::ListDir(path.c_str())) {
+        if (filter(entry)) {
+            co_yield entry;
+        }
+    }
 }
 
 bool Mlib::is_listable(const ndk_helper::DirectoryEntry& entry) {
@@ -693,6 +701,7 @@ bool OverlayDirectoryEntry::is_listable() const {
 template <typename UnderlyingIterator>
 Generator<OverlayDirectoryEntry> list_dir_impl(
     Utf8Path path,
+    const std::function<bool(const OverlayDirectoryEntry& entry)>& filter,
     FileStorageLocationTypes source_types)
 {
     std::unordered_set<std::string> seen;
@@ -721,6 +730,9 @@ Generator<OverlayDirectoryEntry> list_dir_impl(
             }
             Utf8Path rel = strip_base_prefix(Utf8Path::from_path(it->path()), base);
             auto entry = OverlayDirectoryEntry{std::move(rel), *it};
+            if (!filter(entry)) {
+                continue;
+            }
             if (seen.insert(entry.path()).second) {
                 co_yield std::move(entry);
             } else if (!entry.is_listable()) {
@@ -744,16 +756,20 @@ Generator<OverlayDirectoryEntry> list_dir_impl(
 
 Generator<OverlayDirectoryEntry> Mlib::list_dir(
     Utf8Path path,
+    const std::function<bool(const OverlayDirectoryEntry& entry)>& filter,
     FileStorageLocationTypes source_types)
 {
-    return list_dir_impl<std::filesystem::directory_iterator>(std::move(path), source_types);
+    return list_dir_impl<std::filesystem::directory_iterator>(
+        std::move(path), filter, source_types);
 }
 
 Generator<OverlayDirectoryEntry> Mlib::list_dir_recursive(
     Utf8Path path,
+    const std::function<bool(const OverlayDirectoryEntry& entry)>& filter,
     FileStorageLocationTypes source_types)
 {
-    return list_dir_impl<std::filesystem::recursive_directory_iterator>(std::move(path), source_types);
+    return list_dir_impl<std::filesystem::recursive_directory_iterator>(
+        std::move(path), filter, source_types);
 }
 
 bool Mlib::is_listable(const OverlayDirectoryEntry& entry) {
