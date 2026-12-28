@@ -14,7 +14,6 @@ static OrderedUnorderedMap<FileStorageLocationType, std::list<Utf8Path>>& get_mo
         #elifdef __EMSCRIPTEN__
         {FileStorageLocationType::CACHE, {"/cache"}},
         {FileStorageLocationType::EXTERNAL, {"/ext"}},
-        {FileStorageLocationType::RESOURCES, {"/res"}},
         #else
         // Empty list (use "append_mount_point(...)")
         #endif
