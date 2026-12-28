@@ -28,6 +28,7 @@
 #include <stdexcept>
 
 static uint32_t CACHE_FILE_VERSION = 95;
+static const auto LOCATION_TYPES = FileStorageLocationTypes::LOCAL | FileStorageLocationTypes::REMOTE;
 
 namespace fs = std::filesystem;
 
@@ -376,7 +377,7 @@ static void load_osm_resource(const LoadSceneJsonUserFunctionArgs& args) {
             return parse_resource_name(scene_node_resources, jma);
         };
         config.filenames = fpathes(KnownArgs::filenames);
-        cache_filename = args.arguments.path(KnownArgs::cache_filename, FileStorageLocationTypes::CACHE | FileStorageLocationTypes::EXTERNAL);
+        cache_filename = args.arguments.path(KnownArgs::cache_filename, LOCATION_TYPES);
         if (args.arguments.contains(KnownArgs::insert)) {
             config.insert = args.arguments.at<std::vector<OsmInsert>>(KnownArgs::insert);
         }
@@ -508,7 +509,7 @@ static void load_osm_resource(const LoadSceneJsonUserFunctionArgs& args) {
         if (auto t = args.arguments.try_path_or_variable(KnownArgs::racing_line_track); !t.empty()) {
             config.racing_line_track = t.local_path();
         }
-        if (auto t = args.arguments.try_path_or_variable(KnownArgs::racing_line_playback); !t.empty()) {
+        if (auto t = args.arguments.try_path_or_variable(KnownArgs::racing_line_playback, LOCATION_TYPES); !t.empty()) {
             config.racing_line_playback = t.local_path();
         }
         if (args.arguments.contains(KnownArgs::socle_height)) {
@@ -1140,11 +1141,10 @@ static void load_osm_resource(const LoadSceneJsonUserFunctionArgs& args) {
     std::string cache_version_filename = cache_filename + ".version.json";
     uint32_t old_cache_file_version = 0;
     static std::mutex cache_file_mutex;
-    auto location_types = FileStorageLocationTypes::LOCAL | FileStorageLocationTypes::REMOTE;
     {
         std::scoped_lock lock{cache_file_mutex};
-        if (path_exists(cache_version_filename, location_types)) {
-            auto ifstr = create_ifstream(cache_version_filename, std::ios::binary, location_types);
+        if (path_exists(cache_version_filename, LOCATION_TYPES)) {
+            auto ifstr = create_ifstream(cache_version_filename, std::ios::binary, LOCATION_TYPES);
             if (ifstr->fail()) {
                 throw std::runtime_error("Could not open cache version file \"" + cache_version_filename + "\" for reading");
             }
@@ -1159,7 +1159,7 @@ static void load_osm_resource(const LoadSceneJsonUserFunctionArgs& args) {
     } else {
         linfo() << "OSM cache disabled";
     }
-    bool cache_file_exists = path_exists(cache_filename, location_types);
+    bool cache_file_exists = path_exists(cache_filename, LOCATION_TYPES);
     if (cache_file_exists) {
         linfo() << "OSM cache file exists";
     } else {
@@ -1172,7 +1172,7 @@ static void load_osm_resource(const LoadSceneJsonUserFunctionArgs& args) {
                 scene_node_resources,
                 cache_filename,
                 *resource_name,
-                location_types);
+                LOCATION_TYPES);
         } catch (const std::exception& e) {
             throw std::runtime_error("Could not load from \"" + cache_filename + "\": " + e.what());
         }
@@ -1184,20 +1184,19 @@ static void load_osm_resource(const LoadSceneJsonUserFunctionArgs& args) {
         } else {
             fg.update("Load OSM map (cache disabled)");
         }
-        auto location_types = FileStorageLocationTypes::CACHE | FileStorageLocationTypes::EXTERNAL;
         osm_map_resource = std::make_shared<OsmMapResource>(
             scene_node_resources,
             config,
             *resource_name,
-            location_types);
+            LOCATION_TYPES);
         if (enable_cache) {
-            osm_map_resource->save_to_file(cache_filename, location_types);
+            osm_map_resource->save_to_file(cache_filename, LOCATION_TYPES);
             if (old_cache_file_version != CACHE_FILE_VERSION) {
                 std::scoped_lock lock{cache_file_mutex};
                 auto ofstr = create_ofstream(
                     cache_version_filename,
                     std::ios::out,
-                    location_types);
+                    LOCATION_TYPES);
                 if (ofstr->fail()) {
                     throw std::runtime_error("Could not open cache version file \"" + cache_version_filename + "\" for writing");
                 }
