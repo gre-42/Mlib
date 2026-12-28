@@ -1042,7 +1042,6 @@ void android_main(android_app* app)
                     verbosity |= MacroExecutorVerbosity::FUNCTIONS | MacroExecutorVerbosity::MACROS;
                 }
                 load_scene.reset(new LoadScene(
-                    search_path,
                     main_scene_filename,
                     next_scene_filename,
                     local_scene_level,
