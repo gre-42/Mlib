@@ -54,7 +54,8 @@ const Url& Mlib::get_fetch_url() {
     }
     return *fetch_url_;
 }
-#else
+#endif
+
 void Mlib::append_mount_point(OverlayMountPoint mount_point) {
     auto& m = get_mount_points_internal();
     {
@@ -74,4 +75,3 @@ void Mlib::append_mount_point(OverlayMountPoint mount_point) {
             mount_point.path.string()));
     }
 }
-#endif

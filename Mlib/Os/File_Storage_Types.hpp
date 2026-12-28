@@ -52,8 +52,8 @@ OverlayMountPoint get_first_mount_point(FileStorageLocationTypes filter);
 #elif __EMSCRIPTEN__
 void set_fetch_url(Url url);
 const Url& get_fetch_url();
-#else
-void append_mount_point(OverlayMountPoint mount_point);
 #endif
+
+void append_mount_point(OverlayMountPoint mount_point);
 
 }
