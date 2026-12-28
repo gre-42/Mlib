@@ -363,6 +363,7 @@ void android_main(android_app* app)
     const char* help =
         "Usage: render_scene_file scene.scn.json\n"
         "    [--help]\n"
+        "    [--resources <dir>]\n"
         "    [--fetch_url <url>]\n"
         "    [--wire_frame]\n"
         "    [--cull_faces]\n"
@@ -534,7 +535,8 @@ void android_main(android_app* app)
          "--print_remote_stats",
          "--debug_vector_allocation",
          "--verbose"},
-        {"--fetch_url",
+        {"--resources",
+         "--fetch_url",
          "--record_track_basename",
          "--flavor",
          "--mesh",
@@ -625,15 +627,15 @@ void android_main(android_app* app)
             lout() << help;
             return 0;
         }
-        #ifdef __EMSCRIPTEN__
-        auto remote_secret = args.try_named_value("--remote_secret");
-        if ((remote_secret != nullptr) && (remote_secret->size() < 8)) {
-            throw std::runtime_error("Remote secret must have at least 8 bytes");
-        }
         if (args.has_named_value("--resources")) {
             for (const auto& dir : split_semicolon_separated_pathes(args.named_value("--resources"))) {
                 append_mount_point({FileStorageLocationType::RESOURCES, dir});
             }
+        }
+        #ifdef __EMSCRIPTEN__
+        auto remote_secret = args.try_named_value("--remote_secret");
+        if ((remote_secret != nullptr) && (remote_secret->size() < 8)) {
+            throw std::runtime_error("Remote secret must have at least 8 bytes");
         }
         if (args.has_named_value("--fetch_url")) {
             auto url = Url{args.named_value("--fetch_url")};
