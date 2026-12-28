@@ -617,10 +617,16 @@ void Mlib::remove_path(
     const Utf8Path& path,
     FileStorageLocationTypes storage_type)
 {
-    std::error_code ec;
-    if (!std::filesystem::remove(path, ec)) {
-        throw std::runtime_error("Could not delete path \"" + path.string() + "\". " + ec.message());
+    for (const auto& [type, base] : get_mount_points(source_types)) {
+        std::error_code ec;
+        if (std::filesystem::remove(resolve_path(base, filename), ec)) {
+            return;
+        }
+        if (ec) {
+            throw std::runtime_error(std::format("Could not delete path \"{}\". {}", path.string(), ec.message()));
+        }
     }
+    throw std::runtime_error(std::format("Could not delete path \"{}\" because it does not exist.", path.string()));
 }
 
 void Mlib::rename_path(
@@ -628,11 +634,24 @@ void Mlib::rename_path(
     const Utf8Path& to,
     FileStorageLocationTypes storage_type)
 {
-    std::error_code ec;
-    std::filesystem::rename(from, to, ec);
-    if (ec) {
-        throw std::runtime_error("Could not rename path \"" + from.string() + "\" to " + to.string() + ". " + ec.message());
+    for (const auto& [type, base] : get_mount_points(storage_type)) {
+        std::error_code ec;
+        std::filesystem::rename(resolve_path(base, from), resolve_path(base, to), ec);
+        if (!ec) {
+            return;
+        }
+        if (ec != std::errc::no_such_file_or_directory) {
+            throw std::runtime_error(std::format(
+                "Could not rename path \"{}\" to \"{}\". {}",
+                from.string(),
+                to.string(),
+                ec.message()));
+        }
     }
+    throw std::runtime_error(std::format(
+        "Could not rename path \"{}\" to \"{}\" because it does not exist.",
+        from.string(),
+        to.string()));
 }
 
 void Mlib::create_directories(
@@ -640,7 +659,7 @@ void Mlib::create_directories(
     FileStorageLocationTypes storage_type)
 {
     std::error_code ec;
-    std::filesystem::create_directories(dirname, ec);
+    std::filesystem::create_directories(get_first_mount_point(storage_type).path, ec);
     if (ec) {
         throw std::runtime_error("Could not create directories \"" + dirname.string() + "\". " + ec.message());
     }
