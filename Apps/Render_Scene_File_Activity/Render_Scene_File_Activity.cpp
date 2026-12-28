@@ -621,7 +621,7 @@ void android_main(android_app* app)
         #ifdef __EMSCRIPTEN__
         const auto args = parser.parsed(argc, argv);
         #else
-        const char* argv[] = {"appname", "/levels/main/main.scn.json", "--resources", "/;/data"};
+        const char* argv[] = {"appname", "/levels/main/manifest_main.json", "--resources", "/;/data"};
         const auto args = parser.parsed(sizeof(argv) / sizeof(argv[0]), argv);
         #endif
         if (args.has_named("--help")) {
