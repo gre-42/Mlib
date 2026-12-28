@@ -15,7 +15,6 @@ using namespace Mlib;
 using namespace LoadSceneFuncs;
 
 LoadScene::LoadScene(
-    const std::vector<Utf8Path>& search_path,
     const std::string& script_filename,
     ThreadSafeString& next_scene_filename,
     LocalSceneLevel scene_level,
@@ -111,7 +110,6 @@ LoadScene::LoadScene(
     , macro_line_executor_{
         macro_file_executor_,
         script_filename,
-        search_path,
         json_user_function_,
         "no_scene_specified",
         nlohmann::json::object(),

@@ -14,7 +14,6 @@
 #include <Mlib/Math/Fixed_Math.hpp>
 #include <Mlib/Math/Fixed_Rodrigues.hpp>
 #include <Mlib/Os/Os.hpp>
-#include <Mlib/Os/Weakly_Canonical_Preserve_Symlinks.hpp>
 #include <Mlib/Regex/Regex_Select.hpp>
 #include <Mlib/Regex/Template_Regex.hpp>
 #include <Mlib/Strings/String_View_To_Scene_Pos.hpp>
@@ -355,7 +354,7 @@ std::list<std::shared_ptr<ColoredVertexArray<TPos>>> Mlib::load_obj(
                         return FPath{};
                     }
                     auto p = mtllib_path.parent_path();
-                    return FPath::from_local_path(p.empty() ? child : weakly_canonical_preserve_symlinks(p / child));
+                    return FPath::from_local_path(p.empty() ? child : (p / child));
                 };
                 if (!current_mtl.diffuse_texture.empty()) {
                     td.color = ColormapWithModifiers{

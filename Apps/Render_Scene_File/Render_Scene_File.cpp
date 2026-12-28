@@ -318,7 +318,7 @@ int main(int argc, char** argv) {
     ThreadInitializer ti{"Main", ThreadAffinity::POOL};
 
     const char* help =
-        "Usage: render_scene_file working_directory scene.scn.json\n"
+        "Usage: render_scene_file scene.scn.json\n"
         "    [--help]\n"
         "    [--app_reldir <dir>]\n"
         "    [--external <dir>]\n"
@@ -607,21 +607,22 @@ int main(int argc, char** argv) {
             create_directories(get_appdata_directory());
         }
         if (auto e = args.try_named_value("--external")) {
-            append_mount_point({*e, FileStorageLocationType::EXTERNAL});
+            append_mount_point({FileStorageLocationType::EXTERNAL, *e});
             create_directories(*e);
         }
         if (args.has_named_value("--resources")) {
-            append_mount_point({args.named_value("--resources"), FileStorageLocationType::RESOURCES});
+            for (const auto& dir : split_semicolon_separated_pathes(args.named_value("--resources"))) {
+                append_mount_point({FileStorageLocationType::RESOURCES, dir});
+            }
         }
         if (args.has_named_value("--www_dir")) {
-            append_mount_point({args.named_value("--www_dir"), FileStorageLocationType::WWW_DIR});
+            append_mount_point({FileStorageLocationType::WWW_DIR, args.named_value("--www_dir")});
         }
-        args.assert_num_unnamed(2);
         if (args.has_named_value("--thread_limit")) {
             set_thread_limit(safe_sto<uint32_t>(args.named_svalue("--thread_limit")));
         }
-        auto search_path = split_semicolon_separated_pathes(args.unnamed_value(0));
-        auto initial_main_scene_filename = args.unnamed_value(1);
+        args.assert_num_unnamed(1);
+        auto initial_main_scene_filename = Utf8Path{args.unnamed_value(0)};
         auto main_scene_filename = initial_main_scene_filename;
         {
             auto verbosity = IoVerbosity::SILENT;
@@ -671,7 +672,7 @@ int main(int argc, char** argv) {
         }
         auto window_title = args.named_svalue("--window_title", "");
         auto generate_window_title = [&](){
-            return window_title + main_scene_filename;
+            return window_title + main_scene_filename.string();
         };
 
         std::atomic_size_t num_renderings;
@@ -1079,7 +1080,6 @@ int main(int argc, char** argv) {
                     verbosity |= MacroExecutorVerbosity::FUNCTIONS | MacroExecutorVerbosity::MACROS;
                 }
                 load_scene.reset(new LoadScene(
-                    search_path,
                     main_scene_filename,
                     next_scene_filename,
                     local_scene_level,

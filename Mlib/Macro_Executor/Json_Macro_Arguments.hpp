@@ -46,37 +46,55 @@ public:
     void insert_json(const nlohmann::json& j, Filter::With, const std::set<std::string>& with);
     void insert_json(const nlohmann::json& j, Filter::Without, const std::set<std::string>& without);
     void insert_json(std::string_view key, nlohmann::json j);
-    void set_fpathes(std::function<std::list<Utf8Path>(const Utf8Path& f)> fpathes);
-    void set_fpath(std::function<FPath(const FPath& f)> fpath);
+    void set_fpath(std::function<FPath(const FPath& f, FileStorageLocationTypes location_types)> fpath);
     void set_spath(std::function<Utf8Path(const Utf8Path& f)> spath);
-    std::list<Utf8Path> fpathes(const Utf8Path& f) const;
-    FPath fpath(const FPath& f) const;
+    FPath fpath(const FPath& f, FileStorageLocationTypes location_types = FileStorageLocationTypes::RESOURCES) const;
     std::string spath(const Utf8Path& f) const;
     std::string get_multiline_string() const;
     std::string at_multiline_string(std::string_view name) const;
     std::string at_multiline_string(std::string_view name, std::string_view default_) const;
-    Utf8Path path(std::string_view name) const;
-    Utf8Path path(std::string_view name, const Utf8Path& deflt) const;
-    FPath path_or_variable(std::string_view name) const;
-    FPath try_path_or_variable(std::string_view name) const;
-    std::vector<FPath> pathes_or_variables(std::string_view name) const;
-    std::vector<FPath> try_pathes_or_variables(std::string_view name) const;
+    Utf8Path path(
+        std::string_view name,
+        FileStorageLocationTypes location_types = FileStorageLocationTypes::RESOURCES) const;
+    Utf8Path path(
+        std::string_view name,
+        const Utf8Path& deflt,
+        FileStorageLocationTypes location_types = FileStorageLocationTypes::RESOURCES) const;
+    FPath path_or_variable(
+        std::string_view name,
+        FileStorageLocationTypes location_types = FileStorageLocationTypes::RESOURCES) const;
+    FPath try_path_or_variable(
+        std::string_view name,
+        FileStorageLocationTypes location_types = FileStorageLocationTypes::RESOURCES) const;
+    std::vector<FPath> pathes_or_variables(
+        std::string_view name,
+        FileStorageLocationTypes location_types = FileStorageLocationTypes::RESOURCES) const;
+    std::vector<FPath> try_pathes_or_variables(
+        std::string_view name,
+        FileStorageLocationTypes location_types = FileStorageLocationTypes::RESOURCES) const;
     template <class TOperation>
-    auto pathes_or_variables(std::string_view name, const TOperation& op) const {
+    auto pathes_or_variables(
+        std::string_view name,
+        const TOperation& op,
+        FileStorageLocationTypes location_types = FileStorageLocationTypes::RESOURCES) const
+    {
         auto el = at(name);
         if (el.type() != nlohmann::detail::value_t::array) {
             throw std::runtime_error("Not an array: \"" + std::string{ name } + '"');
         }
-        return Mlib::get_vector<FPath>(el, [this, &op](const FPath& s){return op(fpath_(s));});
+        return Mlib::get_vector<FPath>(el, [&](const FPath& s){return op(fpath_(s, location_types));});
     }
     template <class TOperation>
-    auto try_pathes_or_variables(std::string_view name, const TOperation& op) const {
+    auto try_pathes_or_variables(
+        std::string_view name,
+        const TOperation& op,
+        FileStorageLocationTypes location_types = FileStorageLocationTypes::RESOURCES) const
+    {
         if (!contains(name)) {
-            return decltype(pathes_or_variables(name, op)){};
+            return decltype(pathes_or_variables(name, op, location_types)){};
         }
-        return pathes_or_variables(name, op);
+        return pathes_or_variables(name, op, location_types);
     }
-    std::list<Utf8Path> path_list(std::string_view name) const;
     std::string spath(std::string_view name) const;
     std::vector<JsonMacroArguments> children(std::string_view name) const;
     template <class TOperation>
@@ -120,8 +138,7 @@ public:
 private:
     template <JsonKey Key>
     void set_generic(const Key& key, nlohmann::json value);
-    std::function<std::list<Utf8Path>(const Utf8Path& f)> fpathes_;
-    std::function<FPath(const FPath& f)> fpath_;
+    std::function<FPath(const FPath& f, FileStorageLocationTypes location_types)> fpath_;
     std::function<Utf8Path(const Utf8Path& f)> spath_;
 };
 

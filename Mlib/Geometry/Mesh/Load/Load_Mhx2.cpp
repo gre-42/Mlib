@@ -13,7 +13,6 @@
 #include <Mlib/Math/Fixed_Cholesky.hpp>
 #include <Mlib/Math/Fixed_Rodrigues.hpp>
 #include <Mlib/Memory/Integral_Cast.hpp>
-#include <Mlib/Os/Weakly_Canonical_Preserve_Symlinks.hpp>
 #include <Mlib/Strings/Utf8_Path.hpp>
 
 using namespace Mlib;
@@ -30,7 +29,7 @@ using namespace Mlib;
 FPath gen_filename(const std::string& f, const std::string& texture_name) {
     if (!texture_name.empty()) {
         Utf8Path p = Utf8Path(f).parent_path();
-        return FPath::from_local_path(p.empty() ? Utf8Path{texture_name} : weakly_canonical_preserve_symlinks(p / texture_name));
+        return FPath::from_local_path(p.empty() ? Utf8Path{texture_name} : (p / texture_name));
     } else {
         return FPath{};
     }

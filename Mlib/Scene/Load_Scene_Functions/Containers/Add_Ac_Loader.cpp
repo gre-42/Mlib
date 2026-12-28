@@ -29,7 +29,7 @@ struct RegisterJsonUserFunction {
                 }
                 auto& group = args.asset_references[id_val];
                 group.add_asset_loader(std::make_unique<LoadAcLevel>(
-                    args.arguments.spath(KnownArgs::script)));
+                    args.arguments.path(KnownArgs::script)));
             });
     }
 } obj;

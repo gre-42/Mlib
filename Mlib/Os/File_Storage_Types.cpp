@@ -7,14 +7,14 @@ using namespace Mlib;
 
 static std::optional<Url> fetch_url_;
 
-static OrderedUnorderedMap<FileStorageLocationType, Utf8Path>& get_mount_points_internal() {
-    static OrderedUnorderedMap<FileStorageLocationType, Utf8Path> result{{
+static OrderedUnorderedMap<FileStorageLocationType, std::list<Utf8Path>>& get_mount_points_internal() {
+    static OrderedUnorderedMap<FileStorageLocationType, std::list<Utf8Path>> result{{
         #ifdef __ANDROID__
         // Do nothing
         #elifdef __EMSCRIPTEN__
-        {FileStorageLocationType::CACHE, "/cache"},
-        {FileStorageLocationType::EXTERNAL, "/ext"},
-        {FileStorageLocationType::RESOURCES, "/res"},
+        {FileStorageLocationType::CACHE, {"/cache"}},
+        {FileStorageLocationType::EXTERNAL, {"/ext"}},
+        {FileStorageLocationType::RESOURCES, {"/res"}},
         #else
         // Empty list (use "append_mount_point(...)")
         #endif
@@ -23,9 +23,11 @@ static OrderedUnorderedMap<FileStorageLocationType, Utf8Path>& get_mount_points_
 }
 
 Generator<OverlayMountPoint> Mlib::get_mount_points(FileStorageLocationTypes filter) {
-    for (const auto& [type, base] : get_mount_points_internal()) {
+    for (const auto& [type, bases] : get_mount_points_internal()) {
         if (any(filter & type)) {
-            co_yield OverlayMountPoint{type, base};
+            for (const auto& base : bases) {
+                co_yield OverlayMountPoint{type, base};
+            }
         }
     }
 }
@@ -53,13 +55,21 @@ const Url& Mlib::get_fetch_url() {
     return *fetch_url_;
 }
 #else
-void append_mount_point(OverlayMountPoint mount_point) {
-    if (!get_mount_points_internal().try_emplace(
+void Mlib::append_mount_point(OverlayMountPoint mount_point) {
+    auto& m = get_mount_points_internal();
+    {
+        auto it = m.try_at(mount_point.location_type);
+        if (it != nullptr) {
+            it->push_back(std::move(mount_point.path));
+            return;
+        }
+    }
+    if (!m.try_emplace(
         mount_point.location_type,
-        std::move(mount_point.path)).second)
+        std::list{std::move(mount_point.path)}).second)
     {
         throw std::runtime_error(std::format(
-            "Mount point already added: {}, \"{}\"",
+            "Data race while adding mount point: {}, \"{}\"",
             (int)mount_point.location_type,
             mount_point.path.string()));
     }

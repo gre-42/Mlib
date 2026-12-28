@@ -8,7 +8,6 @@
 #include <Mlib/Os/Env.hpp>
 #include <Mlib/Os/Threads/Recursion_Guard.hpp>
 #include <Mlib/Os/Threads/Thread_Local.hpp>
-#include <Mlib/Os/Weakly_Canonical_Preserve_Symlinks.hpp>
 #include <Mlib/Regex/Misc.hpp>
 #include <Mlib/Regex/Regex_Select.hpp>
 #include <Mlib/Strings/String_View_To_Number.hpp>
@@ -23,75 +22,45 @@ using namespace Mlib;
 
 class PathResolver {
 public:
-    explicit PathResolver(
-        const std::vector<Utf8Path>& search_path,
-        std::string script_filename)
-    : search_path_{search_path},
-      script_filename_{std::move(script_filename)}
+    explicit PathResolver(std::string script_filename)
+        : script_filename_{std::move(script_filename)}
     {}
-    std::list<Utf8Path> fpathes(const Utf8Path& f) const {
-        if (f.is_absolute()) {
-            return { f };
-        } else {
-            std::list<Utf8Path> result;
-            for (const auto& wdir : search_path_) {
-                auto path = weakly_canonical_preserve_symlinks(wdir / f);
-                if (path_exists(path)) {
-                    result.push_back(path);
-                }
-            }
-            if (result.empty()) {
-                throw std::runtime_error("Could not find a single relative path \"" + f.string() + "\" in search directories");
-            }
-            return result;
-        }
-    }
-    FPath fpath(const FPath& f) const {
+    FPath fpath(const FPath& f, FileStorageLocationTypes location_types) const {
         switch (f.type()) {
         case PathType::EMPTY:
             throw std::runtime_error("Path is empty");
         case PathType::LOCAL_PATH:
+            if ((location_types == FileStorageLocationTypes::RESOURCES) &&
+                !path_exists(f.local_path(), location_types))
             {
-                auto filename = f.local_path();
-                if (filename.is_absolute()) {
-                    return f;
-                }
-                for (const auto& parent : search_path_) {
-                    auto path = weakly_canonical_preserve_symlinks(parent / filename);
-                    if (path_exists(path)) {
-                        return FPath::from_local_path(path);
-                    }
-                }
-                throw std::runtime_error("Could not find relative path \"" + f.string() + "\" in search directories");
+                throw std::runtime_error(std::format("Could not find resource path \"{}\" in search directories", f.string()));
             }
+            return f;
         case PathType::VARIABLE:
             return f;
         }
         throw std::runtime_error("Unknown path type: " + std::to_string((int)f.type()));
     }
-    std::string spath(const Utf8Path& f) const {
+    Utf8Path spath(const Utf8Path& f) const {
         if (f.empty()) {
             throw std::runtime_error("Received empty script path");
-        } else if (f.is_absolute()) {
-            return f.string();
         } else {
             {
-                auto local_path = weakly_canonical_preserve_symlinks(script_filename_.parent_path() / f);
+                auto local_path = (script_filename_.parent_path() / f).lexically_normal();
                 if (path_exists(local_path)) {
-                    return local_path.string();
+                    return local_path;
                 }
             }
-            for (const auto& wdir : search_path_) {
-                auto path = weakly_canonical_preserve_symlinks(wdir / f);
-                if (path_exists(path)) {
-                    return path.string();
-                }
+            if (path_exists(f)) {
+                return f;
             }
-            throw std::runtime_error("Could not find relative path \"" + f.string() + "\" in script directory or search directories. Script: \"" + script_filename_.string() + '"');
+            throw std::runtime_error(std::format(
+                "Could not find path \"{}\" in script directory or search directories. Script: \"{}\"",
+                f.string(),
+                script_filename_.string()));
         }
     }
 private:
-    const std::vector<Utf8Path>& search_path_;
     Utf8Path script_filename_;
 };
 
@@ -107,7 +76,6 @@ DECLARE_ARGUMENT(let);
 MacroLineExecutor::MacroLineExecutor(
     MacroRecorder& macro_recorder,
     std::string script_filename,
-    const std::vector<Utf8Path>& search_path,
     JsonUserFunction json_user_function,
     std::string context,
     nlohmann::json block_arguments,
@@ -116,7 +84,6 @@ MacroLineExecutor::MacroLineExecutor(
     MacroExecutorVerbosity verbosity)
     : macro_recorder_{ macro_recorder }
     , script_filename_{ std::move(script_filename) }
-    , search_path_{ search_path }
     , json_user_function_{ std::move(json_user_function) }
     , context_{ std::move(context) }
     , block_arguments_(std::move(block_arguments))
@@ -131,7 +98,6 @@ MacroLineExecutor MacroLineExecutor::changed_script_filename(
     return MacroLineExecutor{
         macro_recorder_,
         std::move(script_filename),
-        search_path_,
         json_user_function_,
         context_,
         block_arguments_,
@@ -148,7 +114,6 @@ MacroLineExecutor MacroLineExecutor::inserted_block_arguments(
     return MacroLineExecutor{
         macro_recorder_,
         script_filename_,
-        search_path_,
         json_user_function_,
         context_,
         let.move_json(),
@@ -164,7 +129,6 @@ MacroLineExecutor MacroLineExecutor::changed_context(
     return MacroLineExecutor{
         macro_recorder_,
         script_filename_,
-        search_path_,
         json_user_function_,
         std::move(context),
         std::move(block_arguments),
@@ -181,7 +145,6 @@ MacroLineExecutor MacroLineExecutor::changed_script_filename_and_context(
     return MacroLineExecutor{
         macro_recorder_,
         std::move(script_filename),
-        search_path_,
         json_user_function_,
         std::move(context),
         std::move(block_arguments),
@@ -266,8 +229,8 @@ void MacroLineExecutor::operator () (
                 context = context_;
             }
             merged_args.insert_json("__DIR__", script_filename_.parent_path().string());
-            merged_args.insert_json("__APPDATA__", get_appdata_directory());
-            PathResolver path_resolver{ search_path_, script_filename_ };
+            // merged_args.insert_json("__APPDATA__", get_appdata_directory());  // replaced with "FileStorageLocationTypes::EXTERNAL"
+            PathResolver path_resolver{ script_filename_ };
             auto insert_let = [&](JsonMacroArguments& let){
                 try {
                     // BENCHMARK times.emplace_back("args", ot.elapsed());
@@ -368,8 +331,11 @@ void MacroLineExecutor::operator () (
                 JsonMacroArguments let{ block_arguments_, Filter::without, without };
                 insert_let(let);
                 JsonMacroArguments args;
-                args.set_fpathes([path_resolver](const Utf8Path& path){return path_resolver.fpathes(path);});
-                args.set_fpath([path_resolver](const FPath& path){return path_resolver.fpath(path);});
+                args.set_fpath([path_resolver](
+                    const FPath& path,
+                    FileStorageLocationTypes location_types){
+                        return path_resolver.fpath(path, location_types);
+                    });
                 args.set_spath([path_resolver](const Utf8Path& path){return path_resolver.spath(path);});
                 try {
                     if (jv.contains(MacroKeys::arguments)) {

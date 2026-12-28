@@ -361,7 +361,7 @@ void android_main(android_app* app)
     ThreadInitializer ti{"Main", ThreadAffinity::POOL};
 
     const char* help =
-        "Usage: render_scene_file working_directory scene.scn.json\n"
+        "Usage: render_scene_file scene.scn.json\n"
         "    [--help]\n"
         "    [--fetch_url <url>]\n"
         "    [--wire_frame]\n"
@@ -618,7 +618,7 @@ void android_main(android_app* app)
         #ifdef __EMSCRIPTEN__
         const auto args = parser.parsed(argc, argv);
         #else
-        const char* argv[] = {"appname", "/;/data", "/levels/main/main.scn.json"};
+        const char* argv[] = {"appname", "/levels/main/main.scn.json", "--resources", "/;/data"};
         const auto args = parser.parsed(sizeof(argv) / sizeof(argv[0]), argv);
         #endif
         if (args.has_named("--help")) {
@@ -630,6 +630,11 @@ void android_main(android_app* app)
         if ((remote_secret != nullptr) && (remote_secret->size() < 8)) {
             throw std::runtime_error("Remote secret must have at least 8 bytes");
         }
+        if (args.has_named_value("--resources")) {
+            for (const auto& dir : split_semicolon_separated_pathes(args.named_value("--resources"))) {
+                append_mount_point({FileStorageLocationType::RESOURCES, dir});
+            }
+        }
         if (args.has_named_value("--fetch_url")) {
             auto url = Url{args.named_value("--fetch_url")};
             if (remote_secret != nullptr) {
@@ -638,9 +643,8 @@ void android_main(android_app* app)
             set_fetch_url(url);
         }
         #endif
-        args.assert_num_unnamed(2);
-        auto search_path = split_semicolon_separated_pathes(args.unnamed_value(0));
-        auto initial_main_scene_filename = std::filesystem::absolute(args.unnamed_value(1)).string();
+        args.assert_num_unnamed(1);
+        auto initial_main_scene_filename = Utf8Path{args.unnamed_value(0)};
         auto main_scene_filename = initial_main_scene_filename;
         {
             auto verbosity = IoVerbosity::SILENT;

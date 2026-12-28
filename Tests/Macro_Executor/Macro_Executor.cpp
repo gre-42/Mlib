@@ -4,7 +4,6 @@
 #include <Mlib/Macro_Executor/Macro_Recorder.hpp>
 #include <Mlib/Macro_Executor/Notifying_Json_Macro_Arguments.hpp>
 #include <Mlib/Os/Env.hpp>
-#include <Mlib/Strings/Utf8_Path.hpp>
 #include <iostream>
 
 using namespace Mlib;
@@ -21,14 +20,12 @@ void test_json() {
         linfo() << "Arguments: " << arguments;
         return true;
     };
-    std::vector<Utf8Path> search_path{"."};
     NotifyingJsonMacroArguments global_substitutions;
     AssetReferences asset_references;
     MacroRecorder mr;
     MacroLineExecutor mle{
         mr,
         "script.scn.json",
-        search_path,
         json_user_function,
         "context",
         nlohmann::json::object(),

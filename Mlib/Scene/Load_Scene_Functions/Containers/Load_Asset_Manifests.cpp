@@ -30,11 +30,10 @@ struct RegisterJsonUserFunction {
                     args.asset_references.add(id_val);
                 }
                 auto& group = args.asset_references[id_val];
-                for (const auto& root : args.arguments.path_list(KnownArgs::directory)) {
-                    for (const auto& loader : group.loaders()) {
-                        for (auto&& manifest : loader->try_load(root)) {
-                            group.insert(std::move(manifest));
-                        }
+                auto root = args.arguments.path(KnownArgs::directory);
+                for (const auto& loader : group.loaders()) {
+                    for (auto&& manifest : loader->try_load(root)) {
+                        group.insert(std::move(manifest));
                     }
                 }
             });

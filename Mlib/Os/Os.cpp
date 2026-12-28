@@ -336,15 +336,8 @@ LLog Mlib::lout(LogFlags flags) {
         }};
 }
 
-// Path concatenation with '+' instead of std::filesystem::path::operator/
 Utf8Path resolve_path(const Utf8Path& base, const Utf8Path& filename) {
-    if (base.empty()) {
-        return filename;
-    }
-    if (!filename.empty() && filename.starts_with('/')) {
-        return base + filename;
-    }
-    return base + '/' + filename;
+    return base / filename;
 }
 
 // Zero-copy MemoryIStream with seekg / tellg support
@@ -647,16 +640,31 @@ void Mlib::create_directories(
 }
 
 static Utf8Path strip_base_prefix(const Utf8Path& entry_path, const Utf8Path& prefix) {
-    if (prefix.empty()) {
-        return entry_path;
+    // Lexical normalization (does not resolve symlinks, cleans '.' and '//')
+    auto norm_entry = entry_path.lexically_normal();
+    auto norm_prefix = prefix.lexically_normal();
+
+    // Remove trailing slashes, except if prefix is the root dir
+    if (!norm_prefix.has_filename() && norm_prefix.has_parent_path()) {
+        norm_prefix = norm_prefix.parent_path();
     }
-    if ((prefix == "/") || !prefix.starts_with("/")) {
-        throw std::runtime_error(std::format("Base path cannot be the root directory, and must start with '/': \"{}\"", prefix.string()));
+
+    // Determine relative path using path segments
+    auto rel = norm_entry.lexically_relative(norm_prefix);
+
+    // Check if entry_path is inside prefix.
+    // - rel.empty(): Pathes have different roots (e.g. C:\ and D:\), or they were invalid
+    // - *rel.begin() == "..": entry_path outside of prefix
+    // - rel == ".": entry_path and prefix were identical
+    if (rel.empty() || *rel.iterable().begin() == ".." || rel == ".") {
+        throw std::runtime_error(std::format(
+            "Path \"{}\" does not start with prefix \"{}\"", 
+            entry_path.string(), 
+            prefix.string()
+        ));
     }
-    if (!entry_path.starts_with(prefix)) {
-        throw std::runtime_error(std::format("Path \"{}\" does not start with prefix \"{}\"", entry_path.string(), prefix.string()));
-    }
-    return { entry_path.string().substr(prefix.string().size()) };
+
+    return rel;
 }
 
 OverlayDirectoryEntry::OverlayDirectoryEntry(

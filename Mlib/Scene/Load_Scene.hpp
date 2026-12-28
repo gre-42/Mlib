@@ -6,7 +6,6 @@
 #include <Mlib/OpenGL/Key_Bindings/Lockable_Key_Descriptions_Fwd.hpp>
 #include <Mlib/Remote/Incremental_Objects/Scene_Level.hpp>
 #include <Mlib/Scene/Scene_Reloader.hpp>
-#include <Mlib/Strings/Utf8_Path.hpp>
 #include <functional>
 
 namespace Mlib {
@@ -40,7 +39,6 @@ class WindowLogic;
 class LoadScene {
 public:
     LoadScene(
-        const std::vector<Utf8Path>& search_path,
         const std::string& script_filename,
         ThreadSafeString& next_scene_filename,
         LocalSceneLevel scene_level,

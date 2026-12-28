@@ -376,7 +376,7 @@ static void load_osm_resource(const LoadSceneJsonUserFunctionArgs& args) {
             return parse_resource_name(scene_node_resources, jma);
         };
         config.filenames = fpathes(KnownArgs::filenames);
-        cache_filename = args.arguments.path(KnownArgs::cache_filename);
+        cache_filename = args.arguments.path(KnownArgs::cache_filename, FileStorageLocationTypes::CACHE | FileStorageLocationTypes::EXTERNAL);
         if (args.arguments.contains(KnownArgs::insert)) {
             config.insert = args.arguments.at<std::vector<OsmInsert>>(KnownArgs::insert);
         }

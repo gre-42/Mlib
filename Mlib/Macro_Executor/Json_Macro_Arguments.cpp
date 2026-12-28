@@ -9,14 +9,12 @@ JsonMacroArguments::JsonMacroArguments() = default;
 
 JsonMacroArguments::JsonMacroArguments(const JsonMacroArguments& other)
     : JsonView{ other.json(), copy_json }
-    , fpathes_{ other.fpathes_ }
     , fpath_{ other.fpath_ }
     , spath_{ other.spath_ }
 {}
 
 JsonMacroArguments::JsonMacroArguments(JsonMacroArguments&& other) noexcept
     : JsonView{ std::move(other.json()) }
-    , fpathes_{ std::move(other.fpathes_) }
     , fpath_{ std::move(other.fpath_) }
     , spath_{ std::move(other.spath_) }
 {}
@@ -208,14 +206,7 @@ void JsonMacroArguments::insert_json(std::string_view key, nlohmann::json j) {
     self[key] = std::move(j);
 }
 
-void JsonMacroArguments::set_fpathes(std::function<std::list<Utf8Path>(const Utf8Path& f)> fpathes) {
-    if (fpathes_) {
-        throw std::runtime_error("fpathes already set");
-    }
-    fpathes_ = std::move(fpathes);
-}
-
-void JsonMacroArguments::set_fpath(std::function<FPath(const FPath& f)> fpath) {
+void JsonMacroArguments::set_fpath(std::function<FPath(const FPath& f, FileStorageLocationTypes location_types)> fpath) {
     if (fpath_) {
         throw std::runtime_error("fpath already set");
     }
@@ -229,53 +220,49 @@ void JsonMacroArguments::set_spath(std::function<Utf8Path(const Utf8Path& f)> sp
     spath_ = std::move(spath);
 }
 
-std::list<Utf8Path> JsonMacroArguments::fpathes(const Utf8Path& f) const {
-    return fpathes_(f);
-}
-
-FPath JsonMacroArguments::fpath(const FPath& f) const {
-    return fpath_(f);
+FPath JsonMacroArguments::fpath(const FPath& f, FileStorageLocationTypes location_types) const {
+    return fpath_(f, location_types);
 }
 
 std::string JsonMacroArguments::spath(const Utf8Path& f) const {
     return spath_(f);
 }
 
-Utf8Path JsonMacroArguments::path(std::string_view name) const {
-    auto res = fpath_(at<FPath>(name));
+Utf8Path JsonMacroArguments::path(std::string_view name, FileStorageLocationTypes location_types) const {
+    auto res = fpath_(at<FPath>(name), location_types);
     return res.local_path();
 }
 
-Utf8Path JsonMacroArguments::path(std::string_view name, const Utf8Path& deflt) const {
+Utf8Path JsonMacroArguments::path(std::string_view name, const Utf8Path& deflt, FileStorageLocationTypes location_types) const {
     return contains_non_null(name)
-        ? path(name)
+        ? path(name, location_types)
         : deflt;
 }
 
-FPath JsonMacroArguments::path_or_variable(std::string_view name) const {
-    return fpath_(at<FPath>(name));
+FPath JsonMacroArguments::path_or_variable(std::string_view name, FileStorageLocationTypes location_types) const {
+    return fpath_(at<FPath>(name), location_types);
 }
 
-FPath JsonMacroArguments::try_path_or_variable(std::string_view name) const {
+FPath JsonMacroArguments::try_path_or_variable(std::string_view name, FileStorageLocationTypes location_types) const {
     if (!contains_non_null(name)) {
         return {};
     }
-    return fpath_(at<FPath>(name));
+    return fpath_(at<FPath>(name), location_types);
 }
 
-std::list<Utf8Path> JsonMacroArguments::path_list(std::string_view name) const {
-    return fpathes_(at<Utf8Path>(name));
-}
-
-std::vector<FPath> JsonMacroArguments::pathes_or_variables(std::string_view name) const {
-    return at_vector<FPath>(name, fpath_);
+std::vector<FPath> JsonMacroArguments::pathes_or_variables(
+    std::string_view name,
+    FileStorageLocationTypes location_types) const
+{
+    return at_vector<FPath>(name, [&](const auto& p){ return fpath_(p, location_types); });
 }
 
 std::vector<FPath> JsonMacroArguments::try_pathes_or_variables(
-    std::string_view name) const
+    std::string_view name,
+    FileStorageLocationTypes location_types) const
 {
     return contains_non_null(name)
-        ? pathes_or_variables(name)
+        ? pathes_or_variables(name, location_types)
         : std::vector<FPath>();
 }
 
@@ -318,7 +305,6 @@ std::optional<JsonMacroArguments> JsonMacroArguments::try_get_child(std::string_
 JsonMacroArguments JsonMacroArguments::as_child(const nlohmann::json& j) const {
     JsonMacroArguments res{ j };
     res.set_fpath(fpath_);
-    res.set_fpathes(fpathes_);
     res.set_spath(spath_);
     return res;
 }

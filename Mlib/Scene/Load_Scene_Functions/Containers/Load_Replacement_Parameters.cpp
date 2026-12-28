@@ -30,21 +30,20 @@ struct RegisterJsonUserFunction {
                 }
                 auto& group = args.asset_references[id_val];
                 static DECLARE_REGEX(manifest_regex, "^.*manifest.*\\.json$");
-                for (const auto& root : args.arguments.path_list(KnownArgs::directory)) {
-                    for (const auto& level_dir : list_dir(root)) {
-                        if (!is_listable(level_dir)) {
+                auto root = args.arguments.path(KnownArgs::directory);
+                for (const auto& level_dir : list_dir(root)) {
+                    if (!is_listable(level_dir)) {
+                        continue;
+                    }
+                    for (const auto& candidate_file : list_dir(Utf8Path::from_path(level_dir.path()))) {
+                        if (!Mlib::re::regex_match(candidate_file.path().filename().string(), manifest_regex)) {
                             continue;
                         }
-                        for (const auto& candidate_file : list_dir(Utf8Path::from_path(level_dir.path()))) {
-                            if (!Mlib::re::regex_match(candidate_file.path().filename().string(), manifest_regex)) {
-                                continue;
-                            }
-                            auto path_string = candidate_file.path().string();
-                            try {
-                                group.insert_if_active(path_string, args.macro_line_executor);
-                            } catch (const std::runtime_error& e) {
-                                throw std::runtime_error("Error processing replacement parameter file \"" + path_string + "\": " + e.what());
-                            }
+                        auto path_string = candidate_file.path().string();
+                        try {
+                            group.insert_if_active(path_string, args.macro_line_executor);
+                        } catch (const std::runtime_error& e) {
+                            throw std::runtime_error("Error processing replacement parameter file \"" + path_string + "\": " + e.what());
                         }
                     }
                 }

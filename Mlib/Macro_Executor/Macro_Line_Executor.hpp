@@ -54,7 +54,6 @@ public:
     MacroLineExecutor(
         MacroRecorder& macro_recorder,
         std::string script_filename,
-        const std::vector<Utf8Path>& search_path,
         JsonUserFunction json_user_function,
         std::string context,
         nlohmann::json block_arguments,
@@ -96,7 +95,6 @@ public:
 private:
     MacroRecorder& macro_recorder_;
     Utf8Path script_filename_;
-    const std::vector<Utf8Path>& search_path_;
     JsonUserFunction json_user_function_;
     std::string context_;
     nlohmann::json block_arguments_;

@@ -27,7 +27,7 @@ struct RegisterJsonUserFunction {
                     "Key configurations");
                 lock->load(
                     args.arguments.at<NUserCountType>(KnownArgs::user_id),
-                    args.arguments.path(KnownArgs::filename),
+                    args.arguments.path(KnownArgs::filename, FileStorageLocationTypes::EXTERNAL),
                     args.arguments.path(KnownArgs::fallback_filename));
             });
     }
