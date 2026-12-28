@@ -594,7 +594,7 @@ static bool full_path_exists(const Utf8Path& resolved_path) {
     if (std::filesystem::exists(resolved_path, ec)) {
         return true;
     }
-    if (ec && ec != std::errc::no_such_file_or_directory) {
+    if (ec && (ec != std::errc::no_such_file_or_directory)) {
         throw std::filesystem::filesystem_error("Failed to check path existence", resolved_path, ec);
     }
     return false;

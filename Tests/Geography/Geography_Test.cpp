@@ -103,6 +103,7 @@ void test_season_christchurch() {
 
 int main(int argc, const char** argv) {
     enable_floating_point_exceptions();
+    append_mount_point({FileStorageLocationType::EXTERNAL, "."});
     test_sun_angles();
     test_sun_position();
     test_sun_position_day();

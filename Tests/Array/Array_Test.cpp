@@ -287,6 +287,7 @@ void test_aligned_alloc() {
 
 int main(int argc, char **argv) {
     enable_floating_point_exceptions();
+    append_mount_point({FileStorageLocationType::EXTERNAL, "."});
     try {
         test_array_index();
         test_data();

@@ -319,6 +319,7 @@ void test_dangling_containers() {
 
 int main(int argc, const char** argv) {
     enable_floating_point_exceptions();
+    append_mount_point({FileStorageLocationType::EXTERNAL, "."});
 
     try {
         test_dangling_containers();

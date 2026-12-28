@@ -352,6 +352,7 @@ void test_transmission_scheduler() {
 
 int main(int argc, char** argv) {
     enable_floating_point_exceptions();
+    append_mount_point({FileStorageLocationType::EXTERNAL, "."});
     reserve_realtime_threads(0);
     try {
         test_transmission_scheduler();

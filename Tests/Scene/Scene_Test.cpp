@@ -352,6 +352,7 @@ void test_physics_engine(unsigned int seed) {
 int main(int argc, char** argv) {
     reserve_realtime_threads(0);
     enable_floating_point_exceptions();
+    append_mount_point({FileStorageLocationType::EXTERNAL, "."});
 
     try {
         auto seed_min = getenv_default_uint("SEED_MIN", 0);

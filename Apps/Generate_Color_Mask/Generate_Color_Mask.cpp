@@ -10,6 +10,7 @@ using namespace Mlib;
 
 int main(int argc, char** argv) {
     enable_floating_point_exceptions();
+    append_mount_point({FileStorageLocationType::EXTERNAL, "."});
     const ArgParser parser(
         "Usage: generate_color_mask source destination -r <r> -g <g> -b <b> --near <near> --far <far> [--invert]",
         {"--invert"},

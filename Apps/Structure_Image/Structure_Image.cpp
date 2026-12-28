@@ -7,6 +7,7 @@ using namespace Mlib;
 
 int main(int argc, char** argv) {
     enable_floating_point_exceptions();
+    append_mount_point({FileStorageLocationType::EXTERNAL, "."});
 
     const char* help =
         "Usage: structure_image "

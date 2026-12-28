@@ -20,6 +20,7 @@ int main(int argc, char** argv) {
     test_pass_inf();
     test_pass_std();
     enable_floating_point_exceptions();
+    append_mount_point({FileStorageLocationType::EXTERNAL, "."});
     {
         TemporarilyIgnoreFloatingPointExeptions ignore_except;
         test_fail();

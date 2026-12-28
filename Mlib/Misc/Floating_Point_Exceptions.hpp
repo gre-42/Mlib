@@ -3,6 +3,7 @@
 namespace Mlib {
 
 void enable_floating_point_exceptions();
+ append_mount_point({FileStorageLocationType::EXTERNAL, "."});
 
 class TemporarilyIgnoreFloatingPointExeptions {
 public:

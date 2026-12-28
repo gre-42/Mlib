@@ -349,6 +349,7 @@ void android_main(android_app* app)
     // This currently has no effect, because the implementation is empty on Android.
     // Enabling floating point exceptions did not work on Android.
     enable_floating_point_exceptions();
+    append_mount_point({FileStorageLocationType::EXTERNAL, "."});
     // This code sometimes caused crashes on some devices,
     // it is now moved to the NdkTestActivity Java class.
     // AUi::SetRequestedScreenOrientation(ScreenOrientation::SCREEN_ORIENTATION_LANDSCAPE);

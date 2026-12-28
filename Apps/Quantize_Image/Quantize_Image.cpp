@@ -102,6 +102,7 @@ struct KMeansImages {
 
 int main(int argc, char** argv) {
     enable_floating_point_exceptions();
+    append_mount_point({FileStorageLocationType::EXTERNAL, "."});
 
     const char* help =
         "Usage: quantize_image "

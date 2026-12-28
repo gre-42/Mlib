@@ -43,6 +43,7 @@ SiftImpl parse_sift_impl(const std::string& impl_str) {
 
 int main(int argc, char** argv) {
     enable_floating_point_exceptions();
+    append_mount_point({FileStorageLocationType::EXTERNAL, "."});
     const ArgParser parser(
         "Usage: sift_feature_detector "
         "source "

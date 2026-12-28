@@ -218,6 +218,7 @@ void test_rigid_body_physics_rbi_multiple() {
 
 int main(int argc, char** argv) {
     enable_floating_point_exceptions();
+    append_mount_point({FileStorageLocationType::EXTERNAL, "."});
 
     test_rigid_body_physics_particle0();
     test_rigid_body_physics_particle();

@@ -14,6 +14,7 @@ using namespace Mlib;
 
 int main(int argc, char** argv) {
     enable_floating_point_exceptions();
+    append_mount_point({FileStorageLocationType::EXTERNAL, "."});
     const ArgParser parser(
         "Usage: generate_fountain_texture destination_prefix -r <r> -g <g> -b <b> --width <width> --height <height> --nimages <n>",
         {},

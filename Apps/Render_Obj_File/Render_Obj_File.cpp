@@ -254,6 +254,7 @@ static LoadMeshConfig<TPos> cfg(const ParsedArgs& args, const std::string& light
 int main(int argc, char** argv) {
     reserve_realtime_threads(0);
     enable_floating_point_exceptions();
+    append_mount_point({FileStorageLocationType::EXTERNAL, "."});
 
     const ArgParser parser(
         "Usage: render_obj_file\n"

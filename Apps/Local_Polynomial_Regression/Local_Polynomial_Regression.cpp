@@ -34,6 +34,7 @@ void lpr(
 
 int main(int argc, char **argv) {
     enable_floating_point_exceptions();
+    append_mount_point({FileStorageLocationType::EXTERNAL, "."});
 
     const ArgParser parser(
         "Usage: local_polynomial_regression source destination --sigma <sigma> --degree <degree> [--periodic]",

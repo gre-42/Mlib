@@ -39,6 +39,7 @@ void test_fluid_subdomain() {
 
 int main(int argc, const char** argv) {
     enable_floating_point_exceptions();
+    append_mount_point({FileStorageLocationType::EXTERNAL, "."});
     try {
         test_fluid_subdomain<LbmModelD2Q9<float>>();
     } catch (const std::runtime_error& e) {
