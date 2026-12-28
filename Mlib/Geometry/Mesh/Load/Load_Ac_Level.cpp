@@ -111,7 +111,7 @@ std::list<ReplacementParameterAndFilename> LoadAcLevel::try_load(const Utf8Path&
     for (const auto& level_dir_entry : list_dir(
         path,
         [](const auto& entry){
-            return entry.path().filename() != ".gitignore"
+            return entry.path().filename() != ".gitignore";
         },
         FileStorageLocationTypes::LOCAL))
     {
