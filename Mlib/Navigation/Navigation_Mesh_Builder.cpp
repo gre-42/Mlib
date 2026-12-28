@@ -16,14 +16,14 @@ NavigationMeshBuilder::NavigationMeshBuilder(
     ssm.m_cellSize = cfg.cell_size;
     ssm.m_agentRadius = cfg.agent_radius;
     if (!ssm.build()) {
-        throw std::runtime_error("Build failed");
+        throw std::runtime_error(std::format("Build from file failed: \"{}\"", filename.string()));
     }
 }
 
 NavigationMeshBuilder::NavigationMeshBuilder(
     const IndexedFaceSet<float, float, size_t>& indexed_face_set,
     const NavigationMeshConfig& cfg)
-: ssm{ctx_, geom_}
+    : ssm{ctx_, geom_}
 {
     if (!geom_.load(&ctx_, indexed_face_set)) {
         throw std::runtime_error("Could not import indexed face set");
@@ -31,7 +31,7 @@ NavigationMeshBuilder::NavigationMeshBuilder(
     ssm.m_cellSize = cfg.cell_size;
     ssm.m_agentRadius = cfg.agent_radius;
     if (!ssm.build()) {
-        throw std::runtime_error("Build failed");
+        throw std::runtime_error("Build from indexed face set failed");
     }
 }
 
