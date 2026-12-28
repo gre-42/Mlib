@@ -279,7 +279,7 @@ struct OsmResourceConfig {
     VariableAndHash<std::string> base_osm_map_resource;
     VariableAndHash<std::string> navmesh_resource;
     bool refine_explicit_waypoints = true;
-    float agent_radius = 0.6f;
+    float agent_radius = 0.6f * meters;
 };
 
 }

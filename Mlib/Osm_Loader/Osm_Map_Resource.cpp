@@ -1940,10 +1940,12 @@ void OsmMapResource::save_to_obj_file(
         }
         auto it = autogen_textures.find(color);
         if (it == autogen_textures.end()) {
+            auto cm = color;
+            primary_rendering_resources.resolve_alias(cm);
             std::string result = primary_rendering_resources.get_texture_filename(
-                color,
+                cm,
                 role,
-                filename + ".tex." + std::to_string(autogen_textures.size()) + ".png");
+                std::format("{}.tex.{}.png", filename, autogen_textures.size()));
             autogen_textures.insert({ color, result });
             return result;
         } else {
