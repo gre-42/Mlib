@@ -617,7 +617,7 @@ void Mlib::remove_path(
     const Utf8Path& path,
     FileStorageLocationTypes storage_type)
 {
-    for (const auto& [type, base] : get_mount_points(source_types)) {
+    for (const auto& [type, base] : get_mount_points(storage_type)) {
         std::error_code ec;
         if (std::filesystem::remove(resolve_path(base, filename), ec)) {
             return;
