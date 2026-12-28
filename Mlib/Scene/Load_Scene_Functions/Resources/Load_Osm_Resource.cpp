@@ -27,12 +27,10 @@
 #include <filesystem>
 #include <stdexcept>
 
+using namespace Mlib;
+
 static uint32_t CACHE_FILE_VERSION = 95;
 static const auto LOCATION_TYPES = FileStorageLocationTypes::LOCAL | FileStorageLocationTypes::REMOTE;
-
-namespace fs = std::filesystem;
-
-using namespace Mlib;
 
 namespace KnownArgs {
 BEGIN_ARGUMENT_LIST;
