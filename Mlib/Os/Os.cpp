@@ -3,7 +3,6 @@
 #include <Mlib/Memory/Destruction_Guard.hpp>
 #include <Mlib/Memory/Float_To_Integral.hpp>
 #include <Mlib/Memory/Integral_To_Float.hpp>
-#include <Mlib/Os/Env.hpp>
 #include <Mlib/Os/Io/Binary.hpp>
 #include <Mlib/Os/Preload.hpp>
 #include <Mlib/Os/Threads/Thread_Top.hpp>
@@ -484,7 +483,7 @@ bool fetch_from_remote(const Url& url, std::vector<std::byte>& out_data, WhatToF
 
 bool fetch_path_from_remote(const Utf8Path& path, std::vector<std::byte>& out_data, WhatToFetch what_to_fetch = WhatToFetch::ALL) {
     return fetch_from_remote(
-        path_to_url(get_appdata_directory(), get_fetch_url(), path),
+        path_to_url(get_fetch_url(), path),
         out_data,
         what_to_fetch);
 }

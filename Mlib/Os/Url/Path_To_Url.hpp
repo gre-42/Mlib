@@ -4,6 +4,6 @@
 
 namespace Mlib {
 
-Mlib::Url path_to_url(Utf8Path root, Mlib::Url prefix, Utf8Path target);
+Url path_to_url(Url prefix, Utf8Path target);
 
 }
