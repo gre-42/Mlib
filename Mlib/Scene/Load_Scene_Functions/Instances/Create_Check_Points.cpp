@@ -34,6 +34,7 @@
 #endif
 
 using namespace Mlib;
+static const auto LOCATION_TYPES = FileStorageLocationTypes::LOCAL | FileStorageLocationTypes::REMOTE;
 
 namespace KnownArgs {
 BEGIN_ARGUMENT_LIST;
@@ -112,7 +113,7 @@ void CreateCheckPoints::execute(const LoadSceneJsonUserFunctionArgs& args)
     }
     std::unique_ptr<ITrackElementSequence> sequence;
     if (args.arguments.contains_non_null(KnownArgs::track_filename)) {
-        auto filename = args.arguments.path(KnownArgs::track_filename);
+        auto filename = args.arguments.path(KnownArgs::track_filename, LOCATION_TYPES);
         sequence = std::make_unique<TrackElementFile>(
             create_ifstream(
                 filename,
@@ -164,7 +165,7 @@ void CreateCheckPoints::execute(const LoadSceneJsonUserFunctionArgs& args)
         });
     std::string pacenotes_filename;
     if (args.arguments.at<bool>(KnownArgs::pacenotes_enabled)) {
-        pacenotes_filename = args.arguments.path(KnownArgs::pacenotes_filename, "");
+        pacenotes_filename = args.arguments.path(KnownArgs::pacenotes_filename, "", LOCATION_TYPES);
     }
     if (
         #ifndef WITHOUT_GRAPHICS
