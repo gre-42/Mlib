@@ -9,7 +9,7 @@ OptionalMeshHider::OptionalMeshHider() {
     auto fn = try_getenv("HIDDEN_MESHES");
     if (fn.has_value()) {
         hidden_names_.emplace();
-        auto f = create_ifstream(*fn);
+        auto f = create_ifstream(*fn, std::ios::binary);
         for (std::string line; std::getline(*f, line); )
         {
             hidden_names_->insert(line);

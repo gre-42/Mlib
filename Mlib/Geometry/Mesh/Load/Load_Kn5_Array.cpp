@@ -737,7 +737,7 @@ std::list<std::shared_ptr<ColoredVertexArray<TPos>>> Mlib::load_kn5_array(
     {
         auto settings_json_filename = filename.parent_path() / "settings.json";
         if (path_exists(settings_json_filename)) {
-            auto f = create_ifstream(settings_json_filename);
+            auto f = create_ifstream(settings_json_filename, std::ios::binary);
             if (f->fail()) {
                 throw std::runtime_error("Could not open for read: \"" + settings_json_filename.string() + '"');
             }

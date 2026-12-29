@@ -313,7 +313,7 @@ static StbInfo<uint8_t> stb_load_and_transform_texture(
             img,
             sigma,
             niterations).save_to_file(color.filename.local_path());
-        auto ofstr = create_ofstream(touch_file);
+        auto ofstr = create_ofstream(touch_file, std::ios::binary);
         if (ofstr->fail()) {
             throw std::runtime_error("Could not create file \"" + touch_file + '"');
         }

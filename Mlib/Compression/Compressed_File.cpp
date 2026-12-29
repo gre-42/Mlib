@@ -35,7 +35,7 @@ bool CompressedFile::has_any_extension(std::initializer_list<std::string> candid
 
 std::unique_ptr<std::istream> CompressedFile::decompressed_ifstream() const {
     if (path_.extension() == ".gz") {
-        auto compressed = create_ifstream(path_);
+        auto compressed = create_ifstream(path_, std::ios::binary);
         if (compressed->fail()) {
             throw std::runtime_error("Could not open for read: \"" + path_.string() + '"');
         }
@@ -45,6 +45,6 @@ std::unique_ptr<std::istream> CompressedFile::decompressed_ifstream() const {
         compressed->seekg(0);
         return std::make_unique<std::istringstream>(uncompress_stream(*compressed, path_, end - begin));
     } else {
-        return create_ifstream(path_);
+        return create_ifstream(path_, std::ios::binary);
     }
 }

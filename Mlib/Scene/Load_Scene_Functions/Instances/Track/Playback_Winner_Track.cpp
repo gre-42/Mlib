@@ -52,7 +52,7 @@ void PlaybackWinnerTrack::execute(const LoadSceneJsonUserFunctionArgs& args) {
     auto node_prefixes = vars.database.at<std::vector<std::string>>("node_prefixes");
     auto filename = wt->m_filename;
     auto playback = std::make_shared<RigidBodyPlayback>(
-        std::make_unique<TrackElementFile>(create_ifstream(filename), filename),
+        std::make_unique<TrackElementFile>(create_ifstream(filename, std::ios::binary), filename),
         countdown_start,
         scene_node_resources.get_geographic_mapping(VariableAndHash<std::string>{"world"}),
         args.arguments.at<float>(KnownArgs::speed),

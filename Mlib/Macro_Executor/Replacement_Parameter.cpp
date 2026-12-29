@@ -31,7 +31,7 @@ DECLARE_ARGUMENT(on_execute);
 ReplacementParameterAndFilename ReplacementParameterAndFilename::from_json(const Utf8Path& filename) {
     try {
         nlohmann::json j;
-        auto ifs_p = create_ifstream(filename);
+        auto ifs_p = create_ifstream(filename, std::ios::binary);
         auto& ifs = *ifs_p;
         if (ifs.fail()) {
             throw std::runtime_error("Could not open replacement parameter entry file for read: \"" + filename.string() + '"');

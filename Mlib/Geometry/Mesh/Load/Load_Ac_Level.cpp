@@ -27,7 +27,7 @@ std::list<ReplacementParameterAndFilename> LoadAcLevel::try_load(const Utf8Path&
     {
         nlohmann::json j;
         {
-            auto f = create_ifstream(ui_track_filename);
+            auto f = create_ifstream(ui_track_filename, std::ios::binary);
             if (f->fail()) {
                 throw std::runtime_error("Could not open file for read: \"" + ui_track_filename.string() + '"');
             }

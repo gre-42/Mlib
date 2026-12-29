@@ -54,7 +54,7 @@ void PlaybackWaypoints::set_waypoints(
     const std::string& playback_filename,
     float speedup)
 {
-    auto ifstr = create_ifstream(playback_filename);
+    auto ifstr = create_ifstream(playback_filename, std::ios::binary);
     if (ifstr->fail()) {
         throw std::runtime_error("Could not open waypoint file for read: \"" + playback_filename + '"');
     }

@@ -10,7 +10,7 @@ TrackWriter::TrackWriter(
     const GeographicMapping* geographic_mapping)
     : filename_{ filename }
     , geographic_mapping_{ geographic_mapping }
-    , ofstr_{ create_ofstream(filename) }
+    , ofstr_{ create_ofstream(filename, std::ios::binary) }
 {
     if (ofstr_->fail()) {
         throw std::runtime_error("Could not open track file for write \"" + filename + '"');

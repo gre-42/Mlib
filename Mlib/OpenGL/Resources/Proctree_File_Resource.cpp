@@ -24,7 +24,7 @@ ProctreeFileResource::ProctreeFileResource(
     Proctree::Tree tree;
     Proctree::PropertiesAndSeed ps;
     {
-        auto f = create_ifstream(filename);
+        auto f = create_ifstream(filename, std::ios::binary);
         if (f->fail()) {
             throw std::runtime_error("Could not open for read: \"" + filename + '"');
         }

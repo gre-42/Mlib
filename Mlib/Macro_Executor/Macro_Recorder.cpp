@@ -28,7 +28,7 @@ void MacroRecorder::operator()(const MacroLineExecutor& macro_line_executor)
             }
             return;
         }
-        auto ifs = create_ifstream(macro_line_executor.script_filename_);
+        auto ifs = create_ifstream(macro_line_executor.script_filename_, std::ios::binary);
         if (ifs->fail()) {
             throw std::runtime_error(std::format("Could not open script file for read: \"{}\"", macro_line_executor.script_filename_.string()));
         }

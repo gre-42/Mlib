@@ -76,7 +76,7 @@ void Mlib::from_json(const nlohmann::json& j, FragmentAssembly& fa) {
 }
 
 void Mlib::save_fragment_assembly(const Utf8Path& filename, const FragmentAssembly& fa) {
-    auto f = create_ofstream(filename);
+    auto f = create_ofstream(filename, std::ios::binary);
     if (f->fail()) {
         throw std::runtime_error("Could not open for write: \"" + filename.string() + '"');
     }
@@ -88,7 +88,7 @@ void Mlib::save_fragment_assembly(const Utf8Path& filename, const FragmentAssemb
 }
 
 FragmentAssembly Mlib::load_fragment_assembly(const Utf8Path& filename) {
-    auto f = create_ifstream(filename);
+    auto f = create_ifstream(filename, std::ios::binary);
     if (f->fail()) {
         throw std::runtime_error("Could not open for read: \"" + filename.string() + '"');
     }

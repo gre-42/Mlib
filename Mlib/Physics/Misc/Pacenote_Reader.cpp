@@ -38,7 +38,7 @@ PacenoteReader::PacenoteReader(
     if (nlaps == 0) {
         throw std::runtime_error("Number of laps must be at least 1");
     }
-    auto ifstr = create_ifstream(filename);
+    auto ifstr = create_ifstream(filename, std::ios::binary);
     if (ifstr->fail()) {
         throw std::runtime_error("Could not open pacenote reader file for read: \"" + filename + '"');
     }

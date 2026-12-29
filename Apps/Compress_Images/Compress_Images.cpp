@@ -429,7 +429,7 @@ int main(int argc, char** argv) {
         nlohmann::json j;
         auto configs = split_semicolon_separated_pairs_of_pathes(args.named_value("--configs", "compression.json"));
         for (const auto& [dest_dir, c] : configs) {
-            auto f = create_ifstream(c);
+            auto f = create_ifstream(c, std::ios::binary);
             if (f->fail()) {
                 throw std::runtime_error("Could not open \"" + c.string() + "\" for reading");
             }

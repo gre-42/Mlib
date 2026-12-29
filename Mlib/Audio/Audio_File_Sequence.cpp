@@ -18,7 +18,7 @@ void from_json(const nlohmann::json& j, AudioFileSequenceItem& item) {
 std::vector<AudioFileSequenceItem> Mlib::load_audio_file_sequence(
     const std::string& filename)
 {
-    auto ifs = create_ifstream(filename);
+    auto ifs = create_ifstream(filename, std::ios::binary);
     if (ifs->fail()) {
         throw std::runtime_error("Could not open file for read: \"" + filename + '"');
     }

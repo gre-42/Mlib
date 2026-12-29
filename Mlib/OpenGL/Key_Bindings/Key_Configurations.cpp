@@ -128,7 +128,7 @@ void KeyConfigurations::load(
     }
     nlohmann::json j;
     {
-        auto f = create_ifstream(fn);
+        auto f = create_ifstream(fn, std::ios::binary);
         if (f->fail()) {
             throw std::runtime_error("Could not open file for read: " + fn);
         }

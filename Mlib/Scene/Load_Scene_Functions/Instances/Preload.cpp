@@ -57,7 +57,7 @@ std::list<std::vector<VariableAndHash<std::string>>> get_names(
     }
     if (files.has_value() && files->contains(attr)) {
         auto filename = files->path(attr);
-        auto fstr = create_ifstream(filename);
+        auto fstr = create_ifstream(filename, std::ios::binary);
         if (fstr->fail()) {
             throw std::runtime_error("Could not open preload-file for read: \"" + filename.string() + '"');
         }

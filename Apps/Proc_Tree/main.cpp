@@ -125,7 +125,7 @@ void basic_use()
     // 4) Use the data
 
     {
-        auto file = create_ofstream("tree.obj");
+        auto file = create_ofstream("tree.obj", std::ios::binary);
         if (file->fail()) {
             throw std::runtime_error("Could not open tree.obj for write");
         }
@@ -166,7 +166,7 @@ void basic_use()
         }
     }
     {
-        auto file = create_ofstream("tree.mtl");
+        auto file = create_ofstream("tree.mtl", std::ios::binary);
         if (file->fail()) {
             throw std::runtime_error("Could not open tree.mtl for write");
         }

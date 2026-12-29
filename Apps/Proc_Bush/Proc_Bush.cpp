@@ -93,7 +93,7 @@ int main(int argc, char **argv)
         safe_stou(args.named_svalue("--nplanes")),
         safe_stou(args.named_svalue("--seed")));
     {
-        auto file = create_ofstream("bush.obj");
+        auto file = create_ofstream("bush.obj", std::ios::binary);
         if (file->fail()) {
             verbose_abort("Could not open bush.obj for write");
         }
@@ -109,7 +109,7 @@ int main(int argc, char **argv)
         }
     }
     {
-        auto file = create_ofstream("bush.mtl");
+        auto file = create_ofstream("bush.mtl", std::ios::binary);
         if (file->fail()) {
             verbose_abort("Could not open bush.mtl for write");
         }

@@ -33,7 +33,7 @@ BvhLoader::BvhLoader(
     if (!all(cfg.rotation_order < size_t(3))) {
         throw std::runtime_error("Rotation order out of bounds");
     }
-    auto file = create_ifstream(filename);
+    auto file = create_ifstream(filename, std::ios::binary);
     if (file->fail()) {
         throw std::runtime_error("Could not open for read: \"" + filename + '"');
     }

@@ -6,7 +6,7 @@ using namespace Mlib;
 
 TrackWriterGpx::TrackWriterGpx(const std::string& filename)
 : filename_{filename},
-  ofstr_{create_ofstream(filename)}
+  ofstr_{create_ofstream(filename, std::ios::binary)}
 {
     if (ofstr_->fail()) {
         throw std::runtime_error("Could not open gpx file for write \"" + filename + '"');

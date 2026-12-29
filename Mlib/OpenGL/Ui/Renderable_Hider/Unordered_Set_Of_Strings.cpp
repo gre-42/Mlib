@@ -26,7 +26,7 @@ void UnorderedSetOfStrings::try_insert(const VariableAndHash<std::string>& name,
 }
 
 void UnorderedSetOfStrings::load_from_file(const Utf8Path& filename) {
-    auto f = create_ifstream(filename);
+    auto f = create_ifstream(filename, std::ios::binary);
     if (f->fail()) {
         lwarn() << "Could not open for loading: \"" << filename.string() << '"';
         return;
@@ -51,7 +51,7 @@ void UnorderedSetOfStrings::load_from_file(const Utf8Path& filename) {
 }
 
 void UnorderedSetOfStrings::save_to_file(const Utf8Path& filename) const {
-    auto f = create_ofstream(filename);
+    auto f = create_ofstream(filename, std::ios::binary);
     if (f->fail()) {
         lwarn() << "Could not open for writing: \"" << filename.string() << '"';
         return;

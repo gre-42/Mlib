@@ -33,7 +33,7 @@ struct Pms {
 
 void test_pid() {
     std::string filename = "TestOut/pid.svg";
-    auto f = create_ofstream(filename);
+    auto f = create_ofstream(filename, std::ios::binary);
     if (f->fail()) {
         throw std::runtime_error("Could not open file \"" + filename + "\" for write");
     }
