@@ -10,6 +10,7 @@
 #include <Mlib/Map/Map.hpp>
 #include <Mlib/Map/Unordered_Map.hpp>
 #include <Mlib/Math/Interp.hpp>
+#include <Mlib/Os/Path/Utf8_Path.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Barrier_Style.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Elements/Building_Relation.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Facade_Texture.hpp>
@@ -24,7 +25,6 @@
 #include <Mlib/Scene_Graph/Resources/Sampler/Triangle_Sampler/Terrain_Style.hpp>
 #include <Mlib/Scene_Graph/Resources/Sampler/Triangle_Sampler/Terrain_Type.hpp>
 #include <Mlib/Scene_Graph/Resources/Sampler/Triangle_Sampler/Triangle_Sampler_Resource_Config.hpp>
-#include <Mlib/Strings/Utf8_Path.hpp>
 #include <chrono>
 #include <cmath>
 #include <cstdint>

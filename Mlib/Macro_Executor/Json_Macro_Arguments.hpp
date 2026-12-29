@@ -2,7 +2,7 @@
 #include <Mlib/Json/Json_View.hpp>
 #include <Mlib/Misc/FPath.hpp>
 #include <Mlib/Misc/FPath_Json.hpp>
-#include <Mlib/Strings/Utf8_Path.hpp>
+#include <Mlib/Os/Path/Utf8_Path.hpp>
 #include <functional>
 #include <iosfwd>
 #include <list>

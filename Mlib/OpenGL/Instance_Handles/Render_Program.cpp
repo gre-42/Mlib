@@ -27,7 +27,7 @@ bool RenderProgram::allocated() const {
 
 void RenderProgram::allocate(const char* vertex_shader_text, const char* fragment_shader_text) {
     if (get_not_preloaded_behavior() == NotPreloadedBehavior::WARN) {
-        lwarn() << "Render program not preloaded";
+        lwarn() << this << " Render program not preloaded";
     }
     if (allocated()) {
         throw std::runtime_error("Multiple calls to RenderProgram::allocate");

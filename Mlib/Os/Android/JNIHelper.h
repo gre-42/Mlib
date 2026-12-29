@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 #pragma once
-#include <Mlib/Os/File_Storage_Types.hpp>
-#include <Mlib/Strings/Utf8_Path.hpp>
+#include <Mlib/Os/Path/File_Storage_Types.hpp>
+#include <Mlib/Os/Path/Utf8_Path.hpp>
 #include <android/log.h>
 #include <android_native_app_glue.h>
 #include <assert.h>

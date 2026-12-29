@@ -5,6 +5,7 @@
 #include <Mlib/Os/Io/Safe_Archiver.hpp>
 #include <cassert>
 #include <cstdint>
+#include <format>
 #include <iosfwd>
 #include <stdexcept>
 #include <string>
@@ -39,10 +40,10 @@ public:
             shape_.clear();
             shape_.reserve(shape.size());
             for (auto s : shape) {
-                static const uint32_t MAX_SIZE = 100'000;
+                static const uint32_t MAX_SIZE = 500'000;
                 static_assert(std::numeric_limits<size_t>::max() / 2 > MAX_SIZE);
                 if (s > MAX_SIZE) {
-                    throw std::runtime_error("Shape dimension too large");
+                    throw std::runtime_error(std::format("Shape dimension too large: {} > {}", s, MAX_SIZE));
                 }
                 shape_.push_back(integral_cast<size_t>(s));
             }

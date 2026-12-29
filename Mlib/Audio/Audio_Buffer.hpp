@@ -1,7 +1,7 @@
 #pragma once
 #include <Mlib/Audio/Audio_Resources.hpp>
 #include <Mlib/Audio/OpenAL_al.h>
-#include <Mlib/Strings/Utf8_Path.hpp>
+#include <Mlib/Os/Path/Utf8_Path.hpp>
 #include <cstdint>
 #include <memory>
 #include <optional>

@@ -7,9 +7,9 @@
 #include <Mlib/Io/Arg_Parser.hpp>
 #include <Mlib/Os/Io/Binary.hpp>
 #include <Mlib/Os/Os.hpp>
+#include <Mlib/Os/Path/Utf8_Path.hpp>
 #include <Mlib/Regex/Regex_Select.hpp>
 #include <Mlib/Strings/U32_Regex.hpp>
-#include <Mlib/Strings/Utf8_Path.hpp>
 
 using namespace Mlib;
 

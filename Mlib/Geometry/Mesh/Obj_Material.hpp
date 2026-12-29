@@ -1,6 +1,6 @@
 #pragma once
 #include <Mlib/Math/Fixed_Math.hpp>
-#include <Mlib/Strings/Utf8_Path.hpp>
+#include <Mlib/Os/Path/Utf8_Path.hpp>
 #include <string>
 
 namespace Mlib {

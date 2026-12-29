@@ -30,13 +30,13 @@
 #include <Mlib/OpenGL/Resource_Managers/Texture_Warn_Flags.hpp>
 #include <Mlib/Os/Env.hpp>
 #include <Mlib/Os/Os.hpp>
+#include <Mlib/Os/Path/Utf8_Path.hpp>
 #include <Mlib/Os/Preload.hpp>
 #include <Mlib/Os/Threads/Malloc_Map.hpp>
 #include <Mlib/Os/Threads/Recursion_Guard.hpp>
 #include <Mlib/Os/Threads/Thread_Local.hpp>
 #include <Mlib/Resource_Context/Rendering_Context.hpp>
 #include <Mlib/Scene_Graph/Render/Render_Deallocator.hpp>
-#include <Mlib/Strings/Utf8_Path.hpp>
 #include <Mlib/Testing/Assert.hpp>
 #include <iostream>
 #include <memory>

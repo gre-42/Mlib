@@ -2,7 +2,7 @@
 #include <Mlib/Hashing/Std_Hash.hpp>
 #include <Mlib/Hashing/Variable_And_Hash.hpp>
 #include <Mlib/Os/Io/Safe_Archiver.hpp>
-#include <Mlib/Strings/Utf8_Path.hpp>
+#include <Mlib/Os/Path/Utf8_Path.hpp>
 #include <compare>
 #include <iosfwd>
 #include <list>
