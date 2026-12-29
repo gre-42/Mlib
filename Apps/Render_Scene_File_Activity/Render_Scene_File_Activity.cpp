@@ -713,7 +713,7 @@ void android_main(android_app* app)
             .motion_interpolation = args.has_named("--motion_interpolation"),
             .fullscreen = args.has_named("--fullscreen"),
             .double_buffer = !args.has_named("--no_double_buffer"),
-            .anisotropic_filtering_level = safe_stou(args.named_svalue("--anisotropic_filtering_level", "0")),
+            .anisotropic_filtering_level = safe_stou(args.named_svalue("--anisotropic_filtering_level", "8")),
             .normalmaps = !args.has_named("--no_normalmaps"),
             .swap_interval = safe_stoi(args.named_svalue("--swap_interval", "1")),
             .fullscreen_refresh_rate = safe_stoi(args.named_svalue("--fullscreen_refresh_rate", "0")),
