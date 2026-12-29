@@ -24,7 +24,7 @@ static FixedArray<ScenePos, 3> parse_geographic_position(
         if (geographic_coordinates == nullptr) {
             throw std::runtime_error("World coordinates not defined");
         }
-        return geographic_coordinates->itransform(
+        return geographic_coordinates->transform(
             FixedArray<double, 3>{
                 safe_stod(match_y[1].str()),
                 safe_stod(match_x[1].str()),
