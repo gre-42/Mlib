@@ -1,4 +1,5 @@
 #pragma once
+#include <Mlib/Misc/Pragma_Clang.hpp>
 #include <cstddef>
 PRAGMA_CLANG_DIAGNOSTIC_PUSH
 PRAGMA_CLANG_DIAGNOSTIC_IGNORED(-Wignored-attributes)

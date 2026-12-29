@@ -39,6 +39,7 @@
 #include <Mlib/Math/Fixed_Test.hpp>
 #include <Mlib/Math/Orderable_Fixed_Array.hpp>
 #include <Mlib/Misc/Floating_Point_Exceptions.hpp>
+#include <Mlib/Misc/Pragma_Clang.hpp>
 #include <Mlib/Stats/Random_Arrays.hpp>
 #include <Mlib/Testing/Assert.hpp>
 PRAGMA_CLANG_DIAGNOSTIC_PUSH
