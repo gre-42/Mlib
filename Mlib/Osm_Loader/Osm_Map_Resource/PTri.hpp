@@ -1,10 +1,7 @@
 #pragma once
+#include <Mlib/Geometry/Mesh/Poly_2_Tri_Wrapper/Shapes.hpp>
 #include <Mlib/Misc/Pragma_Clang.hpp>
 #include <cstddef>
-PRAGMA_CLANG_DIAGNOSTIC_PUSH
-PRAGMA_CLANG_DIAGNOSTIC_IGNORED(-Wignored-attributes)
-#include <poly2tri/poly2tri.h>
-PRAGMA_CLANG_DIAGNOSTIC_POP
 
 namespace Mlib {
 

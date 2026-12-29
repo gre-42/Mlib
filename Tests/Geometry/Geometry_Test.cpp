@@ -14,6 +14,7 @@
 #include <Mlib/Geometry/Mesh/Load/Load_Mesh_Config.hpp>
 #include <Mlib/Geometry/Mesh/Load/Load_Obj.hpp>
 #include <Mlib/Geometry/Mesh/Modifiers/Height_Contours.hpp>
+#include <Mlib/Geometry/Mesh/Poly_2_Tri_Wrapper/Poly_2_Tri.hpp>
 #include <Mlib/Geometry/Mesh/Save_Obj.hpp>
 #include <Mlib/Geometry/Mesh/Triangle_Area.hpp>
 #include <Mlib/Geometry/Mesh/Triangle_Largest_Cosine.hpp>
@@ -42,10 +43,6 @@
 #include <Mlib/Misc/Pragma_Clang.hpp>
 #include <Mlib/Stats/Random_Arrays.hpp>
 #include <Mlib/Testing/Assert.hpp>
-PRAGMA_CLANG_DIAGNOSTIC_PUSH
-PRAGMA_CLANG_DIAGNOSTIC_IGNORED(-Wignored-attributes)
-#include <poly2tri/poly2tri.h>
-PRAGMA_CLANG_DIAGNOSTIC_POP
 
 using namespace Mlib;
 

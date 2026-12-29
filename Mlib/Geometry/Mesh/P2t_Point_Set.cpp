@@ -1,6 +1,6 @@
 #include "P2t_Point_Set.hpp"
+#include <Mlib/Geometry/Mesh/Poly_2_Tri_Wrapper/Shapes.hpp>
 #include <Mlib/Math/Orderable_Fixed_Array.hpp>
-#include <poly2tri/common/shapes.h>
 #include <sstream>
 #include <stdexcept>
 

@@ -16,6 +16,8 @@
 #include <Mlib/Geometry/Mesh/Colored_Vertex_Array_Filter.hpp>
 #include <Mlib/Geometry/Mesh/Modifiers/Position_And_Meshes.hpp>
 #include <Mlib/Geometry/Mesh/Plot.hpp>
+#include <Mlib/Geometry/Mesh/Poly_2_Tri_Wrapper/Edge_Exception.hpp>
+#include <Mlib/Geometry/Mesh/Poly_2_Tri_Wrapper/Point_Exception.hpp>
 #include <Mlib/Geometry/Mesh/Save_Obj.hpp>
 #include <Mlib/Geometry/Mesh/Terrain_Uv.hpp>
 #include <Mlib/Geometry/Mesh/Triangle_Largest_Cosine.hpp>
@@ -136,8 +138,6 @@
 #include <Mlib/Strings/String_View_To_Scene_Pos.hpp>
 #include <fstream>
 #include <mutex>
-#include <poly2tri/edge_exception.hpp>
-#include <poly2tri/point_exception.hpp>
 #include <stb_cpp/stb_array.hpp>
 #include <stb_cpp/stb_image_load.hpp>
 

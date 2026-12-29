@@ -5,6 +5,8 @@
 #include <Mlib/Geometry/Mesh/Cleanup/Close_Neighbor_Detector.hpp>
 #include <Mlib/Geometry/Mesh/Contour.hpp>
 #include <Mlib/Geometry/Mesh/P2t_Point_Set.hpp>
+#include <Mlib/Geometry/Mesh/Poly_2_Tri_Wrapper/Point_Exception.hpp>
+#include <Mlib/Geometry/Mesh/Poly_2_Tri_Wrapper/Poly_2_Tri.hpp>
 #include <Mlib/Geometry/Mesh/Terrain_Uv.hpp>
 #include <Mlib/Geometry/Mesh/Triangle_Largest_Cosine.hpp>
 #include <Mlib/Geometry/Mesh/Triangle_List.hpp>
@@ -22,7 +24,6 @@
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Subdivided_Contour.hpp>
 #include <functional>
 #include <list>
-#include <poly2tri/point_exception.hpp>
 #include <string>
 #include <unordered_set>
 

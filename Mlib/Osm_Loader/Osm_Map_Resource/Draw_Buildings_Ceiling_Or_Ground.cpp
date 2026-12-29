@@ -3,6 +3,7 @@
 #include <Mlib/Geometry/Material.hpp>
 #include <Mlib/Geometry/Material_Configuration/Base_Materials.hpp>
 #include <Mlib/Geometry/Mesh/Compute_Area.hpp>
+#include <Mlib/Geometry/Mesh/Poly_2_Tri_Wrapper/Point_Exception.hpp>
 #include <Mlib/Geometry/Mesh/Triangle_List.hpp>
 #include <Mlib/Geometry/Physics_Material.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Bounding_Info.hpp>
@@ -20,7 +21,6 @@
 #include <Mlib/Scene_Config/Bvh_Config.hpp>
 #include <Mlib/Scene_Graph/Resources/Sampler/Triangle_Sampler/Terrain_Type.hpp>
 #include <iostream>
-#include <poly2tri/point_exception.hpp>
 #include <stdexcept>
 #include <vector>
 
