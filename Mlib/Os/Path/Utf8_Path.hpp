@@ -7,14 +7,13 @@
 namespace Mlib {
 
 class Utf8Path {
-    static const struct ConstructPathType {} construct_path;
-    friend std::ostream& operator << (std::ostream& ostr, const Utf8Path& p);
-    friend bool operator == (const Utf8Path& a, const Utf8Path& b);
-    friend bool operator != (const Utf8Path& a, const Utf8Path& b);
     struct ConstructPathType {
         explicit ConstructPathType() = default; // Prevent accidential "{}" construction
     };
     inline static constexpr ConstructPathType construct_path{};
+    friend std::ostream& operator << (std::ostream& ostr, const Utf8Path& p);
+    friend bool operator == (const Utf8Path& a, const Utf8Path& b);
+    friend bool operator != (const Utf8Path& a, const Utf8Path& b);
 public:
     Utf8Path() = default;
     Utf8Path(const Utf8Path&) = default;
