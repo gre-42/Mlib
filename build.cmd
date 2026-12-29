@@ -11,5 +11,4 @@ cmake ^
 cmake ^
     --build %BUILD_DIR% ^
     --config %CMAKE_BUILD_TYPE% ^
-    --verbose ^
-    --trace-expand || exit /b
+    --verbose || exit /b
