@@ -6,7 +6,6 @@
 #include <fstream>
 #include <iostream>
 #include <stdexcept>
-#include <string_view>
 
 using namespace Mlib;
 
@@ -16,7 +15,7 @@ MacroRecorder::~MacroRecorder() = default;
 
 void MacroRecorder::operator()(const MacroLineExecutor& macro_line_executor)
 {
-    if (macro_line_executor.script_filename_.filename().u8string().ends_with(u8".scn.json")) {
+    if (macro_line_executor.script_filename_.ends_with(".scn.json")) {
         std::scoped_lock lock{ include_mutex_ };
         auto preferred = macro_line_executor.script_filename_;
         if (any(macro_line_executor.verbosity_)) {
