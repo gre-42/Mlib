@@ -81,6 +81,9 @@ Utf8Path& Utf8Path::replace_extension(const Utf8Path& replacement) {
 
 Utf8Path& Utf8Path::make_preferred() {
     path_.make_preferred();
+#if !defined(WITHOUT_ICU) || defined(_WIN32)
+    u8path_.clear();
+#endif
     return *this;
 }
 
