@@ -228,8 +228,9 @@ struct OsmResourceConfig {
     float parking_cars_inwards_distance = 5.f * meters;
     float much_grass_distance = 5.f * meters;
     float raceway_beacon_distance = INFINITY;
-    float min_dist_to_road = 0.5f;
-    float min_dist_to_terrain_region = 10.f;
+    float min_dist_to_road = 0.5f * meters;
+    float min_dist_to_parking_car = 5.f * meters;
+    float min_dist_to_terrain_region = 10.f * meters;
     bool with_terrain = true;
     bool with_buildings = true;
     bool only_raceways_and_walls = false;

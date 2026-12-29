@@ -9,7 +9,7 @@ struct Node;
 enum class WayNotFoundBehavior;
 
 class WayBvh {
-    typedef FixedArray<CompressedScenePos, 2, 2> Line2d;
+    using Line2d = FixedArray<CompressedScenePos, 2, 2>;
 public:
     WayBvh();
     explicit WayBvh(const std::list<Line2d>& way_segments);

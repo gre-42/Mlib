@@ -1470,6 +1470,7 @@ OsmMapResource::OsmMapResource(
             // steiner_points,
             rnc,
             NAN,    // min_dist_to_road
+            config.min_dist_to_parking_car,
             all_holes_bvh,
             *ground_bvh,
             nodes,

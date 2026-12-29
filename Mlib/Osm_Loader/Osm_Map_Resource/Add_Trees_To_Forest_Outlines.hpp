@@ -29,6 +29,7 @@ void add_cars_to_parking_aisles(
     // std::list<SteinerPointInfo>& steiner_points,
     ResourceNameCycle& rnc,
     double min_dist_to_road,
+    double min_dist_to_parking_car,
     const StreetBvh2d& street_bvh,
     const GroundBvh& ground_bvh,
     const std::map<std::string, Node>& nodes,
