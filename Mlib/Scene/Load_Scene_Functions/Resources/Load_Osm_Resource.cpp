@@ -23,14 +23,47 @@
 #include <Mlib/Scene_Graph/Resources/Sampler/Triangle_Sampler/Terrain_Type.hpp>
 #include <Mlib/Scene_Graph/Resources/Scene_Node_Resources.hpp>
 #include <Mlib/Strings/Trim.hpp>
+#include <compare>
 #include <concepts>
 #include <filesystem>
 #include <stdexcept>
 
 using namespace Mlib;
 
-static uint32_t CACHE_FILE_VERSION = 95;
+static uint32_t NEW_APP_VERSION = 95;
 static const auto LOCATION_TYPES = FileStorageLocationTypes::LOCAL | FileStorageLocationTypes::REMOTE;
+
+namespace AppAndLevelVersionArgs {
+BEGIN_ARGUMENT_LIST;
+DECLARE_ARGUMENT(app);
+DECLARE_ARGUMENT(level);
+}
+
+struct AppAndLevelVersion {
+    uint32_t app;
+    uint32_t level;
+    std::strong_ordering operator <=> (const AppAndLevelVersion&) const = default;
+};
+
+void from_json(const nlohmann::json& j, AppAndLevelVersion& new_version) {
+    JsonView jv{j};
+    jv.validate(AppAndLevelVersionArgs::options);
+    new_version.app = jv.at<uint32_t>(AppAndLevelVersionArgs::app);
+    new_version.level = jv.at<uint32_t>(AppAndLevelVersionArgs::level);
+}
+
+void to_json(nlohmann::json& j, const AppAndLevelVersion& version) {
+    j[AppAndLevelVersionArgs::app] = version.app;
+    j[AppAndLevelVersionArgs::level] = version.level;
+}
+
+template <>
+struct std::formatter<AppAndLevelVersion> : std::formatter<std::string> {
+    auto format(const AppAndLevelVersion& v, std::format_context& ctx) const {
+        return std::formatter<std::string>::format(
+            std::format("{}.{}", v.app, v.level), ctx);
+    }
+};
 
 namespace KnownArgs {
 BEGIN_ARGUMENT_LIST;
@@ -274,6 +307,7 @@ DECLARE_ARGUMENT(fog_ambient);
 DECLARE_ARGUMENT(use_terrain_holes);
 DECLARE_ARGUMENT(object_cluster_width);
 DECLARE_ARGUMENT(max_imposter_texture_size);
+DECLARE_ARGUMENT(level_version);
 }
 
 namespace ST {
@@ -334,6 +368,10 @@ static void load_osm_resource(const LoadSceneJsonUserFunctionArgs& args) {
     OsmResourceConfig config;
     auto& tconfig = config.triangle_sampler_resource_config;
     std::string cache_filename;
+    AppAndLevelVersion new_version{
+        .app = NEW_APP_VERSION,
+        .level = 0
+    };
     std::vector<double> layer_heights_layer;
     std::vector<double> layer_heights_height;
     {
@@ -1121,6 +1159,9 @@ static void load_osm_resource(const LoadSceneJsonUserFunctionArgs& args) {
         if (args.arguments.contains_non_null(KnownArgs::generate_inserts)) {
             osm_generate_inserts(config, args.arguments.at<std::vector<OsmGenerateInserts>>(KnownArgs::generate_inserts));
         }
+        if (args.arguments.contains_non_null(KnownArgs::level_version)) {
+            new_version.level = args.arguments.at<uint32_t>(KnownArgs::level_version);
+        }
     }
     if (resource_name->empty()) {
         throw std::runtime_error("Osm resource name not set");
@@ -1136,24 +1177,29 @@ static void load_osm_resource(const LoadSceneJsonUserFunctionArgs& args) {
     }
     std::shared_ptr<OsmMapResource> osm_map_resource;
     bool enable_cache = getenv_default_bool("ENABLE_OSM_MAP_CACHE", true);
-    std::string cache_version_filename = cache_filename + ".version.json";
-    uint32_t old_cache_file_version = 0;
+    std::string cache_version_filename = cache_filename + ".new_version.json";
+    AppAndLevelVersion old_cache_file_version {
+        .app = 0,
+        .level = 0
+    };
     static std::mutex cache_file_mutex;
     {
         std::scoped_lock lock{cache_file_mutex};
         if (path_exists(cache_version_filename, LOCATION_TYPES)) {
             auto ifstr = create_ifstream(cache_version_filename, std::ios::binary, LOCATION_TYPES);
             if (ifstr->fail()) {
-                throw std::runtime_error("Could not open cache version file \"" + cache_version_filename + "\" for reading");
+                throw std::runtime_error("Could not open cache new_version file \"" + cache_version_filename + "\" for reading");
             }
-            *ifstr >> old_cache_file_version;
+            nlohmann::json j;
+            *ifstr >> j;
             if (ifstr->fail() && !ifstr->eof()) {
-                throw std::runtime_error("Could not read from cache version file \"" + cache_version_filename + '"');
+                throw std::runtime_error("Could not read from cache new_version file \"" + cache_version_filename + '"');
             }
+            old_cache_file_version = j.get<AppAndLevelVersion>();
         }
     }
     if (enable_cache) {
-        linfo() << "OSM resource, old/new cache file version: " << old_cache_file_version << '/' << CACHE_FILE_VERSION;
+        linfo() << std::format("OSM resource, old/new cache file new_version: {}/{}", old_cache_file_version, new_version);
     } else {
         linfo() << "OSM cache disabled";
     }
@@ -1163,7 +1209,7 @@ static void load_osm_resource(const LoadSceneJsonUserFunctionArgs& args) {
     } else {
         linfo() << "OSM cache file does not exist";
     }
-    if (enable_cache && (old_cache_file_version == CACHE_FILE_VERSION) && cache_file_exists) {
+    if (enable_cache && (old_cache_file_version == new_version) && cache_file_exists) {
         linfo() << "Reusing cached OSM map";
         try {
             osm_map_resource = std::make_shared<OsmMapResource>(
@@ -1189,19 +1235,19 @@ static void load_osm_resource(const LoadSceneJsonUserFunctionArgs& args) {
             LOCATION_TYPES);
         if (enable_cache) {
             osm_map_resource->save_to_file(cache_filename, LOCATION_TYPES);
-            if (old_cache_file_version != CACHE_FILE_VERSION) {
+            if (old_cache_file_version != new_version) {
                 std::scoped_lock lock{cache_file_mutex};
                 auto ofstr = create_ofstream(
                     cache_version_filename,
                     std::ios::out,
                     LOCATION_TYPES);
                 if (ofstr->fail()) {
-                    throw std::runtime_error("Could not open cache version file \"" + cache_version_filename + "\" for writing");
+                    throw std::runtime_error("Could not open cache new_version file \"" + cache_version_filename + "\" for writing");
                 }
-                *ofstr << CACHE_FILE_VERSION;
+                *ofstr << nlohmann::json(new_version);
                 ofstr->flush();
                 if (ofstr->fail()) {
-                    throw std::runtime_error("Could not write to cache version file \"" + cache_version_filename + '"');
+                    throw std::runtime_error("Could not write to cache new_version file \"" + cache_version_filename + '"');
                 }
             }
         }
