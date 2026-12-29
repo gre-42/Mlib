@@ -13,6 +13,6 @@
 
 namespace Mlib {
 
-MLIB_SCENE_GRAPH_API Deallocators render_deallocator;
+MLIB_SCENE_GRAPH_API extern Deallocators render_deallocator;
 
 }
