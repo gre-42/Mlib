@@ -1,8 +1,18 @@
 #pragma once
 #include <Mlib/Memory/Deallocators.hpp>
 
+#ifdef _MSC_VER
+#ifdef MlibSceneGraph_EXPORTS
+#define MLIB_SCENE_GRAPH_API __declspec(dllexport)
+#else
+#define MLIB_SCENE_GRAPH_API __declspec(dllimport)
+#endif
+#else
+#define MLIB_SCENE_GRAPH_API
+#endif
+
 namespace Mlib {
 
-extern Deallocators render_deallocator;
+MLIB_SCENE_GRAPH_API Deallocators render_deallocator;
 
 }
