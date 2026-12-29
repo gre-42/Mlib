@@ -1,10 +1,9 @@
 cd /D "%~dp0" || exit /b
 
 set "BUILD_PREFIX=G"
-set "CMAKE_OPTIONS=^
-    -DBUILD_TRIANGLE=OFF ^
-    -DBUILD_SHARED_LIBS=ON ^
-    -DCMAKE_TOOLCHAIN_FILE="%VCPKG_ROOT%/scripts/buildsystems/vcpkg.cmake" ^
-    -DVCPKG_TARGET_TRIPLET=x64-windows"
+set "CMAKE_OPTIONS=-DBUILD_TRIANGLE=OFF"
+set "CMAKE_OPTIONS=%CMAKE_OPTIONS% -DBUILD_SHARED_LIBS=ON"
+set "CMAKE_OPTIONS=%CMAKE_OPTIONS% -DCMAKE_TOOLCHAIN_FILE="%VCPKG_ROOT%/scripts/buildsystems/vcpkg.cmake""
+set "CMAKE_OPTIONS=%CMAKE_OPTIONS% -DVCPKG_TARGET_TRIPLET=x64-windows"
 
 call build.cmd || exit /b
