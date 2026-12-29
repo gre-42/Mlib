@@ -1,5 +1,6 @@
 #pragma once
 #include <Mlib/Json/Misc.hpp>
+#include <Mlib/Os/Path/Utf8_Path.hpp>
 #include <map>
 #include <mutex>
 #include <string>
@@ -22,7 +23,7 @@ public:
     void operator () (const MacroLineExecutor& macro_line_executor);
 private:
     std::map<std::string, JsonMacro> json_macros_;
-    std::set<std::string> included_files_;
+    std::set<Utf8Path> included_files_;
     std::recursive_mutex include_mutex_;
 };
 

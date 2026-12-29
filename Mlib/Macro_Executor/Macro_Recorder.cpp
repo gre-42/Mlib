@@ -18,24 +18,30 @@ void MacroRecorder::operator()(const MacroLineExecutor& macro_line_executor)
     if (macro_line_executor.script_filename_.string().ends_with(".scn.json")) {
         std::scoped_lock lock{ include_mutex_ };
         auto preferred = macro_line_executor.script_filename_;
+        if (any(macro_line_executor.verbosity_)) {
+            linfo() << std::format("Checking if \"{}\" was already included", preferred.string());
+        }
         if (!included_files_.insert(std::move(preferred.make_preferred())).second) {
+            if (any(macro_line_executor.verbosity_)) {
+                linfo() << std::format("Skipping \"{}\", it was already included", preferred.string());
+            }
             return;
         }
         auto ifs = create_ifstream(macro_line_executor.script_filename_);
         if (ifs->fail()) {
-            throw std::runtime_error("Could not open script file for read: \"" + macro_line_executor.script_filename_.string() + '"');
+            throw std::runtime_error(std::format("Could not open script file for read: \"{}\"", macro_line_executor.script_filename_.string()));
         }
         if (any(macro_line_executor.verbosity_)) {
-            linfo() << "Processing JSON scene file \"" << macro_line_executor.script_filename_ << '"';
+            linfo() << std::format("Processing JSON scene file \"{}\"", macro_line_executor.script_filename_.string());
         }
         nlohmann::json j;
         try {
             *ifs >> j;
         } catch (const nlohmann::json::exception& e) {
-            throw std::runtime_error("Error loading file \"" + macro_line_executor.script_filename_.string() + "\": " + e.what());
+            throw std::runtime_error(std::format("Error loading file \"{}\": {}", macro_line_executor.script_filename_.string(), e.what()));
         }
         if (!ifs->eof() && ifs->fail()) {
-            throw std::runtime_error("Error reading from file: \"" + macro_line_executor.script_filename_.string() + '"');
+            throw std::runtime_error(std::format("Error reading from file: \"{}\"", macro_line_executor.script_filename_.string()));
         }
         macro_line_executor(j, nullptr);
     } else if (macro_line_executor.script_filename_.extension() == ".json") {
@@ -45,6 +51,6 @@ void MacroRecorder::operator()(const MacroLineExecutor& macro_line_executor)
         }
         macro_line_executor(rp.rp.on_execute, nullptr);
     } else {
-        throw std::runtime_error("Unknown script file extension: \"" + macro_line_executor.script_filename_.string() + '"');
+        throw std::runtime_error(std::format("Unknown script file extension: \"{}\"", macro_line_executor.script_filename_.string()));
     }
 }
