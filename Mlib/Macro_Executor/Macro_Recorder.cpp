@@ -15,7 +15,7 @@ MacroRecorder::~MacroRecorder() = default;
 
 void MacroRecorder::operator()(const MacroLineExecutor& macro_line_executor)
 {
-    if (macro_line_executor.script_filename_.string().ends_with(".scn.json")) {
+    if (macro_line_executor.script_filename_.generic_string().ends_with(".scn.json")) {
         std::scoped_lock lock{ include_mutex_ };
         auto preferred = macro_line_executor.script_filename_;
         if (any(macro_line_executor.verbosity_)) {
