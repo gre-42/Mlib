@@ -1,7 +1,7 @@
 #include "Set_Fps.hpp"
 #include <Mlib/Os/Os.hpp>
+#include <Mlib/Os/Time/Sleep.hpp>
 #include <Mlib/Time/Fps/ISleeper.hpp>
-#include <Mlib/Time/Sleep.hpp>
 #include <stdexcept>
 #include <thread>
 

@@ -15,7 +15,7 @@ void Mlib::usleep(uint64_t usec)
     };
 
     HANDLE timer = CreateWaitableTimer(NULL, TRUE, NULL);
-    if (time == NULL) {
+    if (timer == NULL) {
         verbose_abort("CreateWaitableTimer failed");
     }
     if (!SetWaitableTimer(timer, &ft, 0, NULL, NULL, 0)) {
