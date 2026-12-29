@@ -45,11 +45,11 @@ struct AppAndLevelVersion {
     std::strong_ordering operator <=> (const AppAndLevelVersion&) const = default;
 };
 
-void from_json(const nlohmann::json& j, AppAndLevelVersion& new_version) {
+void from_json(const nlohmann::json& j, AppAndLevelVersion& version) {
     JsonView jv{j};
     jv.validate(AppAndLevelVersionArgs::options);
-    new_version.app = jv.at<uint32_t>(AppAndLevelVersionArgs::app);
-    new_version.level = jv.at<uint32_t>(AppAndLevelVersionArgs::level);
+    version.app = jv.at<uint32_t>(AppAndLevelVersionArgs::app);
+    version.level = jv.at<uint32_t>(AppAndLevelVersionArgs::level);
 }
 
 void to_json(nlohmann::json& j, const AppAndLevelVersion& version) {
@@ -1177,7 +1177,7 @@ static void load_osm_resource(const LoadSceneJsonUserFunctionArgs& args) {
     }
     std::shared_ptr<OsmMapResource> osm_map_resource;
     bool enable_cache = getenv_default_bool("ENABLE_OSM_MAP_CACHE", true);
-    std::string cache_version_filename = cache_filename + ".new_version.json";
+    std::string cache_version_filename = cache_filename + ".version.json";
     AppAndLevelVersion old_cache_file_version {
         .app = 0,
         .level = 0
@@ -1188,18 +1188,18 @@ static void load_osm_resource(const LoadSceneJsonUserFunctionArgs& args) {
         if (path_exists(cache_version_filename, LOCATION_TYPES)) {
             auto ifstr = create_ifstream(cache_version_filename, std::ios::binary, LOCATION_TYPES);
             if (ifstr->fail()) {
-                throw std::runtime_error("Could not open cache new_version file \"" + cache_version_filename + "\" for reading");
+                throw std::runtime_error("Could not open cache version file \"" + cache_version_filename + "\" for reading");
             }
             nlohmann::json j;
             *ifstr >> j;
             if (ifstr->fail() && !ifstr->eof()) {
-                throw std::runtime_error("Could not read from cache new_version file \"" + cache_version_filename + '"');
+                throw std::runtime_error("Could not read from cache version file \"" + cache_version_filename + '"');
             }
             old_cache_file_version = j.get<AppAndLevelVersion>();
         }
     }
     if (enable_cache) {
-        linfo() << std::format("OSM resource, old/new cache file new_version: {}/{}", old_cache_file_version, new_version);
+        linfo() << std::format("OSM resource, old/new cache file version: {}/{}", old_cache_file_version, new_version);
     } else {
         linfo() << "OSM cache disabled";
     }
@@ -1242,12 +1242,12 @@ static void load_osm_resource(const LoadSceneJsonUserFunctionArgs& args) {
                     std::ios::out,
                     LOCATION_TYPES);
                 if (ofstr->fail()) {
-                    throw std::runtime_error("Could not open cache new_version file \"" + cache_version_filename + "\" for writing");
+                    throw std::runtime_error("Could not open cache version file \"" + cache_version_filename + "\" for writing");
                 }
                 *ofstr << nlohmann::json(new_version);
                 ofstr->flush();
                 if (ofstr->fail()) {
-                    throw std::runtime_error("Could not write to cache new_version file \"" + cache_version_filename + '"');
+                    throw std::runtime_error("Could not write to cache version file \"" + cache_version_filename + '"');
                 }
             }
         }

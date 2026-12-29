@@ -39,12 +39,12 @@ IHttpResponseGenerator::ResponseVariant StaticHttpResponseGenerator::reply(
     
     body.open(request.public_path.string().c_str(), beast::file_mode::scan, ec);
     if (ec.failed()) {
-        lerr() << "Could not open file for read: \"" << request.public_path.string() << '"';
+        lwarn() << "Could not open file for read: \"" << request.public_path.string() << '"';
         return http::status::not_found;
     }
     
     if (body.size() == 0) {
-        lerr() << "File is empty: \"" << request.public_path.string() << '"';
+        lwarn() << "File is empty: \"" << request.public_path.string() << '"';
         return http::status::internal_server_error;
     }
     
