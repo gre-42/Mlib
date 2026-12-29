@@ -1,5 +1,26 @@
 cmake_minimum_required(VERSION 3.22.1)
 
+function(_vcpkg_watch_hook var access value current_list_file stack)
+    if(access STREQUAL "MODIFIED_ACCESS")
+        get_property(_vcpkg_load_count GLOBAL PROPERTY VCPKG_LOAD_COUNT)
+        if(NOT _vcpkg_load_count)
+            set(_vcpkg_load_count 0)
+        endif()
+        math(EXPR _vcpkg_load_count "${_vcpkg_load_count} + 1")
+        set_property(GLOBAL PROPERTY VCPKG_LOAD_COUNT "${_vcpkg_load_count}")
+
+        if(_vcpkg_load_count GREATER 1)
+            message(FATAL_ERROR
+                "Detected double loading of VCPKG\n"
+                "File: ${current_list_file}\n"
+                "CMake-Callstack:\n${stack}"
+            )
+        endif()
+    endif()
+endfunction()
+
+variable_watch(VCPKG_TOOLCHAIN _vcpkg_watch_hook)
+
 #############################################################
 # Add subdirectory dependencies. These shall be unaffected  #
 # of "add_compile_options" and are therefore defined first. #
