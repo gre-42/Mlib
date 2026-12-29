@@ -1,6 +1,9 @@
 #pragma once
 #include <cstddef>
+PRAGMA_CLANG_DIAGNOSTIC_PUSH
+PRAGMA_CLANG_DIAGNOSTIC_IGNORED(-Wignored-attributes)
 #include <poly2tri/poly2tri.h>
+PRAGMA_CLANG_DIAGNOSTIC_POP
 
 namespace Mlib {
 

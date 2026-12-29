@@ -1,6 +1,9 @@
 #include "Compute_Area.hpp"
 #include <Mlib/Math/Math.hpp>
+PRAGMA_CLANG_DIAGNOSTIC_PUSH
+PRAGMA_CLANG_DIAGNOSTIC_IGNORED(-Wignored-attributes)
 #include <poly2tri/poly2tri.h>
+PRAGMA_CLANG_DIAGNOSTIC_POP
 
 using namespace Mlib;
 
