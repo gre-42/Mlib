@@ -23,7 +23,7 @@ $files = "openal-soft\build\Release\OpenAL32.dll",
          "VSRecastBuild\Detour\$CMAKE_BUILD_TYPE\Detour.dll",
          "VSRecastBuild\DebugUtils\$CMAKE_BUILD_TYPE\DebugUtils.dll",
          "VSRecastBuild\Recast\$CMAKE_BUILD_TYPE\Recast.dll",
-         "VSZlibBuild\Release\zlib.dll",
+         "VSZlibBuild\Release\libz.dll",
          "glfw_vc2022\lib\glfw3.dll"
 
 $files += (Get-ChildItem -Path "$openssl_path\libssl-*-x64.dll").FullName

@@ -1,7 +1,9 @@
 cd /D "%~dp0" || exit /b
 
 IF "%CMAKE_BUILD_TYPE%"=="" set CMAKE_BUILD_TYPE=Release
+set "CMAKE_OPTIONS=%CMAKE_OPTIONS% -DBUILD_SHARED_LIBS=ON"
 set BUILD_DIR=VSZlibBuild
+
 mkdir %BUILD_DIR%
 cmake ^
     -S zlib ^

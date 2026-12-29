@@ -1,4 +1,5 @@
 #pragma once
+#include <Mlib/Memory/Integral_Cast.hpp>
 #include <Mlib/Misc/Object.hpp>
 #include <cstdint>
 #include <memory>
@@ -29,7 +30,7 @@ public:
         return res_t;
     }
     uint32_t add(std::shared_ptr<Object> obj) {
-        auto res = objects_.try_emplace(objects_.size(), std::move(obj));
+        auto res = objects_.try_emplace(integral_cast<uint32_t>(objects_.size()), std::move(obj));
         if (!res.second) {
             throw std::runtime_error("Could not insert object");
         }
