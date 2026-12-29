@@ -45,8 +45,26 @@ static const struct Explicit {} explicit_;
 template <std::integral TInt, std::intmax_t r_shift>
 class FixedPointNumber {
 private:
-    constexpr static const std::intmax_t numerator = (r_shift < 0) ? (std::intmax_t(1) << -r_shift) : 1;
-    constexpr static const std::intmax_t denominator = (r_shift > 0) ? (std::intmax_t(1) << r_shift) : 1;
+    // Selects intmax_t, if TInt is signed, uintmax_t otherwise
+    using scale_type = std::conditional_t<std::is_signed_v<TInt>, std::intmax_t, std::uintmax_t>;
+    // digits is 63 for intmax_t and 64 for uintmax_t
+    static constexpr std::intmax_t max_shift = std::numeric_limits<scale_type>::digits;
+    static_assert(r_shift > -max_shift && r_shift < max_shift, "r_shift out of range for scale_type");
+
+    static constexpr scale_type numerator = []() constexpr {
+        if constexpr (r_shift < 0) {
+            return scale_type(1) << -r_shift;
+        } else {
+            return scale_type(1);
+        }
+    }();
+    static constexpr scale_type denominator = []() constexpr {
+        if constexpr (r_shift > 0) {
+            return scale_type(1) << r_shift;
+        } else {
+            return scale_type(1);
+        }
+    }();
     constexpr FixedPointNumber(TInt count, Explicit)
         : count{ count }
     {}
