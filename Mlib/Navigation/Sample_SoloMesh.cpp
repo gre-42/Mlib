@@ -85,6 +85,9 @@ Sample_SoloMesh::Sample_SoloMesh(
 {
     resetCommonSettings();
     m_navQuery = dtAllocNavMeshQuery();
+    if (m_navQuery == nullptr) {
+        throw std::runtime_error("Could not allocate navmesh query");
+    }
     m_filter.setIncludeFlags(SAMPLE_POLYFLAGS_ALL ^ SAMPLE_POLYFLAGS_DISABLED);
     m_filter.setExcludeFlags(0);
 }
@@ -686,7 +689,7 @@ std::list<FixedArray<float, 3>> Sample_SoloMesh::shortest_path(
     const LocalizedNavmeshNode& end,
     float step_size) const
 {
-    if (!m_navMesh)
+    if (m_navMesh == nullptr)
         return {};
 
     int raw_npolys;
@@ -826,11 +829,9 @@ std::optional<LocalizedNavmeshNode> Sample_SoloMesh::closest_point_on_navmesh(co
         m_polyPickExtent.flat_begin(),
         &m_filter,
         &result.polyRef,
-        nullptr)))
+        result.position.flat_begin())) || (result.polyRef == 0))
     {
-        return std::nullopt;
-    }
-    if (!dtStatusSucceed(m_navQuery->closestPointOnPoly(result.polyRef, point.flat_begin(), result.position.flat_begin(), nullptr))) {
+        lwarn() << "Could not find closest point on navmesh for " << point;
         return std::nullopt;
     }
     return result;
