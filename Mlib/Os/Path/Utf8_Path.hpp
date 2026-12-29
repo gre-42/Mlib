@@ -35,6 +35,7 @@ public:
     Utf8Path operator + (char8_t c) const;
     Utf8Path operator / (const Utf8Path& rhs) const;
     // Modifiers
+    Utf8Path& make_preferred();
     Utf8Path& replace_extension(const Utf8Path& replacement);
     // Generation
     Utf8Path lexically_relative( const Utf8Path& base ) const;

@@ -17,11 +17,9 @@ void MacroRecorder::operator()(const MacroLineExecutor& macro_line_executor)
 {
     if (macro_line_executor.script_filename_.string().ends_with(".scn.json")) {
         std::scoped_lock lock{ include_mutex_ };
-        if (included_files_.contains(macro_line_executor.script_filename_)) {
+        auto preferred = macro_line_executor.script_filename_;
+        if (!included_files_.insert(preferred.make_preferred()).second) {
             return;
-        }
-        if (!included_files_.insert(macro_line_executor.script_filename_).second) {
-            verbose_abort("Internal error, could not insert included file");
         }
         auto ifs = create_ifstream(macro_line_executor.script_filename_);
         if (ifs->fail()) {

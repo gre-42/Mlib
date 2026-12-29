@@ -79,6 +79,11 @@ Utf8Path& Utf8Path::replace_extension(const Utf8Path& replacement) {
     return *this;
 }
 
+Utf8Path& Utf8Path::make_preferred() {
+    path_.make_preferred();
+    return *this;
+}
+
 // Generation
 Utf8Path Utf8Path::lexically_relative( const Utf8Path& base ) const {
     return from_path(path_.lexically_relative(base));
