@@ -628,11 +628,7 @@ void android_main(android_app* app)
             lout() << help;
             return 0;
         }
-        if (args.has_named_value("--resources")) {
-            for (const auto& dir : split_semicolon_separated_pathes(args.named_value("--resources"))) {
-                append_mount_point({FileStorageLocationType::RESOURCES, dir});
-            }
-        }
+        args.assert_num_unnamed(1);
         #ifdef __EMSCRIPTEN__
         auto remote_secret = args.try_named_value("--remote_secret");
         if ((remote_secret != nullptr) && (remote_secret->size() < 8)) {
@@ -645,8 +641,14 @@ void android_main(android_app* app)
             }
             set_fetch_url(url);
         }
+        append_mount_point({FileStorageLocationType::CACHE, {"/cache"}});
+        append_mount_point({FileStorageLocationType::EXTERNAL, {"/ext"}});
         #endif
-        args.assert_num_unnamed(1);
+        if (args.has_named_value("--resources")) {
+            for (const auto& dir : split_semicolon_separated_pathes(args.named_value("--resources"))) {
+                append_mount_point({FileStorageLocationType::RESOURCES, dir});
+            }
+        }
         auto initial_main_scene_filename = Utf8Path{args.unnamed_value(0)};
         auto main_scene_filename = initial_main_scene_filename;
         {

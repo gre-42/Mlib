@@ -347,44 +347,6 @@ Utf8Path resolve_path(const Utf8Path& base, const Utf8Path& filename) {
     return base / filename;
 }
 
-// Zero-copy MemoryIStream with seekg / tellg support
-struct VectorStreamBuf : std::streambuf {
-    explicit VectorStreamBuf(const std::vector<std::byte>& vec) {
-        char* begin = reinterpret_cast<char*>(const_cast<std::byte*>(vec.data()));
-        this->setg(begin, begin, begin + vec.size());
-    }
-
-protected:
-    pos_type seekoff(off_type off, std::ios_base::seekdir dir, std::ios_base::openmode which) override {
-        if (!(which & std::ios_base::in)) return pos_type(off_type(-1));
-
-        char* target = nullptr;
-        if (dir == std::ios_base::beg)      target = eback() + off;
-        else if (dir == std::ios_base::cur) target = gptr() + off;
-        else if (dir == std::ios_base::end) target = egptr() + off;
-
-        if (!target || target < eback() || target > egptr()) {
-            return pos_type(off_type(-1));
-        }
-
-        setg(eback(), target, egptr());
-        return pos_type(gptr() - eback());
-    }
-
-    pos_type seekpos(pos_type sp, std::ios_base::openmode which) override {
-        return seekoff(off_type(sp), std::ios_base::beg, which);
-    }
-};
-
-class MemoryIStream : public std::istream {
-public:
-    explicit MemoryIStream(std::vector<std::byte>&& data)
-        : std::istream(&buf_), data_(std::move(data)), buf_(data_) {}
-private:
-    std::vector<std::byte> data_;
-    VectorStreamBuf buf_;
-};
-
 enum class WhatToFetch {
     ALL,
     HEAD
@@ -535,18 +497,20 @@ std::unique_ptr<std::istream> Mlib::create_ifstream(
         lwarn() << "Opening file \"" << filename.string() << '"';
         break;
     }
+    if (any(source_types & FileStorageLocationTypes::REMOTE)) {
+        std::vector<std::byte> data;
+        if (fetch_path_from_remote(filename, data, WhatToFetch::ALL)) {
+            cache_if_requested(filename, data, source_types);
+            auto result = std::make_unique<std::ostringstream>();
+            write_iterable(*result, data, "fetched data");
+            return result;
+        }
+    }
     for (const auto& [type, base] : get_mount_points(source_types)) {
         Utf8Path full_path = resolve_path(base, filename);
         auto stream = std::make_unique<std::ifstream>(full_path, mode);
         if (stream->is_open()) {
             return stream;
-        }
-    }
-    if (any(source_types & FileStorageLocationTypes::REMOTE)) {
-        std::vector<std::byte> data;
-        if (fetch_path_from_remote(filename, data, WhatToFetch::ALL)) {
-            cache_if_requested(filename, data, source_types);
-            return std::make_unique<MemoryIStream>(std::move(data));
         }
     }
     {

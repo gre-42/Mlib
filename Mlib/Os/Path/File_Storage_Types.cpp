@@ -9,14 +9,7 @@ static std::optional<Url> fetch_url_;
 
 static OrderedUnorderedMap<FileStorageLocationType, std::list<Utf8Path>>& get_mount_points_internal() {
     static OrderedUnorderedMap<FileStorageLocationType, std::list<Utf8Path>> result{{
-        #ifdef __ANDROID__
-        // Do nothing
-        #elifdef __EMSCRIPTEN__
-        {FileStorageLocationType::CACHE, {"/cache"}},
-        {FileStorageLocationType::EXTERNAL, {"/ext"}},
-        #else
         // Empty list (use "append_mount_point(...)")
-        #endif
     }};
     return result;
 }
