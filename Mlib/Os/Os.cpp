@@ -460,11 +460,11 @@ bool fetch_path_from_remote(const Utf8Path& path, std::vector<std::byte>& out_da
 
 #else
 
-bool fetch_path_from_remote(const Utf8Path& url, std::vector<std::byte>& out_data, WhatToFetch what_to_fetch = WhatToFetch::ALL) {
+bool fetch_path_from_remote(const Utf8Path& path, std::vector<std::byte>& out_data, WhatToFetch what_to_fetch = WhatToFetch::ALL) {
     if (what_to_fetch == WhatToFetch::HEAD) {
         return false;
     }
-    throw std::runtime_error("Fetch not implemented for PC");
+    throw std::runtime_error(std::format("Fetch not implemented for PC: \"{}\"", path.string()));
 }
 
 #endif // __EMSCRIPTEN__
@@ -499,7 +499,9 @@ std::unique_ptr<std::istream> Mlib::create_ifstream(
     }
     if (any(source_types & FileStorageLocationTypes::REMOTE)) {
         std::vector<std::byte> data;
-        if (fetch_path_from_remote(filename, data, WhatToFetch::ALL)) {
+        if (fetch_path_from_remote(filename, data, WhatToFetch::HEAD) &&
+            fetch_path_from_remote(filename, data, WhatToFetch::ALL))
+        {
             cache_if_requested(filename, data, source_types);
             auto result = std::make_unique<std::stringstream>();
             write_iterable(*result, data, "fetched data");
