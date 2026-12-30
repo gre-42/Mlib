@@ -1,0 +1,34 @@
+#pragma once
+#include <Mlib/Os/Path/Utf8_Path.hpp>
+#include <concepts>
+#include <format>
+#include <stdexcept>
+
+namespace Mlib {
+
+template <typename T>
+concept PathSegment = std::convertible_to<T, Utf8Path>;
+
+template <PathSegment... Args>
+Utf8Path resolve_child_path(Utf8Path root, Args&&... targets) {
+    auto process_one = [&](const Utf8Path& target) {
+        if (target.is_absolute() || target.has_root_name() || target.has_root_directory()) {
+            throw std::runtime_error(std::format("Child path must be relative: \"{}\"", target.string()));
+        }
+        for (const auto& seg : target) {
+            // Ignore empty segments (i.e. trailing slashes)
+            if (seg.empty()) {
+                continue;
+            }
+            if (seg == "." || seg == "..") {
+                throw std::runtime_error(std::format("Detected illegal path traversal in: \"{}\"", target.string()));
+            }
+            root /= seg;
+        }
+    };
+
+    (process_one(Utf8Path(std::forward<Args>(targets))), ...);
+    return root;
+}
+
+}

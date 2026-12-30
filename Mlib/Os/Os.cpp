@@ -4,6 +4,7 @@
 #include <Mlib/Memory/Float_To_Integral.hpp>
 #include <Mlib/Memory/Integral_To_Float.hpp>
 #include <Mlib/Os/Io/Binary.hpp>
+#include <Mlib/Os/Path/Resolve_Child_Path.hpp>
 #include <Mlib/Os/Path/Weakly_Canonical_Preserve_Symlinks.hpp>
 #include <Mlib/Os/Preload.hpp>
 #include <Mlib/Os/Threads/Thread_Top.hpp>
@@ -343,10 +344,6 @@ LLog Mlib::lout(LogFlags flags) {
         }};
 }
 
-Utf8Path resolve_path(const Utf8Path& base, const Utf8Path& filename) {
-    return base / filename;
-}
-
 enum class WhatToFetch {
     ALL,
     HEAD
@@ -472,6 +469,9 @@ bool fetch_path_from_remote(const Utf8Path& path, std::vector<std::byte>& out_da
 // Save downloaded data in cache, if CACHE flag is set
 void cache_if_requested(const Utf8Path& filename, const std::vector<std::byte>& data, FileStorageLocationTypes source_types) {
     if (any(source_types & FileStorageLocationTypes::CACHE)) {
+        if (filename.has_parent_path()) {
+            create_directories(filename.parent_path(), FileStorageLocationTypes::CACHE);
+        }
         auto out = create_ofstream(filename, std::ios::binary, FileStorageLocationTypes::CACHE);
         if (out->fail()) {
             throw std::runtime_error(std::format("Could not open for write: \"{}\"", filename.string()));
@@ -498,7 +498,7 @@ std::unique_ptr<std::istream> Mlib::create_ifstream(
         break;
     }
     for (const auto& [type, base] : get_mount_points(source_types)) {
-        Utf8Path full_path = resolve_path(base, filename);
+        Utf8Path full_path = resolve_child_path(base, filename);
         auto stream = std::make_unique<std::ifstream>(full_path, mode);
         if (stream->is_open()) {
             return stream;
@@ -551,7 +551,7 @@ std::unique_ptr<std::ostream> Mlib::create_ofstream(
     std::ios_base::openmode mode,
     FileStorageLocationTypes storage_type) 
 {
-    Utf8Path full_path = resolve_path(get_first_mount_point(storage_type).path, filename);
+    Utf8Path full_path = resolve_child_path(get_first_mount_point(storage_type).path, filename);
     return std::make_unique<std::ofstream>(full_path, mode);
 }
 
@@ -568,7 +568,7 @@ static bool full_path_exists(const Utf8Path& resolved_path) {
 
 bool Mlib::path_exists(const Utf8Path& filename, FileStorageLocationTypes source_types) {
     for (const auto& [type, base] : get_mount_points(source_types)) {
-        if (full_path_exists(resolve_path(base, filename))) {
+        if (full_path_exists(resolve_child_path(base, filename))) {
             return true;
         }
     }
@@ -585,7 +585,7 @@ void Mlib::remove_path(
 {
     for (const auto& [type, base] : get_mount_points(storage_type)) {
         std::error_code ec;
-        if (std::filesystem::remove(resolve_path(base, path), ec)) {
+        if (std::filesystem::remove(resolve_child_path(base, path), ec)) {
             return;
         }
         if (ec) {
@@ -602,7 +602,7 @@ void Mlib::rename_path(
 {
     for (const auto& [type, base] : get_mount_points(storage_type)) {
         std::error_code ec;
-        std::filesystem::rename(resolve_path(base, from), resolve_path(base, to), ec);
+        std::filesystem::rename(resolve_child_path(base, from), resolve_child_path(base, to), ec);
         if (!ec) {
             return;
         }
@@ -625,7 +625,7 @@ void Mlib::create_directories(
     FileStorageLocationTypes storage_type)
 {
     std::error_code ec;
-    std::filesystem::create_directories(resolve_path(get_first_mount_point(storage_type).path, dirname), ec);
+    std::filesystem::create_directories(resolve_child_path(get_first_mount_point(storage_type).path, dirname), ec);
     if (ec) {
         throw std::runtime_error(std::format("Could not create directories \"{}\". {}", dirname.string(), ec.message()));
     }
@@ -693,7 +693,7 @@ Generator<OverlayDirectoryEntry> list_dir_impl(
     bool found_any = false;
 
     for (const auto& [type, base] : get_mount_points(source_types)) {
-        auto full = resolve_path(base, path);
+        auto full = resolve_child_path(base, path);
         if (!full_path_exists(full)) {
             continue;
         }
