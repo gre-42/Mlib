@@ -30,7 +30,7 @@
 
 using namespace Mlib;
 
-static uint32_t NEW_APP_VERSION = 95;
+static uint32_t NEW_APP_VERSION = 96;
 static const auto LOCATION_TYPES = FileStorageLocationTypes::LOCAL | FileStorageLocationTypes::REMOTE;
 
 namespace AppAndLevelVersionArgs {
