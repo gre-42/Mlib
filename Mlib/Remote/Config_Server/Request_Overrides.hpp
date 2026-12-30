@@ -58,7 +58,7 @@ public:
     boost::beast::http::message_generator respond_with_head(
         std::optional<std::size_t> content_length,
         boost::beast::http::status status,
-        boost::beast::string_view content_type);
+        boost::beast::string_view content_type) const;
 };
 
 }
