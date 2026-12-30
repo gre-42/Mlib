@@ -625,7 +625,7 @@ void Mlib::create_directories(
     FileStorageLocationTypes storage_type)
 {
     std::error_code ec;
-    std::filesystem::create_directories(get_first_mount_point(storage_type).path, ec);
+    std::filesystem::create_directories(resolve_path(get_first_mount_point(storage_type).path, dirname), ec);
     if (ec) {
         throw std::runtime_error(std::format("Could not create directories \"{}\". {}", dirname.string(), ec.message()));
     }
