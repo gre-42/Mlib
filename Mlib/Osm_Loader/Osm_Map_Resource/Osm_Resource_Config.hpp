@@ -209,6 +209,8 @@ struct OsmResourceConfig {
     VariableAndHash<std::string> bridge_pier_model;
     SceneDir bridge_pier_radius = 1.5f;
     std::vector<FPath> bridge_pier_textures;
+    bool with_bridges = true;
+    bool with_tunnels = true;
     bool with_roofs = true;
     bool with_ceilings = false;
     float building_bottom = -3;

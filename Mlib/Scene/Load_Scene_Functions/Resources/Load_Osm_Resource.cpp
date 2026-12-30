@@ -124,6 +124,8 @@ DECLARE_ARGUMENT(roof_texture);
 DECLARE_ARGUMENT(roof_rail_texture);
 DECLARE_ARGUMENT(default_roof_9_2_max_building_height);
 DECLARE_ARGUMENT(default_roof_9_2);
+DECLARE_ARGUMENT(with_bridges);
+DECLARE_ARGUMENT(with_tunnels);
 DECLARE_ARGUMENT(bridge_pier_model);
 DECLARE_ARGUMENT(bridge_pier_radius);
 DECLARE_ARGUMENT(bridge_pier_textures);
@@ -583,6 +585,12 @@ static void load_osm_resource(const LoadSceneJsonUserFunctionArgs& args) {
         }
         if (args.arguments.contains(KnownArgs::default_roof_9_2_max_building_height)) {
             config.default_roof_9_2_max_building_height = args.arguments.at<float>(KnownArgs::default_roof_9_2_max_building_height);
+        }
+        if (args.arguments.contains(KnownArgs::with_bridges)) {
+            config.with_bridges = args.arguments.at<bool>(KnownArgs::with_bridges);
+        }
+        if (args.arguments.contains(KnownArgs::with_bridges)) {
+            config.with_tunnels = args.arguments.at<bool>(KnownArgs::with_tunnels);
         }
         if (args.arguments.contains(KnownArgs::bridge_pier_model)) {
             config.bridge_pier_model = args.arguments.at<std::string>(KnownArgs::bridge_pier_model);

@@ -6,6 +6,7 @@
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Insert.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Resource_Config.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Parse_Osm_Xml.hpp>
+#include <Mlib/Osm_Loader/Osm_Map_Resource/Remove_Elements.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Set_Smoothen_Ways.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Transform_Osm_Nodes.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Truncate_Out_Of_Bounds.hpp>
@@ -44,6 +45,12 @@ void Mlib::assemble_osm_xmls(
                     truncate_geo_out_of_bounds(layer_naws, layer_bounds.lat_lon_aabb());
                 }
             }
+            if (!config.with_bridges) {
+                remove_bridges(layer_naws);
+            }
+            if (!config.with_tunnels) {
+                remove_tunnels(layer_naws);
+            }
             if (!layer_bounds.empty() && !layer_naws.geo_nodes.empty()) {
                 bounds_bvh.insert(
                     TransformationMatrix<double, double, 2>::identity(),
@@ -71,9 +78,13 @@ void Mlib::assemble_osm_xmls(
             if (config.truncate_out_of_bounds) {
                 truncate_geo_out_of_bounds(inserted_naws, inserted_bounds.lat_lon_aabb());
             }
-            std::erase_if(
-                inserted_naws.ways,
-                [](const auto& way){ return way.second.tags.contains("name", "map-outer-contour"); });
+            if (!config.with_bridges) {
+                remove_bridges(inserted_naws);
+            }
+            if (!config.with_tunnels) {
+                remove_tunnels(inserted_naws);
+            }
+            remove_map_outer_contour(inserted_naws);
             transform_osm_nodes(inserted_naws, insert.transform, inserted_bounds.normalization_matrix());
             if (config.truncate_out_of_bounds) {
                 truncate_meters_out_of_bounds(inserted_naws, bounds_bvh);
