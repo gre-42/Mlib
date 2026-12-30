@@ -1173,7 +1173,7 @@ static void load_osm_resource(const LoadSceneJsonUserFunctionArgs& args) {
         throw std::runtime_error("Cache filename not set");
     }
     if (!cache_filename.ends_with(".cereal.binary")) {
-        throw std::runtime_error("Cache filename does not end with .cereal.binary");
+        throw std::runtime_error(std::format("Cache filename does not end with .cereal.binary: \"{}\"", cache_filename.string()));
     }
     std::shared_ptr<OsmMapResource> osm_map_resource;
     bool enable_cache = getenv_default_bool("ENABLE_OSM_MAP_CACHE", true);
