@@ -1,4 +1,5 @@
 #include "Remove_Elements.hpp"
+#include <Mlib/Osm_Loader/Osm_Map_Resource/Elements/Nodes_And_Ways.hpp>
 
 using namespace Mlib;
 
