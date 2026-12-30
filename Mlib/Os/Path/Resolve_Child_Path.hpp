@@ -16,11 +16,11 @@ Utf8Path resolve_child_path(Utf8Path root, Args&&... targets) {
             throw std::runtime_error(std::format("Child path must be relative: \"{}\"", target.string()));
         }
         for (const auto& seg : target.iterable()) {
-            // Ignore empty segments (i.e. trailing slashes)
-            if (seg.empty()) {
+            // Ignore empty segments (i.e. trailing slashes), and single dots
+            if (seg.empty() || (seg == ".")) {
                 continue;
             }
-            if (seg == "." || seg == "..") {
+            if (seg == "..") {
                 throw std::runtime_error(std::format("Detected illegal path traversal in: \"{}\"", target.string()));
             }
             root /= seg;
