@@ -501,7 +501,7 @@ std::unique_ptr<std::istream> Mlib::create_ifstream(
         std::vector<std::byte> data;
         if (fetch_path_from_remote(filename, data, WhatToFetch::ALL)) {
             cache_if_requested(filename, data, source_types);
-            auto result = std::make_unique<std::ostringstream>();
+            auto result = std::make_unique<std::stringstream>();
             write_iterable(*result, data, "fetched data");
             return result;
         }
