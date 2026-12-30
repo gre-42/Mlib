@@ -320,10 +320,10 @@ int main(int argc, char** argv) {
     const char* help =
         "Usage: render_scene_file scene.scn.json\n"
         "    [--help]\n"
+        "    [--www_dir <dir>]\n"
         "    [--app_reldir <dir>]\n"
         "    [--external <dir>]\n"
         "    [--resources <dir>]\n"
-        "    [--www_dir <dir>]\n"
         "    [--wire_frame]\n"
         "    [--cull_faces]\n"
         "    [--fly]\n"
@@ -506,10 +506,10 @@ int main(int argc, char** argv) {
          "--print_remote_stats",
          "--wrap_malloc",
          "--verbose"},
-        {"--app_reldir",
+        {"--www_dir",
+         "--app_reldir",
          "--external",
          "--resources",
-         "--www_dir",
          "--record_track_basename",
          "--devel_mode",
          "--flavor",
@@ -602,9 +602,14 @@ int main(int argc, char** argv) {
             lout() << help;
             return 0;
         }
+        if (args.has_named_value("--www_dir")) {
+            append_mount_point({FileStorageLocationType::WWW_DIR, args.named_value("--www_dir")});
+        }
         if (args.has_named_value("--app_reldir")) {
             set_app_reldir(args.named_value("--app_reldir"));
-            create_directories(get_appdata_directory());
+            auto a = get_appdata_directory();
+            append_mount_point({FileStorageLocationType::EXTERNAL, a});
+            create_directories(a);
         }
         if (auto e = args.try_named_value("--external")) {
             append_mount_point({FileStorageLocationType::EXTERNAL, *e});
@@ -614,9 +619,6 @@ int main(int argc, char** argv) {
             for (const auto& dir : split_semicolon_separated_pathes(args.named_value("--resources"))) {
                 append_mount_point({FileStorageLocationType::RESOURCES, dir});
             }
-        }
-        if (args.has_named_value("--www_dir")) {
-            append_mount_point({FileStorageLocationType::WWW_DIR, args.named_value("--www_dir")});
         }
         if (args.has_named_value("--thread_limit")) {
             set_thread_limit(safe_sto<uint32_t>(args.named_svalue("--thread_limit")));

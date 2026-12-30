@@ -20,6 +20,5 @@ void set_app_reldir(const Utf8Path& app_reldir);
 #endif
 
 Utf8Path get_appdata_directory();
-Utf8Path get_path_in_appdata_directory(const std::initializer_list<Utf8Path>& child_path);
 
 }

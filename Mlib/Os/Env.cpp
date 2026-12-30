@@ -110,11 +110,3 @@ Utf8Path Mlib::get_appdata_directory() {
     return Utf8Path{*parent} / g_app_reldir;
 }
 #endif
-
-Utf8Path Mlib::get_path_in_appdata_directory(const std::initializer_list<Utf8Path>& child_path) {
-    auto res = get_appdata_directory();
-    for (const auto& s : child_path) {
-        res /= s;
-    }
-    return res;
-}
