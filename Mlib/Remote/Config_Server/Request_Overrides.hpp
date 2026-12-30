@@ -54,6 +54,11 @@ public:
         boost::beast::http::file_body::value_type body,
         boost::beast::http::status status,
         boost::beast::string_view content_type) const;
+    // std::optional allows use for "204 No Content" or "405 Method Not Allowed"
+    boost::beast::http::message_generator respond_with_head(
+        std::optional<std::size_t> content_length,
+        boost::beast::http::status status,
+        boost::beast::string_view content_type);
 };
 
 }
