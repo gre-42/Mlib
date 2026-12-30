@@ -173,6 +173,7 @@ void add_models_to_ways(
                             continue;
                         }
                         stencil.draw(p, height, transverse_distance, yangle);
+                        parking_car_bvh.add(p, (CompressedScenePos)min_dist_to_parking_car);
                         // object_resource_descriptors.push_back({
                         //     position: FixedArray<float, 3>{p(0), p(1), 0},
                         //     name: rnc(),
