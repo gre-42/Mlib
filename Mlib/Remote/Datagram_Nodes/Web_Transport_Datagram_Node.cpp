@@ -99,7 +99,9 @@ EM_JS(int, createWebTransportSocket,
                         const timeoutId = setTimeout(() => {
                             closedDueToTimeout = true;
                             if (reader !== null) {
-                                reader.cancel().catch(() => {});
+                                reader.cancel().catch(e => {
+                                    console.error("Error cancelling reader:", e);
+                                });
                             }
                             socket.close();
                         }, 7000);
@@ -181,7 +183,8 @@ EM_JS(SendStatusCode, sendUsingWebTransportSocket, (int transportHandle, const u
         writer.write(dataArray);
         writer.ready.then(() => {
             socket["_writeInProgress"] = false;
-        }).catch(() => {
+        }).catch(e => {
+            console.error("Error waiting until writer ready:", e);
             socket["_writeInProgress"] = false;
         });
         writer.releaseLock();
