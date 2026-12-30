@@ -137,6 +137,12 @@ void add_models_to_ways(
     const std::vector<double>& transverse_distances,
     double scale)
 {
+    if (std::isinf(min_dist_to_road)) {
+        throw std::runtime_error("min_dist_to_road is +-inf");
+    }
+    if (std::isinf(min_dist_to_parking_car)) {
+        throw std::runtime_error("min_dist_to_parking_car is +-inf");
+    }
     // size_t rid = 0;
     for (const auto& [_, w] : ways) {
         if (stencil.matches(w)) {
