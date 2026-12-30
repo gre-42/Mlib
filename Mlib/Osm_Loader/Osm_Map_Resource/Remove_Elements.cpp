@@ -8,8 +8,8 @@ void Mlib::remove_bridges(NodesAndWays& naws) {
     std::erase_if(
         naws.ways,
         [](const auto& way){
-            return (way.tags.contains("highway") || way.tags.contains("aeroway")) &&
-                    safe_stoi(way.tags.get("layer", "0")) > 0;
+            return (way.second.tags.contains("highway") || way.second.tags.contains("aeroway")) &&
+                    safe_stoi(way.second.tags.get("layer", "0")) > 0;
         });
 }
 
@@ -17,8 +17,8 @@ void Mlib::remove_tunnels(NodesAndWays& naws) {
     std::erase_if(
         naws.ways,
         [](const auto& way){
-            return (way.tags.contains("highway") || way.tags.contains("aeroway")) &&
-                    safe_stoi(way.tags.get("layer", "0")) < 0;
+            return (way.second.tags.contains("highway") || way.second.tags.contains("aeroway")) &&
+                    safe_stoi(way.second.tags.get("layer", "0")) < 0;
         });
 }
 
