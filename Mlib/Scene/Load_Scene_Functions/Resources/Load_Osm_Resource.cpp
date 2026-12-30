@@ -1187,8 +1187,7 @@ static void load_osm_resource(const LoadSceneJsonUserFunctionArgs& args) {
     bool enable_cache = getenv_default_bool("ENABLE_OSM_MAP_CACHE", true);
     Utf8Path cache_version_filename = cache_filename + ".version.json";
     std::optional<AppAndLevelVersion> old_cache_file_version;
-    auto get_old_version = [&cache_version_filename]
-        (FileStorageLocationTypes location_types = FileStorageLocationTypes::LOCAL) -> std::optional<AppAndLevelVersion>
+    auto get_old_version = [&cache_version_filename](FileStorageLocationTypes location_types) -> std::optional<AppAndLevelVersion>
     {
         if (!path_exists(cache_version_filename, location_types)) {
             return std::nullopt;
@@ -1205,14 +1204,14 @@ static void load_osm_resource(const LoadSceneJsonUserFunctionArgs& args) {
         return j.get<AppAndLevelVersion>();
     };
     if (enable_cache) {
-        auto old_local_version = get_old_version();
+        auto old_local_version = get_old_version(FileStorageLocationTypes::LOCAL);
         if (old_local_version.has_value() && (*old_local_version != new_version)) {
-            remove_path(cache_version_filename);
-            if (!config.racing_line_playback.empty() && path_exists(config.racing_line_playback)) {
-                remove_path(config.racing_line_playback);
+            remove_path(cache_version_filename, FileStorageLocationTypes::LOCAL);
+            if (!config.racing_line_playback.empty() && path_exists(config.racing_line_playback, FileStorageLocationTypes::LOCAL)) {
+                remove_path(config.racing_line_playback, FileStorageLocationTypes::LOCAL);
             }
-            if (path_exists(cache_filename)) {
-                remove_path(cache_filename);
+            if (path_exists(cache_filename, FileStorageLocationTypes::LOCAL)) {
+                remove_path(cache_filename, FileStorageLocationTypes::LOCAL);
             }
         }
     }
