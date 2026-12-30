@@ -410,11 +410,11 @@ void android_main(android_app* app)
         "    [--draw_distance_add <value>]\n"
         "    [--far_plane <value>]\n"
         "    [--record_track_basename <value>]\n"
+        "    [--devel_mode {0|1}]\n"
         "    [--flavor <flavor>]\n"
         "    [--mesh <obj.gz>]\n"
         "    [--animated_mesh <mhx2.gz>]\n"
         "    [--audio <mp3>]\n"
-        "    [--devel_mode]\n"
         #ifdef __EMSCRIPTEN__
         "    [--cert_hash <base64>]\n"
         #endif
@@ -510,7 +510,6 @@ void android_main(android_app* app)
          "--save_playback",
          "--optimize_search_time",
          "--plot_triangle_bvh",
-         "--devel_mode",
          "--compressed",
          "--show_mouse_cursor",
          "--no_slip",
@@ -539,6 +538,7 @@ void android_main(android_app* app)
         {"--resources",
          "--fetch_url",
          "--record_track_basename",
+         "--devel_mode",
          "--flavor",
          "--mesh",
          "--animated_mesh",
@@ -847,7 +847,7 @@ void android_main(android_app* app)
                 {"rgba_debug_image", (rgba_debug_image == nullptr)
                     ? nlohmann::json()
                     : nlohmann::json(*rgba_debug_image)},
-                {"if_devel", args.has_named("--devel_mode")},
+                {"if_devel", safe_stob(args.named_svalue("--devel_mode", "0"))},
                 {"if_show_debug_wheels", args.has_named("--show_debug_wheels")},
                 {"if_show_global_log", args.has_named("--show_global_log")},
                 #ifdef __ANDROID__

@@ -369,11 +369,11 @@ int main(int argc, char** argv) {
         "    [--draw_distance_add <value>]\n"
         "    [--far_plane <value>]\n"
         "    [--record_track_basename <value>]\n"
+        "    [--devel_mode {0|1}]\n"
         "    [--flavor <flavor>]\n"
         "    [--mesh <obj.gz>]\n"
         "    [--animated_mesh <mhx2.gz>]\n"
         "    [--audio <mp3>]\n"
-        "    [--devel_mode]\n"
         "    [--compressed]\n"
         "    [--parking_brake_velocity <x>]\n"
         "    [--slow_velocity <x>]\n"
@@ -479,7 +479,6 @@ int main(int argc, char** argv) {
          "--save_playback",
          "--optimize_search_time",
          "--plot_triangle_bvh",
-         "--devel_mode",
          "--compressed",
          "--show_mouse_cursor",
          "--no_slip",
@@ -512,6 +511,7 @@ int main(int argc, char** argv) {
          "--resources",
          "--www_dir",
          "--record_track_basename",
+         "--devel_mode",
          "--flavor",
          "--mesh",
          "--animated_mesh",
@@ -866,7 +866,7 @@ int main(int argc, char** argv) {
                 {"rgba_debug_image", (rgba_debug_image == nullptr)
                     ? nlohmann::json()
                     : nlohmann::json(*rgba_debug_image)},
-                {"if_devel", args.has_named("--devel_mode")},
+                {"if_devel", safe_stob(args.named_svalue("--devel_mode", "0"))},
                 {"if_show_debug_wheels", args.has_named("--show_debug_wheels")},
                 {"if_show_global_log", args.has_named("--show_global_log")},
                 {"if_android", false},
