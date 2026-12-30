@@ -1178,28 +1178,43 @@ static void load_osm_resource(const LoadSceneJsonUserFunctionArgs& args) {
     std::shared_ptr<OsmMapResource> osm_map_resource;
     bool enable_cache = getenv_default_bool("ENABLE_OSM_MAP_CACHE", true);
     std::string cache_version_filename = cache_filename + ".version.json";
-    AppAndLevelVersion old_cache_file_version {
-        .app = 0,
-        .level = 0
-    };
-    static std::mutex cache_file_mutex;
+    std::optional<AppAndLevelVersion> old_cache_file_version;
+    auto get_old_version = [&cache_version_filename]
+        (FileStorageLocationTypes location_types = FileStorageLocationTypes::LOCAL) -> std::optional<AppAndLevelVersion>
     {
-        std::scoped_lock lock{cache_file_mutex};
-        if (path_exists(cache_version_filename, LOCATION_TYPES)) {
-            auto ifstr = create_ifstream(cache_version_filename, std::ios::binary, LOCATION_TYPES);
-            if (ifstr->fail()) {
-                throw std::runtime_error("Could not open cache version file \"" + cache_version_filename + "\" for reading");
+        if (!path_exists(cache_version_filename, location_types)) {
+            return std::nullopt;
+        }
+        auto ifstr = create_ifstream(cache_version_filename, std::ios::binary, location_types);
+        if (ifstr->fail()) {
+            throw std::runtime_error(std::format("Could not open cache version file \"{}\" for reading", cache_version_filename.string()));
+        }
+        nlohmann::json j;
+        *ifstr >> j;
+        if (ifstr->fail() && !ifstr->eof()) {
+            throw std::runtime_error(std::format("Could not read from cache version file \"{}\"", cache_version_filename.string()));
+        }
+        return j.get<AppAndLevelVersion>();
+    };
+    if (enable_cache) {
+        auto old_local_version = get_old_version();
+        if (old_local_version.has_value() && (*old_local_version != new_version)) {
+            remove_path(cache_version_filename);
+            if (!config.racing_line_playback.empty() && path_exists(config.racing_line_playback)) {
+                remove_path(config.racing_line_playback);
             }
-            nlohmann::json j;
-            *ifstr >> j;
-            if (ifstr->fail() && !ifstr->eof()) {
-                throw std::runtime_error("Could not read from cache version file \"" + cache_version_filename + '"');
+            if (path_exists(cache_filename)) {
+                remove_path(cache_filename);
             }
-            old_cache_file_version = j.get<AppAndLevelVersion>();
         }
     }
+    old_cache_file_version = get_old_version(LOCATION_TYPES);
     if (enable_cache) {
-        linfo() << std::format("OSM resource, old/new cache file version: {}/{}", old_cache_file_version, new_version);
+        if (old_cache_file_version.has_value()) {
+            linfo() << std::format("OSM resource, old/new cache file version: {}/{}", *old_cache_file_version, new_version);
+        } else {
+            linfo() << std::format("OSM resource, new cache file version: {}", new_version);
+        }
     } else {
         linfo() << "OSM cache disabled";
     }
@@ -1218,7 +1233,7 @@ static void load_osm_resource(const LoadSceneJsonUserFunctionArgs& args) {
                 *resource_name,
                 LOCATION_TYPES);
         } catch (const std::exception& e) {
-            throw std::runtime_error("Could not load from \"" + cache_filename + "\": " + e.what());
+            throw std::runtime_error(std::format("Could not load from \"{}\": {}", cache_filename.string(), e.what()));
         }
     } else {
         linfo() << "Computing new OSM map";
@@ -1228,26 +1243,34 @@ static void load_osm_resource(const LoadSceneJsonUserFunctionArgs& args) {
         } else {
             fg.update("Load OSM map (cache disabled)");
         }
+        if (config.racing_line_playback.has_parent_path()) {
+            create_directories(config.racing_line_playback.parent_path(), LOCATION_TYPES);
+        }
         osm_map_resource = std::make_shared<OsmMapResource>(
             scene_node_resources,
             config,
             *resource_name,
             LOCATION_TYPES);
         if (enable_cache) {
+            if (cache_filename.has_parent_path()) {
+                create_directories(cache_filename.parent_path(), LOCATION_TYPES);
+            }
             osm_map_resource->save_to_file(cache_filename, LOCATION_TYPES);
             if (old_cache_file_version != new_version) {
-                std::scoped_lock lock{cache_file_mutex};
+                if (cache_version_filename.has_parent_path()) {
+                    create_directories(cache_version_filename.parent_path(), LOCATION_TYPES);
+                }
                 auto ofstr = create_ofstream(
                     cache_version_filename,
-                    std::ios::out,
+                    std::ios::out | std::ios::binary,
                     LOCATION_TYPES);
                 if (ofstr->fail()) {
-                    throw std::runtime_error("Could not open cache version file \"" + cache_version_filename + "\" for writing");
+                    throw std::runtime_error(std::format("Could not open cache version file \"\" for writing", cache_version_filename.string()));
                 }
                 *ofstr << nlohmann::json(new_version);
                 ofstr->flush();
                 if (ofstr->fail()) {
-                    throw std::runtime_error("Could not write to cache version file \"" + cache_version_filename + '"');
+                    throw std::runtime_error(std::format("Could not write to cache version file \"{}\"", cache_version_filename.string()));
                 }
             }
         }

@@ -497,6 +497,13 @@ std::unique_ptr<std::istream> Mlib::create_ifstream(
         lwarn() << "Opening file \"" << filename.string() << '"';
         break;
     }
+    for (const auto& [type, base] : get_mount_points(source_types)) {
+        Utf8Path full_path = resolve_path(base, filename);
+        auto stream = std::make_unique<std::ifstream>(full_path, mode);
+        if (stream->is_open()) {
+            return stream;
+        }
+    }
     if (any(source_types & FileStorageLocationTypes::REMOTE)) {
         std::vector<std::byte> data;
         if (fetch_path_from_remote(filename, data, WhatToFetch::HEAD) &&
@@ -506,13 +513,6 @@ std::unique_ptr<std::istream> Mlib::create_ifstream(
             auto result = std::make_unique<std::stringstream>();
             write_iterable(*result, data, "fetched data");
             return result;
-        }
-    }
-    for (const auto& [type, base] : get_mount_points(source_types)) {
-        Utf8Path full_path = resolve_path(base, filename);
-        auto stream = std::make_unique<std::ifstream>(full_path, mode);
-        if (stream->is_open()) {
-            return stream;
         }
     }
     {
@@ -627,7 +627,7 @@ void Mlib::create_directories(
     std::error_code ec;
     std::filesystem::create_directories(get_first_mount_point(storage_type).path, ec);
     if (ec) {
-        throw std::runtime_error("Could not create directories \"" + dirname.string() + "\". " + ec.message());
+        throw std::runtime_error(std::format("Could not create directories \"{}\". {}", dirname.string(), ec.message()));
     }
 }
 
