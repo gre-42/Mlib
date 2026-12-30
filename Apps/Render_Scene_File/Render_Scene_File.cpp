@@ -609,11 +609,9 @@ int main(int argc, char** argv) {
             set_app_reldir(args.named_value("--app_reldir"));
             auto a = get_appdata_directory();
             append_mount_point({FileStorageLocationType::EXTERNAL, a});
-            create_directories(a);
         }
         if (auto e = args.try_named_value("--external")) {
             append_mount_point({FileStorageLocationType::EXTERNAL, *e});
-            create_directories(*e);
         }
         if (args.has_named_value("--resources")) {
             for (const auto& dir : split_semicolon_separated_pathes(args.named_value("--resources"))) {
