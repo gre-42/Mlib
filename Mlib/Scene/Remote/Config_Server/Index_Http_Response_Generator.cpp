@@ -41,6 +41,7 @@ IndexHttpResponseGenerator::IndexHttpResponseGenerator(
     }();
     remote_secret_ = getenv_default("REMOTE_SECRET", "");
     remote_ip_ = getenv_default("REMOTE_IP", "");
+    devel_mode_ = getenv_default_bool("DEVEL_MODE", false);
 
     env_.add_callback("escape_html", 1, [](inja::Arguments& args) {
         std::string raw_string = args.at(0)->get<std::string>();
@@ -111,6 +112,11 @@ IHttpResponseGenerator::ResponseVariant IndexHttpResponseGenerator::reply_with_i
     RequestOverrides& request)
 {
     nlohmann::json data;
+    if (devel_mode_) {
+        data["devel_mode"] = 0;
+    } else {
+        data["devel_mode"] = 1;
+    }
     if (cert_hash_.empty()) {
         data["cert_hash"] = nullptr;
     } else {

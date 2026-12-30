@@ -61,6 +61,7 @@ private:
     std::string cert_hash_;
     std::string remote_secret_;
     std::string remote_ip_;
+    bool devel_mode_;
     inja::Environment env_;
 };
 
