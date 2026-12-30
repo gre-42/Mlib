@@ -367,7 +367,7 @@ static void load_osm_resource(const LoadSceneJsonUserFunctionArgs& args) {
     auto resource_name = args.arguments.at<VariableAndHash<std::string>>(KnownArgs::name);
     OsmResourceConfig config;
     auto& tconfig = config.triangle_sampler_resource_config;
-    std::string cache_filename;
+    Utf8Path cache_filename;
     AppAndLevelVersion new_version{
         .app = NEW_APP_VERSION,
         .level = 0
@@ -1177,7 +1177,7 @@ static void load_osm_resource(const LoadSceneJsonUserFunctionArgs& args) {
     }
     std::shared_ptr<OsmMapResource> osm_map_resource;
     bool enable_cache = getenv_default_bool("ENABLE_OSM_MAP_CACHE", true);
-    std::string cache_version_filename = cache_filename + ".version.json";
+    Utf8Path cache_version_filename = cache_filename + ".version.json";
     std::optional<AppAndLevelVersion> old_cache_file_version;
     auto get_old_version = [&cache_version_filename]
         (FileStorageLocationTypes location_types = FileStorageLocationTypes::LOCAL) -> std::optional<AppAndLevelVersion>
