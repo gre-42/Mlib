@@ -5,6 +5,7 @@
 #include <Mlib/Math/Interp.hpp>
 #include <Mlib/Math/Transformation/Transformation_Matrix.hpp>
 #include <Mlib/Os/Env.hpp>
+#include <Mlib/Osm_Loader/Osm_Map_Resource/Classify.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Entrance_Type.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Height_Sampler.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Node_Height_Binding.hpp>
@@ -57,27 +58,30 @@ void Mlib::apply_heightmap(
         // Find all node neighbors and compute a weight for each
         // neighbor based on the distance.
         std::map<std::string, std::list<NeighborWeight>> node_neighbors;
-        for (const auto& w : ways) {
-            auto layer_it = w.second.tags.find("layer");
-            int layer = (layer_it == w.second.tags.end()) ? 0 : safe_stoi(layer_it->second);
+        for (const auto& [name, way] : ways) {
+            if (!is_street_like(way)) {
+                continue;
+            }
+            auto layer_it = way.tags.find("layer");
+            int layer = (layer_it == way.tags.end()) ? 0 : safe_stoi(layer_it->second);
             if ((layer != 0) && !layer_heights.is_within_range((double)layer)) {
                 continue;
             }
-            double bridge_height = parse_meters(w.second.tags, "bridge_height", NAN);
+            double bridge_height = parse_meters(way.tags, "bridge_height", NAN);
             bool ref_is_ground =
                 !std::isnan(bridge_height) &&
-                w.second.tags.contains("bridge_height_reference", "ground");
-            for (auto it = w.second.nd.begin(); it != w.second.nd.end(); ++it) {
+                way.tags.contains("bridge_height_reference", "ground");
+            for (auto it = way.nd.begin(); it != way.nd.end(); ++it) {
                 auto s = it;
                 ++s;
-                if (s != w.second.nd.end()) {
+                if (s != way.nd.end()) {
                     double bridge_height_ref = bridge_height;
                     if (ref_is_ground) {
                         CompressedScenePos z;
                         if (height_sampler((nodes.at(*it).position + nodes.at(*s).position) / 2, z)) {
                             bridge_height_ref += (double)z;
                         } else {
-                            lerr() << "Bridge with ref=ground is not inside heightmap. Way ID: " << w.first;
+                            lerr() << "Bridge with ref=ground is not inside heightmap. Way ID: " << name;
                         }
                     }
                     if (all(nodes.at(*it).position == nodes.at(*s).position)) {
