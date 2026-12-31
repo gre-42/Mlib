@@ -5,6 +5,7 @@
 #include <Mlib/Geometry/Mesh/Cleanup/Close_Neighbor_Detector.hpp>
 #include <Mlib/Geometry/Mesh/Contour.hpp>
 #include <Mlib/Geometry/Mesh/P2t_Point_Set.hpp>
+#include <Mlib/Geometry/Mesh/Poly_2_Tri_Wrapper/PTri.hpp>
 #include <Mlib/Geometry/Mesh/Poly_2_Tri_Wrapper/Point_Exception.hpp>
 #include <Mlib/Geometry/Mesh/Poly_2_Tri_Wrapper/Poly_2_Tri.hpp>
 #include <Mlib/Geometry/Mesh/Terrain_Uv.hpp>
@@ -17,7 +18,6 @@
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Normal_Direction.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Style.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Triangle_Lists.hpp>
-#include <Mlib/Osm_Loader/Osm_Map_Resource/PTri.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Region_Bvh.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Region_With_Margin.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Steiner_Point_Info.hpp>
@@ -31,7 +31,7 @@ namespace Mlib {
 
 static const float BAD_TRIANGLE_COS = 1 - 1e-8f;
 
-void plot_tris(const std::string& filename, const std::list<p2t::Triangle*>& tris);
+void plot_tris(const std::string& filename, const std::list<PTri>& tris);
 
 void plot_tris(
     const std::string& filename,
@@ -152,7 +152,7 @@ void triangulate_entity_list(
             }
         }
         try {
-            auto cs3 = find_contours(hole.geometry, contour_detection_strategy);
+            auto cs3 = find_contours(as_sized_forward_range_ref(hole.geometry), contour_detection_strategy);
             auto& cs2 = hole_contours.emplace_back(hole.hole_type, hole.margin_type, hole.margin, HoleContourAndTriangles{{}, hole.geometry});
             for (const auto& c3 : cs3) {
                 auto& c2 = cs2.geometry.contours.emplace_back();
@@ -262,22 +262,20 @@ void triangulate_entity_list(
     }
     //triangles.clear();
     cdt.Triangulate();
-    std::list<p2t::Triangle*> tris;
-    std::vector<std::list<p2t::Triangle*>> inner_triangles;
+    std::list<PTri> tris;
+    std::vector<std::list<PTri>> inner_triangles;
     if (ncontours == 0) {
         auto tris0 = cdt.GetTriangles();
-        tris.insert(tris.end(), tris0.begin(), tris0.end());
+        tris = tris0 | std::views::transform([](p2t::Triangle* t) { return PTri{t}; }) | std::ranges::to<std::list>();
         if (!triangle_filename.empty()) {
             plot_tris(triangle_filename, tris);
         }
     } else {
         auto tris0 = cdt.GetMap();
-        tris.insert(tris.end(), tris0.begin(), tris0.end());
+        tris = tris0 | std::views::transform([](p2t::Triangle* t) { return PTri{t}; }) | std::ranges::to<std::list>();
         if (!triangle_filename.empty()) {
             plot_tris(triangle_filename, tris);
         }
-        auto& wrapped_tris = reinterpret_cast<std::list<PTri>&>(tris);
-        auto& wrapped_itris = reinterpret_cast<std::vector<std::list<PTri>>&>(inner_triangles);
         std::function<void(const PTri&, size_t)> assert_triangle_compatible =
         [&](const PTri& tri, size_t contour_id){
             auto triangle_type = region_bvh.entity_type(tri);
@@ -304,27 +302,27 @@ void triangulate_entity_list(
                     (uint32_t)contour_type));
             }
         };
-        // wrapped_tris.remove_if([&](const auto& tri){
+        // tris.remove_if([&](const auto& tri){
         //     return region_bvh.entity_type(tri).has_value();
         // });
         extract_triangles_inside_contours(
             p2t_contours,
-            wrapped_tris,
-            wrapped_itris,
+            tris,
+            inner_triangles,
             make_orderable_default,
             assert_triangle_compatible);
-        // plot_tris("/tmp/wrapped_tris1.obj", tris);
+        // plot_tris("/tmp/tris1.obj", tris);
         // save_obj("/tmp/holes.obj", IndexedFaceSet<float, size_t>{hole_triangles});
-        // lerr() << "nresidual " << wrapped_tris.size();
-        // for (const auto& l : wrapped_itris) {
+        // lerr() << "nresidual " << tris.size();
+        // for (const auto& l : inner_triangles) {
         //     lerr() << "ninner " << l.size();
         // }
     }
     auto draw_tris = [&](auto& tl, const auto& tris){
         for (const auto& t : tris) {
-            const auto* c0 = points.try_get_coords(t->GetPoint(0));
-            const auto* c1 = points.try_get_coords(t->GetPoint(1));
-            const auto* c2 = points.try_get_coords(t->GetPoint(2));
+            const auto* c0 = points.try_get_coords(t[0]);
+            const auto* c1 = points.try_get_coords(t[1]);
+            const auto* c2 = points.try_get_coords(t[2]);
             if ((c0 == nullptr) ||
                 (c1 == nullptr) ||
                 (c2 == nullptr))

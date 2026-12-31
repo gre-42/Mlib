@@ -5,7 +5,7 @@
 
 using namespace Mlib;
 
-std::list<const FixedArray<ColoredVertex<CompressedScenePos>, 3>*> Mlib::get_triangles_around(
+SizedForwardRange<const FixedArray<ColoredVertex<CompressedScenePos>, 3>*> Mlib::get_triangles_around(
     const std::list<const FixedArray<ColoredVertex<CompressedScenePos>, 3>*>& triangles,
     const FixedArray<CompressedScenePos, 2>& pt,
     CompressedScenePos radius)
@@ -23,7 +23,7 @@ std::list<const FixedArray<ColoredVertex<CompressedScenePos>, 3>*> Mlib::get_tri
     return tf;
 }
 
-std::list<const FixedArray<ColoredVertex<CompressedScenePos>, 3>*> Mlib::get_triangles_around(
+SizedForwardRange<const FixedArray<ColoredVertex<CompressedScenePos>, 3>*> Mlib::get_triangles_around(
     const std::list<FixedArray<ColoredVertex<CompressedScenePos>, 3>>& triangles,
     const FixedArray<CompressedScenePos, 2>& pt,
     CompressedScenePos radius)
@@ -35,7 +35,7 @@ std::list<const FixedArray<ColoredVertex<CompressedScenePos>, 3>*> Mlib::get_tri
     return get_triangles_around(tf, pt, radius);
 }
 
-std::list<const FixedArray<ColoredVertex<CompressedScenePos>, 3>*> Mlib::get_triangles_around(
+SizedForwardRange<const FixedArray<ColoredVertex<CompressedScenePos>, 3>*> Mlib::get_triangles_around(
     const std::list<std::shared_ptr<TriangleList<CompressedScenePos>>>& triangles,
     const FixedArray<CompressedScenePos, 2>& pt,
     CompressedScenePos radius)

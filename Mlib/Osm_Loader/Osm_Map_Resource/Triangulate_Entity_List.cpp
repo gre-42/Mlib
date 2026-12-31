@@ -11,13 +11,13 @@
 
 using namespace Mlib;
 
-void Mlib::plot_tris(const std::string& filename, const std::list<p2t::Triangle*>& tris) {
+void Mlib::plot_tris(const std::string& filename, const std::list<PTri>& tris) {
     std::list<FixedArray<ColoredVertex<double>, 3>> triangles;
     for (const auto& t : tris) {
         triangles.push_back(FixedArray<ColoredVertex<double>, 3>{
-            ColoredVertex<double>{{t->GetPoint(0)->x, t->GetPoint(0)->y, 0.}, Colors::WHITE, {0.f, 0.f}, {0.f, 0.f, 1.f}, {0.f, 1.f, 0.f}},
-            ColoredVertex<double>{{t->GetPoint(1)->x, t->GetPoint(1)->y, 0.}, Colors::WHITE, {0.f, 0.f}, {0.f, 0.f, 1.f}, {0.f, 1.f, 0.f}},
-            ColoredVertex<double>{{t->GetPoint(2)->x, t->GetPoint(2)->y, 0.}, Colors::WHITE, {0.f, 0.f}, {0.f, 0.f, 1.f}, {0.f, 1.f, 0.f}}
+            ColoredVertex<double>{{t[0]->x, t[0]->y, 0.}, Colors::WHITE, {0.f, 0.f}, {0.f, 0.f, 1.f}, {0.f, 1.f, 0.f}},
+            ColoredVertex<double>{{t[1]->x, t[1]->y, 0.}, Colors::WHITE, {0.f, 0.f}, {0.f, 0.f, 1.f}, {0.f, 1.f, 0.f}},
+            ColoredVertex<double>{{t[2]->x, t[2]->y, 0.}, Colors::WHITE, {0.f, 0.f}, {0.f, 0.f, 1.f}, {0.f, 1.f, 0.f}}
         });
     }
     save_obj(

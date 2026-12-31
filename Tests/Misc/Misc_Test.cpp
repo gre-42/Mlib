@@ -1,5 +1,5 @@
 #include <Mlib/Array/Chunked_Array.hpp>
-#include <Mlib/Iterator/Rewindable_Generator_With_Size.hpp>
+#include <Mlib/Iterator/Sized_Forward_Range.hpp>
 #include <Mlib/List/Thread_Safe_List.hpp>
 #include <Mlib/Map/Try_Find.hpp>
 #include <Mlib/Math/Math.hpp>
@@ -318,19 +318,19 @@ void test_dangling_containers() {
     linfo() << m.size();
 }
 
-void itfunc1(const RewindableGeneratorWithSize<const int32_t&>& it) {
+void itfunc1(const SizedForwardRange<const int32_t&>& it) {
     for (const auto& v : it.iterable()) {
         linfo() << "v1: " << v;
     }
 }
 
-void itfunc2(const RewindableGeneratorWithSize<int32_t>& it) {
+void itfunc2(const SizedForwardRange<int32_t>& it) {
     for (const auto& v : it.iterable()) {
         linfo() << "v2: " << v;
     }
 }
 
-void test_gengen() {
+void test_as_sized_forward_range() {
     {
         itfunc1(std::list<int32_t>{1, 5, 2, 9});
         itfunc1(std::vector<int32_t>{1, 5, 2, 9});
@@ -350,7 +350,7 @@ int main(int argc, const char** argv) {
     append_mount_point({FileStorageLocationType::EXTERNAL, "."});
 
     try {
-        test_gengen();
+        test_as_sized_forward_range();
         test_dangling_containers();
         test_log2();
         test_bitwise_io();

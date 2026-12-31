@@ -165,7 +165,7 @@ void test_contour2() {
             ColoredVertex<P>{{t(2)(0) + (P)1.f, t(2)(1), (P)0.f}}});
     }
     std::swap(otriangles[1], otriangles[2]);
-    find_contours(std::list(otriangles.begin(), otriangles.end()), ContourDetectionStrategy::EDGE_NEIGHBOR);
+    find_contours(as_sized_forward_range_ref(otriangles), ContourDetectionStrategy::EDGE_NEIGHBOR);
 }
 
 void test_invert_scaled_4x4() {

@@ -7,6 +7,9 @@ namespace Mlib {
 
 class PTri {
 public:
+    explicit PTri(p2t::Triangle* v)
+        : v{v}
+    {}
     inline p2t::Point* operator [] (size_t i) const {
         return v->GetPoint((int)i);
     }

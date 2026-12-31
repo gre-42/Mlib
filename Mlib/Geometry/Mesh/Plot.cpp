@@ -2,12 +2,12 @@
 #include <Mlib/Geometry/Colored_Vertex.hpp>
 #include <Mlib/Geometry/Coordinates/Homogeneous.hpp>
 #include <Mlib/Geometry/Coordinates/Normalized_Points_Fixed.hpp>
+#include <Mlib/Geometry/Mesh/Poly_2_Tri_Wrapper/PTri.hpp>
 #include <Mlib/Images/Coordinates.hpp>
 #include <Mlib/Images/StbImage3.hpp>
 #include <Mlib/Images/Svg.hpp>
 #include <Mlib/Math/Fixed_Math.hpp>
 #include <Mlib/Math/Orderable_Fixed_Array.hpp>
-#include <Mlib/Osm_Loader/Osm_Map_Resource/PTri.hpp>
 #include <Mlib/Scene_Config/Scene_Precision.hpp>
 
 using namespace Mlib;
@@ -18,12 +18,12 @@ static void convert_to_2d(
     std::list<std::list<FixedArray<TPos, 2>>>& contours_2d,
     std::list<FixedArray<TPos, 2>>& highlighted_nodes_2d,
     std::list<FixedArray<TPos, 2>>& crossed_nodes_2d,
-    const std::list<const FixedArray<ColoredVertex<TPos>, 3>*>& triangles_3d,
+    const SizedForwardRange<const FixedArray<ColoredVertex<TPos>, 3>*>& triangles_3d,
     const std::list<std::list<FixedArray<TPos, 3>>>& contours_3d,
     const std::list<FixedArray<TPos, 3>>& highlighted_nodes,
     const std::list<FixedArray<TPos, 3>>& crossed_nodes)
 {
-    for (const auto& t : triangles_3d) {
+    for (const auto& t : triangles_3d.iterable()) {
         triangles_2d.push_back({
             FixedArray<TPos, 2>{(*t)(0).position(0), (*t)(0).position(1)},
             FixedArray<TPos, 2>{(*t)(1).position(0), (*t)(1).position(1)},
@@ -46,7 +46,7 @@ static void convert_to_2d(
 template <class TPos>
 struct ConvOrderable {
     ConvOrderable(
-        const std::list<FixedArray<TPos, 3, 2>>& triangles,
+        const SizedForwardRange<const FixedArray<TPos, 3, 2>&>& triangles,
         const std::list<std::vector<FixedArray<TPos, 2>>>& contours,
         const std::list<FixedArray<TPos, 2>>& highlighted_nodes,
         const std::list<FixedArray<TPos, 2>>& crossed_nodes)
@@ -61,7 +61,7 @@ struct ConvOrderable {
             }
         }
     }
-    const std::list<FixedArray<TPos, 3, 2>>& triangles_2d;
+    const SizedForwardRange<const FixedArray<TPos, 3, 2>&>& triangles_2d;
     std::list<std::list<FixedArray<TPos, 2>>> contours_2d;
     const std::list<FixedArray<TPos, 2>>& highlighted_nodes_2d;
     const std::list<FixedArray<TPos, 2>>& crossed_nodes_2d;
@@ -69,7 +69,7 @@ struct ConvOrderable {
 
 struct ConvPtri {
     ConvPtri(
-        const std::list<PTri>& triangles,
+        const SizedForwardRange<const PTri&>& triangles,
         const std::list<std::vector<p2t::Point*>>& contours,
         const std::list<p2t::Point*>& highlighted_nodes,
         const std::list<p2t::Point*>& crossed_nodes)
@@ -77,7 +77,7 @@ struct ConvPtri {
         auto T = [](const p2t::Point* v) {
             return FixedArray<double, 2>{ v->x, v->y};
             };
-        for (const auto& t : triangles) {
+        for (const auto& t : triangles.iterable()) {
             triangles_2d.push_back(FixedArray<double, 3, 2>{
                 T(t[0]), T(t[1]), T(t[2]) });
         }
@@ -105,7 +105,7 @@ StbImage3 Mlib::plot_mesh(
     const FixedArray<size_t, 2>& image_size,
     size_t line_thickness,
     size_t point_size,
-    const std::list<FixedArray<TPos, 3, 2>>& triangles,
+    const SizedForwardRange<const FixedArray<TPos, 3, 2>&>& triangles,
     const std::list<std::list<FixedArray<TPos, 2>>>& contours,
     const std::list<FixedArray<TPos, 2>>& highlighted_nodes,
     const std::list<FixedArray<TPos, 2>>& crossed_nodes)
@@ -115,7 +115,7 @@ StbImage3 Mlib::plot_mesh(
     }
     using I = funpack_t<TPos>;
     NormalizedPointsFixed<I> np{ScaleMode::PRESERVE_ASPECT_RATIO, OffsetMode::MINIMUM};
-    for (const auto& t : triangles) {
+    for (const auto& t : triangles.iterable()) {
         np.add_point(funpack(t[0]));
         np.add_point(funpack(t[1]));
         np.add_point(funpack(t[2]));
@@ -133,7 +133,7 @@ StbImage3 Mlib::plot_mesh(
     auto trafo = [&](const FixedArray<TPos, 2>& p) {
         return ((I)0.5 + normalization_matrix.transform(funpack(p)) * (image_size - (size_t)1).casted<I>()).template casted<float>();
         };
-    for (const auto& t : triangles) {
+    for (const auto& t : triangles.iterable()) {
         auto a = trafo(t[0]);
         auto b = trafo(t[1]);
         auto c = trafo(t[2]);
@@ -180,7 +180,7 @@ StbImage3 Mlib::plot_mesh(
 template <class TPos>
 void Mlib::plot_mesh(
     Svg<double>& svg,
-    const std::list<FixedArray<TPos, 3, 2>>& triangles,
+    const SizedForwardRange<const FixedArray<TPos, 3, 2>&>& triangles,
     const std::list<FixedArray<TPos, 2, 2>>& edges,
     const std::list<std::list<FixedArray<TPos, 2>>>& contours,
     const std::list<FixedArray<TPos, 2>>& highlighted_nodes,
@@ -188,7 +188,7 @@ void Mlib::plot_mesh(
 {
     using I = funpack_t<TPos>;
     NormalizedPointsFixed<I> np{ScaleMode::PRESERVE_ASPECT_RATIO, OffsetMode::MINIMUM};
-    for (const auto& t : triangles) {
+    for (const auto& t : triangles.iterable()) {
         np.add_point(funpack(t[0]));
         np.add_point(funpack(t[1]));
         np.add_point(funpack(t[2]));
@@ -210,7 +210,7 @@ void Mlib::plot_mesh(
         FixedArray<double, 2> size{ svg.width(), svg.height() };
         return (normalization_matrix.transform(funpack(p)) * size.template casted<I>()).template casted<TPos>();
     };
-    for (const auto& t : triangles) {
+    for (const auto& t : triangles.iterable()) {
         auto a = trafo(t[0]);
         auto b = trafo(t[1]);
         auto c = trafo(t[2]);
@@ -270,7 +270,7 @@ StbImage3 Mlib::plot_mesh(
     const FixedArray<size_t, 2>& image_size,
     size_t line_thickness,
     size_t point_size,
-    const std::list<const FixedArray<ColoredVertex<TPos>, 3>*>& triangles,
+    const SizedForwardRange<const FixedArray<ColoredVertex<TPos>, 3>*>& triangles,
     const std::list<std::list<FixedArray<TPos, 3>>>& contours,
     const std::list<FixedArray<TPos, 3>>& highlighted_nodes,
     const std::list<FixedArray<TPos, 3>>& crossed_nodes)
@@ -288,13 +288,13 @@ StbImage3 Mlib::plot_mesh(
         contours,
         highlighted_nodes,
         crossed_nodes);
-    return plot_mesh(image_size, line_thickness, point_size, triangles_2d, contours_2d, highlighted_nodes_2d, crossed_nodes_2d);
+    return plot_mesh(image_size, line_thickness, point_size, as_sized_forward_range_ref(triangles_2d), contours_2d, highlighted_nodes_2d, crossed_nodes_2d);
 }
 
 template <class TPos>
 void Mlib::plot_mesh(
     Svg<double>& svg,
-    const std::list<const FixedArray<ColoredVertex<TPos>, 3>*>& triangles,
+    const SizedForwardRange<const FixedArray<ColoredVertex<TPos>, 3>*>& triangles,
     const std::list<std::list<FixedArray<TPos, 3>>>& contours,
     const std::list<FixedArray<TPos, 3>>& highlighted_nodes,
     TPos line_width)
@@ -314,14 +314,14 @@ void Mlib::plot_mesh(
         contours,
         highlighted_nodes,
         crossed_nodes);
-    plot_mesh(svg, triangles_2d, edges_2d, contours_2d, highlighted_nodes_2d, line_width);
+    plot_mesh(svg, as_sized_forward_range_ref(triangles_2d), edges_2d, contours_2d, highlighted_nodes_2d, line_width);
 }
 
 void Mlib::plot_mesh_svg(
     const std::string& filename,
     double width,
     double height,
-    const std::list<const FixedArray<ColoredVertex<CompressedScenePos>, 3>*>& triangles,
+    const SizedForwardRange<const FixedArray<ColoredVertex<CompressedScenePos>, 3>*>& triangles,
     const std::list<std::list<FixedArray<CompressedScenePos, 3>>>& contour,
     const std::list<FixedArray<CompressedScenePos, 3>>& highlighted_nodes,
     CompressedScenePos line_width)
@@ -344,7 +344,7 @@ void Mlib::plot_mesh_svg(
     const std::string& filename,
     double width,
     double height,
-    const std::list<FixedArray<CompressedScenePos, 3, 2>>& triangles,
+    const SizedForwardRange<const FixedArray<CompressedScenePos, 3, 2>&>& triangles,
     const std::list<FixedArray<CompressedScenePos, 2, 2>>& edges,
     const std::list<std::list<FixedArray<CompressedScenePos, 2>>>& contours,
     const std::list<FixedArray<CompressedScenePos, 2>>& highlighted_nodes,
@@ -368,7 +368,7 @@ void Mlib::plot_mesh_svg(
     const std::string& filename,
     double width,
     double height,
-    const std::list<FixedArray<CompressedScenePos, 3, 2>>& triangles,
+    const SizedForwardRange<const FixedArray<CompressedScenePos, 3, 2>&>& triangles,
     const std::list<FixedArray<CompressedScenePos, 2, 2>>& edges,
     const std::list<std::vector<FixedArray<CompressedScenePos, 2>>>& contours,
     const std::list<FixedArray<CompressedScenePos, 2>>& highlighted_nodes,
@@ -403,7 +403,7 @@ void Mlib::plot_mesh_svg(
     const std::string& filename,
     double width,
     double height,
-    const std::list<PTri>& triangles,
+    const SizedForwardRange<const PTri&>& triangles,
     const std::list<FixedArray<double, 2, 2>>& edges,
     const std::list<std::vector<p2t::Point*>>& contours,
     const std::list<p2t::Point*>& highlighted_nodes,
@@ -422,7 +422,7 @@ void Mlib::plot_mesh_svg(
     ofstr.precision(15);
     plot_mesh(
         svg,
-        c.triangles_2d,
+        as_sized_forward_range_ref(c.triangles_2d),
         edges,
         c.contours_2d,
         c.highlighted_nodes_2d,
@@ -439,7 +439,7 @@ StbImage3 Mlib::plot_mesh(
     const FixedArray<size_t, 2>& image_size,
     size_t line_thickness,
     size_t point_size,
-    const std::list<FixedArray<TPos, 3, 2>>& triangles,
+    const SizedForwardRange<const FixedArray<TPos, 3, 2>&>& triangles,
     const std::list<std::vector<FixedArray<TPos, 2>>>& contours,
     const std::list<FixedArray<TPos, 2>>& highlighted_nodes,
     const std::list<FixedArray<TPos, 2>>& crossed_nodes)
@@ -463,7 +463,7 @@ StbImage3 Mlib::plot_mesh(
     const FixedArray<size_t, 2>& image_size,
     size_t line_thickness,
     size_t point_size,
-    const std::list<PTri>& triangles,
+    const SizedForwardRange<const PTri&>& triangles,
     const std::list<std::vector<p2t::Point*>>& contours,
     const std::list<p2t::Point*>& highlighted_nodes,
     const std::list<p2t::Point*>& crossed_nodes)
@@ -477,7 +477,7 @@ StbImage3 Mlib::plot_mesh(
         image_size,
         line_thickness,
         point_size,
-        c.triangles_2d,
+        as_sized_forward_range_ref(c.triangles_2d),
         c.contours_2d,
         c.highlighted_nodes_2d,
         c.crossed_nodes_2d);
@@ -488,7 +488,7 @@ StbImage3 Mlib::plot_mesh(
     const FixedArray<size_t, 2>& image_size,
     size_t line_thickness,
     size_t point_size,
-    const std::list<FixedArray<float, 3, 2>>& triangles,
+    const SizedForwardRange<const FixedArray<float, 3, 2>&>& triangles,
     const std::list<std::list<FixedArray<float, 2>>>& contours,
     const std::list<FixedArray<float, 2>>& highlighted_nodes,
     const std::list<FixedArray<float, 2>>& crossed_nodes);
@@ -498,7 +498,7 @@ StbImage3 Mlib::plot_mesh(
     const FixedArray<size_t, 2>& image_size,
     size_t line_thickness,
     size_t point_size,
-    const std::list<const FixedArray<ColoredVertex<float>, 3>*>& triangles,
+    const SizedForwardRange<const FixedArray<ColoredVertex<float>, 3>*>& triangles,
     const std::list<std::list<FixedArray<float, 3>>>& contours,
     const std::list<FixedArray<float, 3>>& highlighted_nodes,
     const std::list<FixedArray<float, 3>>& crossed_nodes);
@@ -508,7 +508,7 @@ StbImage3 Mlib::plot_mesh(
     const FixedArray<size_t, 2>& image_size,
     size_t line_thickness,
     size_t point_size,
-    const std::list<FixedArray<float, 3, 2>>& triangles,
+    const SizedForwardRange<const FixedArray<float, 3, 2>&>& triangles,
     const std::list<std::vector<FixedArray<float, 2>>>& contours,
     const std::list<FixedArray<float, 2>>& highlighted_nodes,
     const std::list<FixedArray<float, 2>>& crossed_nodes);
@@ -518,7 +518,7 @@ StbImage3 Mlib::plot_mesh(
     const FixedArray<size_t, 2>& image_size,
     size_t line_thickness,
     size_t point_size,
-    const std::list<FixedArray<CompressedScenePos, 3, 2>>& triangles,
+    const SizedForwardRange<const FixedArray<CompressedScenePos, 3, 2>&>& triangles,
     const std::list<std::list<FixedArray<CompressedScenePos, 2>>>& contours,
     const std::list<FixedArray<CompressedScenePos, 2>>& highlighted_nodes,
     const std::list<FixedArray<CompressedScenePos, 2>>& crossed_nodes);
@@ -528,7 +528,7 @@ StbImage3 Mlib::plot_mesh(
     const FixedArray<size_t, 2>& image_size,
     size_t line_thickness,
     size_t point_size,
-    const std::list<const FixedArray<ColoredVertex<CompressedScenePos>, 3>*>& triangles,
+    const SizedForwardRange<const FixedArray<ColoredVertex<CompressedScenePos>, 3>*>& triangles,
     const std::list<std::list<FixedArray<CompressedScenePos, 3>>>& contours,
     const std::list<FixedArray<CompressedScenePos, 3>>& highlighted_nodes,
     const std::list<FixedArray<CompressedScenePos, 3>>& crossed_nodes);
@@ -538,7 +538,7 @@ StbImage3 Mlib::plot_mesh(
     const FixedArray<size_t, 2>& image_size,
     size_t line_thickness,
     size_t point_size,
-    const std::list<FixedArray<CompressedScenePos, 3, 2>>& triangles,
+    const SizedForwardRange<const FixedArray<CompressedScenePos, 3, 2>&>& triangles,
     const std::list<std::vector<FixedArray<CompressedScenePos, 2>>>& contours,
     const std::list<FixedArray<CompressedScenePos, 2>>& highlighted_nodes,
     const std::list<FixedArray<CompressedScenePos, 2>>& crossed_nodes);
@@ -546,7 +546,7 @@ StbImage3 Mlib::plot_mesh(
 template
 void Mlib::plot_mesh(
     Svg<double>& svg,
-    const std::list<FixedArray<float, 3, 2>>& triangles,
+    const SizedForwardRange<const FixedArray<float, 3, 2>&>& triangles,
     const std::list<FixedArray<float, 2, 2>>& edges,
     const std::list<std::list<FixedArray<float, 2>>>& contours,
     const std::list<FixedArray<float, 2>>& highlighted_nodes,
@@ -555,7 +555,7 @@ void Mlib::plot_mesh(
 template
 void Mlib::plot_mesh(
     Svg<double>& svg,
-    const std::list<FixedArray<CompressedScenePos, 3, 2>>& triangles,
+    const SizedForwardRange<const FixedArray<CompressedScenePos, 3, 2>&>& triangles,
     const std::list<FixedArray<CompressedScenePos, 2, 2>>& edges,
     const std::list<std::list<FixedArray<CompressedScenePos, 2>>>& contours,
     const std::list<FixedArray<CompressedScenePos, 2>>& highlighted_nodes,
@@ -564,7 +564,7 @@ void Mlib::plot_mesh(
 template
 void Mlib::plot_mesh(
     Svg<double>& svg,
-    const std::list<const FixedArray<ColoredVertex<float>, 3>*>& triangles,
+    const SizedForwardRange<const FixedArray<ColoredVertex<float>, 3>*>& triangles,
     const std::list<std::list<FixedArray<float, 3>>>& contours,
     const std::list<FixedArray<float, 3>>& highlighted_nodes,
     float line_width);
@@ -572,7 +572,7 @@ void Mlib::plot_mesh(
 template
 void Mlib::plot_mesh(
     Svg<double>& svg,
-    const std::list<const FixedArray<ColoredVertex<CompressedScenePos>, 3>*>& triangles,
+    const SizedForwardRange<const FixedArray<ColoredVertex<CompressedScenePos>, 3>*>& triangles,
     const std::list<std::list<FixedArray<CompressedScenePos, 3>>>& contours,
     const std::list<FixedArray<CompressedScenePos, 3>>& highlighted_nodes,
     CompressedScenePos line_width);

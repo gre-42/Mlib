@@ -365,7 +365,7 @@ void TriangleList<TPos>::extrude(
             tris.push_back(&t);
         }
     }
-    std::unordered_set<std::pair<O, O>> contour_edges = find_contour_edges(tris);
+    std::unordered_set<std::pair<O, O>> contour_edges = find_contour_edges(as_sized_forward_range_val(tris));
     std::unordered_set<O> moved_vertices;
     for (auto& t : tris) {
         FixedArray<ColoredVertex<TPos>, 3> t_old = *t;

@@ -32,7 +32,7 @@ void Mlib::draw_boundary_barriers(
     ContourDetectionStrategy contour_detection_strategy)
 {
     auto& primary_rendering_resources = RenderingContextStack::primary_rendering_resources();
-    auto contours = find_contours(inner_triangles, contour_detection_strategy);
+    auto contours = find_contours(as_sized_forward_range_ref(inner_triangles), contour_detection_strategy);
     const auto& tl = tls.emplace_back(std::make_shared<TriangleList<CompressedScenePos>>(
         "boundary_barriers",
         material,

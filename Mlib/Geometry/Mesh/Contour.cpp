@@ -13,12 +13,12 @@ using namespace Mlib;
 
 template <class TPos>
 std::unordered_set<std::pair<OrderableFixedArray<TPos, 3>, OrderableFixedArray<TPos, 3>>>
-    Mlib::find_contour_edges(const std::list<const FixedArray<ColoredVertex<TPos>, 3>*>& triangles)
+    Mlib::find_contour_edges(const SizedForwardRange<const FixedArray<ColoredVertex<TPos>, 3>*>& triangles)
 {
     using O = OrderableFixedArray<TPos, 3>;
 
     std::unordered_set<std::pair<O, O>> edges;
-    for (const auto& t : triangles) {
+    for (const auto& t : triangles.iterable()) {
         auto safe_insert_edge = [&edges, &t, &triangles](size_t a, size_t b){
             auto edge = std::make_pair(O((*t)(a).position), O((*t)(b).position));
             if (!edges.insert(edge).second) {
@@ -36,7 +36,7 @@ std::unordered_set<std::pair<OrderableFixedArray<TPos, 3>, OrderableFixedArray<T
         safe_insert_edge(1, 2);
         safe_insert_edge(2, 0);
     }
-    for (const auto& t : triangles) {
+    for (const auto& t : triangles.iterable()) {
         edges.erase(std::make_pair(O((*t)(1).position), O((*t)(0).position)));
         edges.erase(std::make_pair(O((*t)(2).position), O((*t)(1).position)));
         edges.erase(std::make_pair(O((*t)(0).position), O((*t)(2).position)));
@@ -46,18 +46,18 @@ std::unordered_set<std::pair<OrderableFixedArray<TPos, 3>, OrderableFixedArray<T
 
 template <class TPos>
 std::unordered_set<std::pair<OrderableFixedArray<TPos, 3>, OrderableFixedArray<TPos, 3>>>
-    Mlib::find_contour_edges(const std::list<FixedArray<ColoredVertex<TPos>, 3>*>& triangles)
+    Mlib::find_contour_edges(const SizedForwardRange<FixedArray<ColoredVertex<TPos>, 3>*>& triangles)
 {
     std::list<const FixedArray<ColoredVertex<TPos>, 3>*> t2;
-    for (const auto& t : triangles) {
+    for (const auto& t : triangles.iterable()) {
         t2.push_back(t);
     }
-    return find_contour_edges(t2);
+    return find_contour_edges(as_sized_forward_range_val(t2));
 }
 
 template <class TPos>
 std::list<std::list<FixedArray<TPos, 3>>> Mlib::find_contours(
-    const std::list<const FixedArray<ColoredVertex<TPos>, 3>*>& triangles,
+    const SizedForwardRange<const FixedArray<ColoredVertex<TPos>, 3>*>& triangles,
     ContourDetectionStrategy strategy)
 {
     using O = OrderableFixedArray<TPos, 3>;
@@ -65,14 +65,14 @@ std::list<std::list<FixedArray<TPos, 3>>> Mlib::find_contours(
 
     if (strategy == ContourDetectionStrategy::TRIANGLE) {
         std::list<std::list<FixedArray<TPos, 3>>> result;
-        for (const auto& t : triangles) {
+        for (const auto& t : triangles.iterable()) {
             result.push_back({(*t)(0).position, (*t)(1).position, (*t)(2).position});
         }
         return result;
     } else if (strategy == ContourDetectionStrategy::NODE_NEIGHBOR) {
         std::unordered_set<std::pair<O, O>> edges = find_contour_edges(triangles);
         std::unordered_map<O, O> neighbors;
-        for (const auto& t : triangles) {
+        for (const auto& t : triangles.iterable()) {
             auto safe_insert_neighbor = [&edges, &neighbors, &t, &triangles](size_t a, size_t b) {
                 auto v = std::make_pair(O((*t)(a).position), O((*t)(b).position));
                 if (edges.find(v) != edges.end()) {
@@ -113,7 +113,7 @@ std::list<std::list<FixedArray<TPos, 3>>> Mlib::find_contours(
         //         }
         //     }
         // };
-        for (const auto& t : triangles) {
+        for (const auto& t : triangles.iterable()) {
             try {
                 auto it0 = edge_neighbors.find({O((*t)(1).position), O((*t)(0).position)});
                 auto it1 = edge_neighbors.find({O((*t)(2).position), O((*t)(1).position)});
@@ -357,49 +357,49 @@ std::list<std::list<FixedArray<TPos, 3>>> Mlib::find_contours(
 
 template <class TPos>
 std::list<std::list<FixedArray<TPos, 3>>> Mlib::find_contours(
-    const std::list<FixedArray<ColoredVertex<TPos>, 3>>& triangles,
+    const SizedForwardRange<const FixedArray<ColoredVertex<TPos>, 3>&>& triangles,
     ContourDetectionStrategy strategy)
 {
     std::list<const FixedArray<ColoredVertex<TPos>, 3>*> tris;
-    for (auto& t : triangles) {
+    for (auto& t : triangles.iterable()) {
         const FixedArray<ColoredVertex<TPos>, 3>& tt = t;
         tris.push_back(const_cast<FixedArray<ColoredVertex<TPos>, 3>*>(&tt));
     }
-    return find_contours(tris, strategy);
+    return find_contours(as_sized_forward_range_val(tris), strategy);
 }
 
 template
 std::unordered_set<std::pair<OrderableFixedArray<float, 3>, OrderableFixedArray<float, 3>>>
-    Mlib::find_contour_edges(const std::list<const FixedArray<ColoredVertex<float>, 3>*>& triangles);
+    Mlib::find_contour_edges(const SizedForwardRange<const FixedArray<ColoredVertex<float>, 3>*>& triangles);
 
 template
 std::unordered_set<std::pair<OrderableFixedArray<float, 3>, OrderableFixedArray<float, 3>>>
-    Mlib::find_contour_edges(const std::list<FixedArray<ColoredVertex<float>, 3>*>& triangles);
+    Mlib::find_contour_edges(const SizedForwardRange<FixedArray<ColoredVertex<float>, 3>*>& triangles);
 
 template
 std::list<std::list<FixedArray<float, 3>>> Mlib::find_contours(
-    const std::list<const FixedArray<ColoredVertex<float>, 3>*>& triangles,
+    const SizedForwardRange<const FixedArray<ColoredVertex<float>, 3>*>& triangles,
     ContourDetectionStrategy strategy);
 
 template
 std::list<std::list<FixedArray<float, 3>>> Mlib::find_contours(
-    const std::list<FixedArray<ColoredVertex<float>, 3>>& triangles,
+    const SizedForwardRange<const FixedArray<ColoredVertex<float>, 3>&>& triangles,
     ContourDetectionStrategy strategy);
 
 template
 std::unordered_set<std::pair<OrderableFixedArray<CompressedScenePos, 3>, OrderableFixedArray<CompressedScenePos, 3>>>
-    Mlib::find_contour_edges(const std::list<const FixedArray<ColoredVertex<CompressedScenePos>, 3>*>& triangles);
+    Mlib::find_contour_edges(const SizedForwardRange<const FixedArray<ColoredVertex<CompressedScenePos>, 3>*>& triangles);
 
 template
 std::unordered_set<std::pair<OrderableFixedArray<CompressedScenePos, 3>, OrderableFixedArray<CompressedScenePos, 3>>>
-    Mlib::find_contour_edges(const std::list<FixedArray<ColoredVertex<CompressedScenePos>, 3>*>& triangles);
+    Mlib::find_contour_edges(const SizedForwardRange<FixedArray<ColoredVertex<CompressedScenePos>, 3>*>& triangles);
 
 template
 std::list<std::list<FixedArray<CompressedScenePos, 3>>> Mlib::find_contours(
-    const std::list<const FixedArray<ColoredVertex<CompressedScenePos>, 3>*>& triangles,
+    const SizedForwardRange<const FixedArray<ColoredVertex<CompressedScenePos>, 3>*>& triangles,
     ContourDetectionStrategy strategy);
 
 template
 std::list<std::list<FixedArray<CompressedScenePos, 3>>> Mlib::find_contours(
-    const std::list<FixedArray<ColoredVertex<CompressedScenePos>, 3>>& triangles,
+    const SizedForwardRange<const FixedArray<ColoredVertex<CompressedScenePos>, 3>&>& triangles,
     ContourDetectionStrategy strategy);

@@ -1,9 +1,9 @@
 #include "Region_Bvh.hpp"
 #include <Mlib/Geometry/Colored_Vertex.hpp>
 #include <Mlib/Geometry/Exceptions/Triangle_Exception.hpp>
+#include <Mlib/Geometry/Mesh/Poly_2_Tri_Wrapper/PTri.hpp>
 #include <Mlib/Geometry/Primitives/Point_Triangle_Intersection.hpp>
 #include <Mlib/Geometry/Triangle_Is_Right_Handed.hpp>
-#include <Mlib/Osm_Loader/Osm_Map_Resource/PTri.hpp>
 #include <Mlib/Scene_Config/Bvh_Config.hpp>
 #include <Mlib/Stats/Mean.hpp>
 

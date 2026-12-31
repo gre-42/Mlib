@@ -32,7 +32,7 @@ void Mlib::delete_backfacing_triangles(
             FixedArray<size_t, 2>{2000u, 2000u},    // image_size
             0,                                      // line_thickness
             0,                                      // point_size
-            good_triangles,                         // triangles
+            as_sized_forward_range_val(good_triangles),             // triangles
             {},                                     // contour
             {},
             std::list<FixedArray<CompressedScenePos, 3>>(crossed_nodes.begin(), crossed_nodes.end()))

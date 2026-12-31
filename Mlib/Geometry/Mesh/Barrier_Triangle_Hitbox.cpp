@@ -81,7 +81,7 @@ std::vector<std::shared_ptr<ColoredVertexArray<TPos>>> Mlib::create_barrier_tria
     for (const auto& t : cva.triangles) {
         triangle_ptrs.push_back(&t);
     }
-    auto contour_edges = find_contour_edges(triangle_ptrs);
+    auto contour_edges = find_contour_edges(as_sized_forward_range_val(triangle_ptrs));
 
     VertexNormals<TPos, float> vertex_normals;
     vertex_normals.add_triangles(cva.triangles.begin(), cva.triangles.end());

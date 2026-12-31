@@ -26,7 +26,7 @@ void Mlib::draw_waysides(
 {
     ResourceNameCycle rnc{distances.resource_names};
     FastNormalRandomNumberGenerator<float> scale_rng{ 0, 1.f, 0.2f };
-    auto contours = find_contours(inner_triangles, contour_detection_strategy);
+    auto contours = find_contours(as_sized_forward_range_ref(inner_triangles), contour_detection_strategy);
 
     for (const auto& contour_coarse : contours) {
         auto interp = contour_interpolator(contour_coarse, ContourClosedness::OPEN_OR_CLOSED_WITH_LAST_ELEMENT);

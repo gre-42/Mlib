@@ -7,6 +7,7 @@
 #include <Mlib/Geometry/Mesh/Plot.hpp>
 #include <Mlib/Hashing/Hash_Of_Pair.hpp>
 #include <Mlib/Images/StbImage3.hpp>
+#include <Mlib/Iterator/Sized_Forward_Range.hpp>
 #include <Mlib/Os/Env.hpp>
 #include <list>
 #include <stdexcept>
@@ -21,20 +22,20 @@ enum class ContourDetectionStrategy;
 
 template <class TPos>
 std::unordered_set<std::pair<OrderableFixedArray<TPos, 3>, OrderableFixedArray<TPos, 3>>>
-    find_contour_edges(const std::list<const FixedArray<ColoredVertex<TPos>, 3>*>& triangles);
+    find_contour_edges(const SizedForwardRange<const FixedArray<ColoredVertex<TPos>, 3>*>& triangles);
 
 template <class TPos>
 std::unordered_set<std::pair<OrderableFixedArray<TPos, 3>, OrderableFixedArray<TPos, 3>>>
-    find_contour_edges(const std::list<FixedArray<ColoredVertex<TPos>, 3>*>& triangles);
+    find_contour_edges(const SizedForwardRange<FixedArray<ColoredVertex<TPos>, 3>*>& triangles);
 
 template <class TPos>
 std::list<std::list<FixedArray<TPos, 3>>> find_contours(
-    const std::list<const FixedArray<ColoredVertex<TPos>, 3>*>& triangles,
+    const SizedForwardRange<const FixedArray<ColoredVertex<TPos>, 3>*>& triangles,
     ContourDetectionStrategy strategy);
 
 template <class TPos>
 std::list<std::list<FixedArray<TPos, 3>>> find_contours(
-    const std::list<FixedArray<ColoredVertex<TPos>, 3>>& triangles,
+    const SizedForwardRange<const FixedArray<ColoredVertex<TPos>, 3>&>& triangles,
     ContourDetectionStrategy strategy);
 
 template <class TPoint, class TNeighborsMap, class TToPoint>
@@ -196,7 +197,7 @@ void extract_triangles_inside_contours(
                                     FixedArray<size_t, 2>{ 12000u, 12000u },
                                     0,                                  // thickness
                                     2,                                  // point size
-                                    triangles,
+                                    as_sized_forward_range_ref(triangles),
                                     { contours[contour_id], contours[it->second] },
                                     { O{a}, O{b}, O{c} },
                                     {}).T().reversed(0).save_to_file(dbf);
