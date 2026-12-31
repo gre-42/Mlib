@@ -1494,9 +1494,7 @@ void RigidBodyVehicle::set_scene_node(
     node_name_ = std::move(node_name);
 
     node->set_absolute_movable({ *this, loc });
-    if (is_avatar()) {
-        node->insert_node_hider(nullptr, { *this, loc });
-    }
+    node->insert_node_hider(nullptr, { *this, loc });
     on_clear_scene_node_.set(node->on_clear, loc);
     on_clear_scene_node_.early.add([this, node](){
         if (node->has_absolute_movable()) {

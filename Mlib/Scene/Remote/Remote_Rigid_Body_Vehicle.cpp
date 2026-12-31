@@ -332,7 +332,6 @@ DanglingBaseClassPtr<RemoteRigidBodyVehicle> RemoteRigidBodyVehicle::try_create_
     }();
     auto rb = get_rigid_body_vehicle(pnode.get(), CURRENT_SOURCE_LOCATION);
     rb->flags_ = flags;
-    rb->flags_local_ |= RigidBodyVehicleFlagsLocal::WAITING_FOR_INITIAL_POSITION_OR_VELOCITY;
     rb->remote_object_id_ = remote_object_id;
     if (!owner_site_id.has_value()) {
         throw std::runtime_error("Owner site ID not set");
