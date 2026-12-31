@@ -98,4 +98,28 @@ private:
     tsize size_;
 };
 
+template <IterableWithSize Iws>
+auto gengen_val(Iws&& iws) {
+    using T = std::ranges::range_value_t<Iws>;
+    using tsize = std::ranges::range_size_t<Iws>;
+    return RewindableGeneratorWithSize<T, tsize>{ std::forward<Iws>(iws) };
+}
+
+// Standard-gengen for read-only templates:
+// Gives const Elem& (for references) or Elem (for Prvalue-views)
+template <IterableWithSize Iws>
+auto gengen_ref(Iws&& iws) {
+    using T = std::ranges::range_const_reference_t<Iws>;
+    using tsize = std::ranges::range_size_t<Iws>;
+    return RewindableGeneratorWithSize<T, tsize>{ std::forward<Iws>(iws) };
+}
+
+// Mutable templates (e.g. unique_ptr out-parameters):
+template <IterableWithSize Iws>
+auto gengen_mut(Iws&& iws) {
+    using T = std::ranges::range_reference_t<Iws>;
+    using tsize = std::ranges::range_size_t<Iws>;
+    return RewindableGeneratorWithSize<T, tsize>{ std::forward<Iws>(iws) };
+}
+
 } // namespace Mlib
