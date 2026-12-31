@@ -11,9 +11,9 @@
 
 using namespace Mlib;
 
-void Mlib::plot_tris(const std::string& filename, const std::list<PTri>& tris) {
+void Mlib::plot_tris(const std::string& filename, const SizedForwardRange<PTri>& tris) {
     std::list<FixedArray<ColoredVertex<double>, 3>> triangles;
-    for (const auto& t : tris) {
+    for (const auto& t : tris.iterable()) {
         triangles.push_back(FixedArray<ColoredVertex<double>, 3>{
             ColoredVertex<double>{{t[0]->x, t[0]->y, 0.}, Colors::WHITE, {0.f, 0.f}, {0.f, 0.f, 1.f}, {0.f, 1.f, 0.f}},
             ColoredVertex<double>{{t[1]->x, t[1]->y, 0.}, Colors::WHITE, {0.f, 0.f}, {0.f, 0.f, 1.f}, {0.f, 1.f, 0.f}},
@@ -28,12 +28,12 @@ void Mlib::plot_tris(const std::string& filename, const std::list<PTri>& tris) {
 
 void Mlib::plot_tris(
     const std::string& filename,
-    const std::list<FixedArray<ColoredVertex<CompressedScenePos>, 3>>& tris,
+    const SizedForwardRange<const FixedArray<ColoredVertex<CompressedScenePos>, 3>&>& tris,
     const std::set<OrderableFixedArray<CompressedScenePos, 3>>& highlighted_points)
 {
     std::list<FixedArray<ColoredVertex<CompressedScenePos>, 3>> standard_triangles;
     std::list<FixedArray<ColoredVertex<CompressedScenePos>, 3>> highlighted_triangles;
-    for (const auto& t : tris) {
+    for (const auto& t : tris.iterable()) {
         bool is_highlighted = false;
         for (auto& v : t.flat_iterable()) {
             if (highlighted_points.contains(make_orderable(v.position))) {
@@ -47,13 +47,11 @@ void Mlib::plot_tris(
             standard_triangles.push_back(t);
         }
     }
-    using L3 = std::list<FixedArray<ColoredVertex<CompressedScenePos>, 3>>;
-    using L4 = std::list<FixedArray<ColoredVertex<CompressedScenePos>, 4>>;
     save_obj(
         filename,
         IndexedFaceSet<float, CompressedScenePos, size_t>{std::vector{
-            NamedInputPolygons<L3, L4>{"standard", "", standard_triangles, {}},
-            NamedInputPolygons<L3, L4>{"highlighted", "", highlighted_triangles, {}} }},
+            NamedInputPolygons<CompressedScenePos>{"standard", "", standard_triangles, {}},
+            NamedInputPolygons<CompressedScenePos>{"highlighted", "", highlighted_triangles, {}} }},
         nullptr);  // material
 }
 

@@ -107,6 +107,10 @@ public:
         return model_->iterable();
     }
 
+    bool empty() const noexcept {
+        return size_ == 0;
+    }
+
     tsize size() const noexcept {
         return size_;
     }

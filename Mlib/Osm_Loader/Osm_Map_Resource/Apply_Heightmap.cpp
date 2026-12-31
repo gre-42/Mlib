@@ -192,7 +192,7 @@ void Mlib::apply_heightmap(
         }
         save_obj(
             *filename,
-            IndexedFaceSet<float, CompressedScenePos, size_t>{ tcp },
+            IndexedFaceSet<float, CompressedScenePos, size_t>{ as_sized_forward_range_ref(tcp) },
             nullptr);  // material
     }
     // Transfer smoothening of street nodes to the triangles they produced.

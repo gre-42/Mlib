@@ -2,6 +2,7 @@
 #include <Mlib/Array/Fixed_Array.hpp>
 #include <Mlib/Geometry/Material/Aggregate_Mode.hpp>
 #include <Mlib/Initialization/Default_Uninitialized_Vector.hpp>
+#include <Mlib/Iterator/Sized_Forward_Range.hpp>
 #include <Mlib/Math/Interp_Fwd.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Elements/Elements.hpp>
 #include <Mlib/Scene_Config/Scene_Precision.hpp>
@@ -174,7 +175,7 @@ private:
     std::map<OrderableFixedArray<OrderableFixedArray<float, 3>, 3>, TriangleMaterial> tags_;
 };*/
 
-void colorize_height_map(std::list<FixedArray<ColoredVertex<CompressedScenePos>, 3>>& triangles);
+void colorize_height_map(SizedForwardRange<FixedArray<ColoredVertex<CompressedScenePos>, 3>&>& triangles);
 
 std::vector<FixedArray<CompressedScenePos, 2>> removed_duplicates(const std::vector<FixedArray<CompressedScenePos, 2>>& nodes, bool verbose = true);
 std::list<FixedArray<CompressedScenePos, 2>> removed_duplicates(const std::list<FixedArray<CompressedScenePos, 2>>& nodes, bool verbose = true);

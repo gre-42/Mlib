@@ -420,10 +420,10 @@ private:
     std::map<OrderableFixedArray<OrderableFixedArray<float, 3>, 3>, TriangleMaterial> tags_;
 };*/
 
-void Mlib::colorize_height_map(std::list<FixedArray<ColoredVertex<CompressedScenePos>, 3>>& triangles)
+void Mlib::colorize_height_map(SizedForwardRange<FixedArray<ColoredVertex<CompressedScenePos>, 3>&>& triangles)
 {
     StaticFaceLighting sfl{ true }; // true == swap_yz
-    for (auto& t : triangles) {
+    for (auto& t : triangles.iterable()) {
         t(0).color = Colors::from_rgb(sfl.get_color(Colors::to_rgb(t(0).color), t(0).normal));
         t(1).color = Colors::from_rgb(sfl.get_color(Colors::to_rgb(t(1).color), t(1).normal));
         t(2).color = Colors::from_rgb(sfl.get_color(Colors::to_rgb(t(2).color), t(2).normal));

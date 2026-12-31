@@ -12,27 +12,29 @@ WayBvh::WayBvh()
     : bvh_{{(CompressedScenePos)100.f, (CompressedScenePos)100.f}, BVH_LEVELS_100}
 {}
 
-WayBvh::WayBvh(const std::list<Line2d>& way_segments)
+WayBvh::WayBvh(const SizedForwardRange<const Line2d&>& way_segments)
     : WayBvh{}
 {
-    for (const auto& s : way_segments) {
+    for (const auto& s : way_segments.iterable()) {
         bvh_.insert(AxisAlignedBoundingBox<CompressedScenePos, 2>::from_points(s), s);
     }
 }
 
 WayBvh::~WayBvh() = default;
 
-void WayBvh::add_path(const std::list<FixedArray<CompressedScenePos, 2>>& path) {
+void WayBvh::add_path(const SizedForwardRange<const FixedArray<CompressedScenePos, 2>&>& path) {
     if (path.empty()) {
         return;
     }
-    auto right = path.begin();
+    auto ipath = path.iterable();
+    auto right = ipath.begin();
     while (true) {
-        auto left = right++;
-        if (right == path.end()) {
+        const auto& left = *right;
+        ++right;
+        if (right == ipath.end()) {
             break;
         }
-        Line2d s{*left, *right};
+        Line2d s{left, *right};
         bvh_.insert(AxisAlignedBoundingBox<CompressedScenePos, 2>::from_points(s), s);
     }
 }

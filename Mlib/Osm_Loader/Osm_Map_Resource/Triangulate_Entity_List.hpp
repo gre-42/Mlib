@@ -11,6 +11,7 @@
 #include <Mlib/Geometry/Mesh/Terrain_Uv.hpp>
 #include <Mlib/Geometry/Mesh/Triangle_Largest_Cosine.hpp>
 #include <Mlib/Geometry/Mesh/Triangle_List.hpp>
+#include <Mlib/Iterator/Sized_Forward_Range.hpp>
 #include <Mlib/Math/Orderable_Fixed_Array.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Bounding_Info.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Compute_Area.hpp>
@@ -31,11 +32,11 @@ namespace Mlib {
 
 static const float BAD_TRIANGLE_COS = 1 - 1e-8f;
 
-void plot_tris(const std::string& filename, const std::list<PTri>& tris);
+void plot_tris(const std::string& filename, const SizedForwardRange<PTri>& tris);
 
 void plot_tris(
     const std::string& filename,
-    const std::list<FixedArray<ColoredVertex<CompressedScenePos>, 3>>& tris,
+    const SizedForwardRange<const FixedArray<ColoredVertex<CompressedScenePos>, 3>&>& tris,
     const std::set<OrderableFixedArray<CompressedScenePos, 3>>& highlighted_points);
 
 void plot_contours(const std::string& filename, const NonCopyingVector<std::vector<p2t::Point*>>& p2t_contours, double scale);

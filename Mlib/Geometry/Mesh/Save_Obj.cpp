@@ -16,9 +16,7 @@ void save_obj_with_materials(
     std::set<std::string> names;
     std::map<Material, size_t> material_indices;
     std::map<std::string, ObjMaterial> obj_materials;
-    std::vector<NamedInputPolygons<
-        decltype(cvas.front()->triangles),
-        decltype(cvas.front()->quads)>> ipolys;
+    std::vector<NamedInputPolygons<TPos>> ipolys;
     ipolys.reserve(cvas.size());
     for (const std::shared_ptr<TContainer>& cva : cvas) {
         if (cva->meta.name.empty()) {
