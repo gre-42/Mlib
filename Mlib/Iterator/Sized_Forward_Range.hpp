@@ -1,5 +1,6 @@
 #pragma once
 #include <Mlib/Iterator/Generator.hpp>
+#include <Mlib/Iterator/Ranges_Polyfill.cpp>
 #include <concepts>
 #include <memory>
 #include <ranges>
@@ -132,7 +133,7 @@ auto as_sized_forward_range_val(R&& r) {
 // Gives const Elem& (for references) or Elem (for Prvalue-views)
 template <SizedForwardRangeLike R>
 auto as_sized_forward_range_ref(R&& r) {
-    using T = std::ranges::range_const_reference_t<R>;
+    using T = polyfill::range_const_reference_t<R>;
     using tsize = std::ranges::range_size_t<R>;
     return SizedForwardRange<T, tsize>{ std::forward<R>(r) };
 }
