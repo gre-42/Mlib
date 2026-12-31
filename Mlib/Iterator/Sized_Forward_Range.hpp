@@ -8,7 +8,11 @@
 
 namespace Mlib {
 
-// Public interface for own multi-pass implementations
+// Force multi-pass and known size
+template <class R>
+concept SizedForwardRangeLike =
+    std::ranges::forward_range<R> && std::ranges::sized_range<R>;
+
 template <class T>
 class IForwardRange {
 public:
@@ -40,34 +44,31 @@ concept YieldableAs =
          std::remove_reference_t<std::ranges::range_reference_t<R>>,
          std::remove_reference_t<T>>);
 
-// Internal adapter implementation for arbitrary std::ranges::sized_range
-template <class Storage, class T>
+template <class View, class T>
 class ContainerForwardRange final : public IForwardRange<T> {
 public:
-    template <class S>
-    explicit ContainerForwardRange(S&& s)
-        : storage_{ std::forward<S>(s) }
+    explicit ContainerForwardRange(View v)
+        : view_{ std::move(v) }
     {}
 
     Generator<T> iterable() override {
-        return [](auto& container) -> Generator<T> {
-            for (auto&& x : container) {
+        return [](View& v) -> Generator<T> {
+            for (auto&& x : v) {
                 if constexpr (std::is_rvalue_reference_v<T>) {
                     co_yield std::move(x);
                 } else {
                     co_yield std::forward<decltype(x)>(x);
                 }
             }
-        }(storage_);
+        }(view_);
     }
 
 private:
-    Storage storage_;
+    View view_;
 };
 
 } // namespace detail
 
-// Value wrapper: Contains multi-pass generator + immutable size
 template <class T, class tsize>
 class SizedForwardRange {
 public:
@@ -78,17 +79,17 @@ public:
         , model_{ nullptr }
     {}
 
-    // Constructor for arbitrary sized_ranges (implicit convertion at function calls)
-    template <std::ranges::sized_range R>
+    template <SizedForwardRangeLike R>
         requires (!detail::is_sized_forward_range_v<std::remove_cvref_t<R>>) &&
                  (!std::derived_from<std::remove_cvref_t<R>, Interface>) &&
-                 detail::YieldableAs<R, T>
+                 detail::YieldableAs<R, T> &&
+                 std::ranges::viewable_range<R>
     SizedForwardRange(R&& r)
         : size_{ static_cast<tsize>(std::ranges::size(r)) }
-        , model_{ std::make_unique<detail::ContainerForwardRange<R, T>>(std::forward<R>(r)) }
+        , model_{ std::make_unique<detail::ContainerForwardRange<std::views::all_t<R>, T>>(
+              std::views::all(std::forward<R>(r))) }
     {}
 
-    // Constructor for own subclasses of IForwardRange<T> + explicit size
     SizedForwardRange(std::unique_ptr<Interface> model, tsize size) noexcept
         : size_{ size }
         , model_{ std::move(model) }
@@ -120,7 +121,8 @@ private:
     std::unique_ptr<Interface> model_;
 };
 
-template <std::ranges::sized_range R>
+// Elements per value
+template <SizedForwardRangeLike R>
 auto as_sized_forward_range_val(R&& r) {
     using T = std::ranges::range_value_t<R>;
     using tsize = std::ranges::range_size_t<R>;
@@ -128,7 +130,7 @@ auto as_sized_forward_range_val(R&& r) {
 }
 
 // Gives const Elem& (for references) or Elem (for Prvalue-views)
-template <std::ranges::sized_range R>
+template <SizedForwardRangeLike R>
 auto as_sized_forward_range_ref(R&& r) {
     using T = std::ranges::range_const_reference_t<R>;
     using tsize = std::ranges::range_size_t<R>;
@@ -136,7 +138,7 @@ auto as_sized_forward_range_ref(R&& r) {
 }
 
 // Mutable templates (e.g. unique_ptr out-parameters):
-template <std::ranges::sized_range R>
+template <SizedForwardRangeLike R>
 auto as_sized_forward_range_mut(R&& r) {
     using T = std::ranges::range_reference_t<R>;
     using tsize = std::ranges::range_size_t<R>;
