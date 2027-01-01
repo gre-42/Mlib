@@ -53,6 +53,12 @@ FollowMovable::~FollowMovable() {
 void FollowMovable::initialize(const DanglingBaseClassRef<SceneNode>& follower_node) {
     initialized_ = true;
     advance_time(NAN);
+    if (any(isnan(transformation_matrix_.t))) {
+        throw std::runtime_error("FollowMovable translation not set");
+    }
+    if (any(isnan(transformation_matrix_.R))) {
+        throw std::runtime_error("FollowMovable rotation not set");
+    }
     follower_node->set_absolute_pose(
         transformation_matrix_.t,
         matrix_2_tait_bryan_angles(transformation_matrix_.R),
