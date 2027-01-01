@@ -2,10 +2,10 @@
 #include <Mlib/Iterator/Enumerate.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Bounds_Bvh.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Elements/Nodes_And_Ways.hpp>
+#include <Mlib/Osm_Loader/Osm_Map_Resource/Load_Osm_Xml.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Bounds.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Insert.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Resource_Config.hpp>
-#include <Mlib/Osm_Loader/Osm_Map_Resource/Parse_Osm_Xml.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Remove_Elements.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Set_Smoothen_Ways.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Transform_Osm_Nodes.hpp>
@@ -26,7 +26,7 @@ void Mlib::assemble_osm_xmls(
         for (const auto& [i, layer] : enumerate(config.filenames)) {
             NodesAndWays layer_naws;
             OsmBounds layer_bounds{ config.scale };
-            parse_osm_xml(
+            load_osm_xml(
                 layer,
                 layer_bounds,
                 layer_naws.geo_nodes,
@@ -63,7 +63,7 @@ void Mlib::assemble_osm_xmls(
         for (const auto& [i, insert] : enumerate(config.insert)) {
             NodesAndWays inserted_naws;
             OsmBounds inserted_bounds{ config.scale };
-            parse_osm_xml(
+            load_osm_xml(
                 insert.osm.local_path(),
                 inserted_bounds,
                 inserted_naws.geo_nodes,

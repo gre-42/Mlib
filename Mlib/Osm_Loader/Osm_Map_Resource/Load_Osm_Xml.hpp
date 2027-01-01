@@ -26,7 +26,7 @@ enum class LayerRole {
 
 class OsmBounds;
 
-void parse_osm_xml(
+void load_osm_xml(
     const std::string& filename,
     OsmBounds& bounds,
     std::map<std::string, GeoNode>& geo_nodes,

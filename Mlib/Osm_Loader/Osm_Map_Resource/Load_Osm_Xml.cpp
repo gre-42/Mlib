@@ -1,4 +1,4 @@
-#include "Parse_Osm_Xml.hpp"
+#include "Load_Osm_Xml.hpp"
 #include <Mlib/Compression/Compressed_File.hpp>
 #include <Mlib/Math/Fixed_Math.hpp>
 #include <Mlib/Math/Orderable_Fixed_Array.hpp>
@@ -17,7 +17,7 @@
 
 using namespace Mlib;
 
-void Mlib::parse_osm_xml(
+void Mlib::load_osm_xml(
     const std::string& filename,
     OsmBounds& bounds,
     std::map<std::string, GeoNode>& geo_nodes,
