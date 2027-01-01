@@ -2,7 +2,8 @@
 #include <Mlib/Iterator/Enumerate.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Bounds_Bvh.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Elements/Nodes_And_Ways.hpp>
-#include <Mlib/Osm_Loader/Osm_Map_Resource/Load_Osm_Xml.hpp>
+#include <Mlib/Osm_Loader/Osm_Map_Resource/Io/Load_Osm_Xml.hpp>
+#include <Mlib/Osm_Loader/Osm_Map_Resource/Io/Save_Osm_Xml.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Bounds.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Insert.hpp>
 #include <Mlib/Osm_Loader/Osm_Map_Resource/Osm_Resource_Config.hpp>
@@ -101,5 +102,9 @@ void Mlib::assemble_osm_xmls(
             throw std::runtime_error("OSM bounds not set");
         }
         truncate_meters_out_of_bounds(naws, osm_bounds.local_meters_aabb().casted<CompressedScenePos>());
+    }
+    if (auto oa = try_getenv("OSM_ASSEMBLED"); oa.has_value()) {
+        create_directories(".", FileStorageLocationTypes::TMP_DATA);
+        save_osm_xml(*oa, osm_bounds, naws.nodes, naws.ways, FileStorageLocationTypes::TMP_DATA);
     }
 }

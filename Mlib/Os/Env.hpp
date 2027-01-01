@@ -17,6 +17,8 @@ bool getenv_default_bool(const char* n, bool deflt);
 
 #if !defined(__ANDROID__) && !defined(__EMSCRIPTEN__)
 void set_app_reldir(const Utf8Path& app_reldir);
+void set_tmp_reldir(const Utf8Path& tmp_reldir);
+Utf8Path get_tmpdata_directory();
 #endif
 
 Utf8Path get_appdata_directory();

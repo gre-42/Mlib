@@ -18,7 +18,7 @@
 using namespace Mlib;
 
 void Mlib::load_osm_xml(
-    const std::string& filename,
+    const Utf8Path& filename,
     OsmBounds& bounds,
     std::map<std::string, GeoNode>& geo_nodes,
     std::map<std::string, Way>& ways,
@@ -30,7 +30,7 @@ void Mlib::load_osm_xml(
     auto compressed_file = CompressedFile{filename};
     auto ifs = compressed_file.decompressed_ifstream();
     if (ifs->fail()) {
-        throw std::runtime_error("Could not open OSM XML-file for read: \"" + filename + '"');
+        throw std::runtime_error(std::format("Could not open OSM XML-file for read: \"{}\"", filename.string()));
     }
     static const DECLARE_REGEX(node_reg, "^ +<node id=[\"'](-?\\w+)[\"'](?: action=[\"']([^\"']+)[\"'])? .*visible=[\"'](true|false)[\"'].* lat=[\"']([\\w.-]+)[\"'] lon=[\"']([\\w.-]+)[\"'].*>$");
     static const DECLARE_REGEX(node_end_reg, " +</node>");
@@ -221,6 +221,6 @@ void Mlib::load_osm_xml(
     }
 
     if (!ifs->eof() && ifs->fail()) {
-        throw std::runtime_error("Parse OSM XML: Error reading from file \"" + filename + '"');
+        throw std::runtime_error(std::format("Parse OSM XML: Error reading from file \"{}\"", filename.string()));
     }
 }

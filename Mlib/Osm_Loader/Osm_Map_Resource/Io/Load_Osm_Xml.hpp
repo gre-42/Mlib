@@ -10,6 +10,7 @@ namespace Mlib {
 template <class TDir, class TPos, size_t n>
 class TransformationMatrix;
 
+class Utf8Path;
 struct GeoNode;
 struct Way;
 struct Relation;
@@ -27,7 +28,7 @@ enum class LayerRole {
 class OsmBounds;
 
 void load_osm_xml(
-    const std::string& filename,
+    const Utf8Path& filename,
     OsmBounds& bounds,
     std::map<std::string, GeoNode>& geo_nodes,
     std::map<std::string, Way>& ways,

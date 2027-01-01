@@ -1,13 +1,18 @@
 #include "Env.hpp"
+#include <Mlib/Os/Path/Resolve_Child_Path.hpp>
 #include <Mlib/Strings/String_View_To_Number.hpp>
 #include <cstdlib>
 #include <filesystem>
 #include <mutex>
+#include <optional>
 #include <stdexcept>
 
 using namespace Mlib;
 
-static std::string g_app_reldir;
+static std::mutex app_dir_mutex_;
+static std::mutex tmp_dir_mutex_;
+static std::optional<Utf8Path> g_app_dir;
+static std::optional<Utf8Path> g_tmp_dir;
 
 std::optional<std::string> Mlib::try_getenv(const char* name) {
     static std::mutex mutex;
@@ -84,18 +89,9 @@ Utf8Path Mlib::get_appdata_directory() {
 }
 #else
 void Mlib::set_app_reldir(const Utf8Path& app_reldir) {
-    if (!g_app_reldir.empty()) {
-        throw std::runtime_error("App reldir already set");
-    }
-    if (app_reldir.empty()) {
-        throw std::runtime_error("Trying to set empty app reldir");
-    }
-    g_app_reldir = app_reldir;
-}
-
-Utf8Path Mlib::get_appdata_directory() {
-    if (g_app_reldir.empty()) {
-        throw std::runtime_error("set_app_reldir not called before get_appdata_directory");
+    std::scoped_lock lock{app_dir_mutex_};
+    if (g_app_dir.has_value()) {
+        throw std::runtime_error("App dir already set");
     }
 #if defined(__linux__) || defined(__APPLE__)
     auto parent = try_getenv("HOME");
@@ -107,6 +103,45 @@ Utf8Path Mlib::get_appdata_directory() {
     if (!parent.has_value()) {
         throw std::runtime_error("Could not determine home directory");
     }
-    return Utf8Path{*parent} / g_app_reldir;
+    g_app_dir.emplace(resolve_child_path(1, *parent, app_reldir));
 }
+
+void Mlib::set_tmp_reldir(const Utf8Path& tmp_reldir) {
+    std::scoped_lock lock{tmp_dir_mutex_};
+    if (g_tmp_dir.has_value()) {
+        throw std::runtime_error("Temp reldir already set");
+    }
+#if defined(__linux__) || defined(__APPLE__)
+    auto parent = getenv_default("TMPDIR", "/tmp");
+    g_tmp_dir.emplace(resolve_child_path(1, parent, tmp_reldir));
+#elif defined(_WIN32)
+    auto parent = try_getenv("TEMP");
+    if (!parent.has_value()) {
+        parent = try_getenv("TMP");
+    }
+    if (!parent.has_value()) {
+        throw std::runtime_error("Could not determine temporary directory");
+    }
+    g_tmp_dir.emplace(resolve_child_path(1, *parent, tmp_reldir));
+#else
+    #error Could not determine OS
+#endif
+}
+
+Utf8Path Mlib::get_appdata_directory() {
+    std::scoped_lock lock{app_dir_mutex_};
+    if (!g_app_dir.has_value()) {
+        throw std::runtime_error("set_app_reldir not called before get_appdata_directory");
+    }
+    return *g_app_dir;
+}
+
+Utf8Path Mlib::get_tmpdata_directory() {
+    std::scoped_lock lock{tmp_dir_mutex_};
+    if (!g_tmp_dir.has_value()) {
+        throw std::runtime_error("set_tmp_reldir not called before get_tmpdata_directory");
+    }
+    return *g_tmp_dir;
+}
+
 #endif

@@ -12,8 +12,9 @@ enum class FileStorageLocationTypes {
     EXTERNAL = 1 << 1,
     RESOURCES = 1 << 2,
     WWW_DIR = 1 << 3,
-    REMOTE = 1 << 4,
-    LOCAL = CACHE | EXTERNAL | RESOURCES | WWW_DIR
+    TMP_DATA = 1 << 4,
+    REMOTE = 1 << 5,
+    LOCAL = CACHE | EXTERNAL | RESOURCES | WWW_DIR | TMP_DATA
 };
 
 inline FileStorageLocationTypes operator & (FileStorageLocationTypes a, FileStorageLocationTypes b) {
@@ -33,6 +34,7 @@ enum class FileStorageLocationType {
     EXTERNAL = (int)FileStorageLocationTypes::EXTERNAL,
     RESOURCES = (int)FileStorageLocationTypes::RESOURCES,
     WWW_DIR = (int)FileStorageLocationTypes::WWW_DIR,
+    TMP_DATA = (int)FileStorageLocationTypes::TMP_DATA,
 };
 
 inline FileStorageLocationTypes operator & (FileStorageLocationTypes a, FileStorageLocationType b) {

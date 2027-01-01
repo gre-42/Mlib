@@ -322,6 +322,7 @@ int main(int argc, char** argv) {
         "    [--help]\n"
         "    [--www_dir <dir>]\n"
         "    [--app_reldir <dir>]\n"
+        "    [--tmp_reldir <dir>]\n"
         "    [--external <dir>]\n"
         "    [--resources <dir>]\n"
         "    [--wire_frame]\n"
@@ -508,6 +509,7 @@ int main(int argc, char** argv) {
          "--verbose"},
         {"--www_dir",
          "--app_reldir",
+         "--tmp_reldir",
          "--external",
          "--resources",
          "--record_track_basename",
@@ -609,6 +611,11 @@ int main(int argc, char** argv) {
             set_app_reldir(args.named_value("--app_reldir"));
             auto a = get_appdata_directory();
             append_mount_point({FileStorageLocationType::EXTERNAL, a});
+        }
+        if (args.has_named_value("--tmp_reldir")) {
+            set_tmp_reldir(args.named_value("--tmp_reldir"));
+            auto a = get_tmpdata_directory();
+            append_mount_point({FileStorageLocationType::TMP_DATA, a});
         }
         if (auto e = args.try_named_value("--external")) {
             append_mount_point({FileStorageLocationType::EXTERNAL, *e});
