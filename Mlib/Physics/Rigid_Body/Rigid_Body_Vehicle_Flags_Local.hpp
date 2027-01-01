@@ -38,4 +38,8 @@ inline bool any(RigidBodyVehicleFlagsLocal flags) {
     return flags != RigidBodyVehicleFlagsLocal::NONE;
 }
 
+inline bool is_subset(RigidBodyVehicleFlagsLocal set, RigidBodyVehicleFlagsLocal subset) {
+    return (set & subset) == subset;
+}
+
 }

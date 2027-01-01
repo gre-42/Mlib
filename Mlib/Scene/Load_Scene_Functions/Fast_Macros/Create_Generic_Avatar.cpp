@@ -65,7 +65,7 @@ DECLARE_ARGUMENT(if_with_graphics);
 DECLARE_ARGUMENT(if_with_physics);
 DECLARE_ARGUMENT(if_human_style);
 DECLARE_ARGUMENT(if_damageable);
-DECLARE_ARGUMENT(waiting_for_initial_position);
+DECLARE_ARGUMENT(waiting_for_initial_kinematic_state);
 DECLARE_ARGUMENT(color);
 DECLARE_ARGUMENT(parking_brake_pulled);
 DECLARE_ARGUMENT(velocity);
@@ -266,8 +266,8 @@ void CreateGenericAvatar::execute(const JsonView& args)
             .limit_sources = LimitSources::PENETRATION | LimitSources::REMOTE,
             .geographic_coordinates = scene_node_resources.get_geographic_mapping(WORLD),
             .flags = RigidBodyVehicleFlags::IS_ACTIVATED_AVATAR,
-            .flags_local = args.at<bool>(KnownArgs::waiting_for_initial_position)
-                ? RigidBodyVehicleFlagsLocal::WAITING_FOR_INITIAL_POSITION
+            .flags_local = args.at<bool>(KnownArgs::waiting_for_initial_kinematic_state)
+                ? RigidBodyVehicleFlagsLocal::WAITING_FOR_INITIAL_POSITION_OR_VELOCITY
                 : RigidBodyVehicleFlagsLocal::NONE,
             .waypoint_dy = vdb.at<CompressedScenePos>(KnownDb::waypoint_dy),
             .hitboxes = VariableAndHash<std::string>{"human_hitboxes"},

@@ -140,7 +140,7 @@ DanglingBaseClassPtr<RemoteRigidBodyVehicle> RemoteRigidBodyVehicle::try_create_
                 initial[CarParameters::suffix] = reader.read_string<StringLengthType>("suffix");
                 initial[CarParameters::if_car_body_renderable_style] = reader.read_bool_bit("if_car_body_renderable_style");
                 initial[CarParameters::if_damageable] = reader.read_bool_bit("if_damageable");
-                initial[CarParameters::waiting_for_initial_position] = true;
+                initial[CarParameters::waiting_for_initial_kinematic_state] = true;
                 initial[CarParameters::parking_brake_pulled] = reader.read_bool_bit("parking_brake_pulled");
                 initial[CarParameters::color] = reader.read_binary<EFixedArray<float, 3>>("color");
                 initial[CarParameters::velocity] = reader.read_binary<EFixedArray<float, 3>>("velocity");
@@ -158,7 +158,7 @@ DanglingBaseClassPtr<RemoteRigidBodyVehicle> RemoteRigidBodyVehicle::try_create_
                 initial[AvatarParameters::suffix] = reader.read_string<StringLengthType>("suffix");
                 initial[AvatarParameters::if_human_style] = reader.read_bool_bit("if_human_style");
                 initial[AvatarParameters::if_damageable] = reader.read_bool_bit("if_damageable");
-                initial[AvatarParameters::waiting_for_initial_position] = true;
+                initial[AvatarParameters::waiting_for_initial_kinematic_state] = true;
                 initial[AvatarParameters::parking_brake_pulled] = reader.read_bool_bit("parking_brake_pulled");
                 initial[AvatarParameters::color] = reader.read_binary<EFixedArray<float, 3>>("color");
                 initial[AvatarParameters::velocity] = reader.read_binary<EFixedArray<float, 3>>("velocity");
@@ -332,6 +332,9 @@ DanglingBaseClassPtr<RemoteRigidBodyVehicle> RemoteRigidBodyVehicle::try_create_
     }();
     auto rb = get_rigid_body_vehicle(pnode.get(), CURRENT_SOURCE_LOCATION);
     rb->flags_ = flags;
+    if (!is_subset(rb->flags_local_, RigidBodyVehicleFlagsLocal::WAITING_FOR_INITIAL_POSITION_OR_VELOCITY)) {
+        throw std::runtime_error("RemoteRigidBodyVehicle: Not waiting for initial position and velocity after spawn");
+    }
     rb->remote_object_id_ = remote_object_id;
     if (!owner_site_id.has_value()) {
         throw std::runtime_error("Owner site ID not set");

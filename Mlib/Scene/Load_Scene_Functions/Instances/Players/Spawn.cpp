@@ -25,7 +25,7 @@ BEGIN_ARGUMENT_LIST;
 DECLARE_ARGUMENT(spawner);
 DECLARE_ARGUMENT(position);
 DECLARE_ARGUMENT(rotation);
-DECLARE_ARGUMENT(waiting_for_initial_position);
+DECLARE_ARGUMENT(waiting_for_initial_kinematic_state);
 }
 
 Spawn::Spawn(PhysicsScene& physics_scene)
@@ -43,7 +43,7 @@ void Spawn::execute(const LoadSceneJsonUserFunctionArgs& args)
             parse_position(args.arguments.at(KnownArgs::position), scene_node_resources)
         },
         AxisAlignedBoundingBox<CompressedScenePos, 3>::zero(),
-        args.arguments.at<bool>(KnownArgs::waiting_for_initial_position, false)
+        args.arguments.at<bool>(KnownArgs::waiting_for_initial_kinematic_state, false)
             ? PositionValidity::INVALID
             : PositionValidity::VALID))
     {
