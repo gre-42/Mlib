@@ -256,6 +256,7 @@ public:
         const TransformationMatrix<float, ScenePos, 3>& absolute_model_matrix,
         const SourceLocation& loc) override;
     virtual TransformationMatrix<float, ScenePos, 3> get_new_absolute_model_matrix() const override;
+    virtual bool is_deactivated(uint32_t rec) const override;
 
     // INodeSetter
     virtual void set_scene_node(
@@ -279,7 +280,7 @@ public:
     bool is_avatar() const;
     bool is_activated_avatar() const;
     bool is_deactivated_avatar() const;
-    bool is_deactivated() const;
+    // bool is_deactivated() const; // this is in the IAbsoluteMovable section
     bool is_waiting_for_initial_position_or_velocity() const;
     bool is_in_collision_error_state() const;
 

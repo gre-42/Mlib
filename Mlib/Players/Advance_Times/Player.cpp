@@ -385,7 +385,7 @@ void Player::set_vehicle_spawner(
 
 bool Player::has_activated_rigid_body() const {
     std::shared_lock lock{ mutex_ };
-    return has_scene_vehicle() && !rigid_body()->is_deactivated();
+    return has_scene_vehicle() && !rigid_body()->is_deactivated(0);
 }
 
 DanglingBaseClassRef<RigidBodyVehicle> Player::rigid_body() {

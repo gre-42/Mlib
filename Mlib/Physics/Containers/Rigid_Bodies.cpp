@@ -418,7 +418,7 @@ std::vector<CollisionGroup> RigidBodies::collision_groups() {
     std::list<RigidBodyAndMesh> standard_movables;
     std::unordered_set<RigidBodyPulses*> bullet_line_segments;
     for (auto& m : objects_) {
-        if ((m.rigid_body->mass() != INFINITY) && !m.rigid_body->is_deactivated()) {
+        if ((m.rigid_body->mass() != INFINITY) && !m.rigid_body->is_deactivated(0)) {
             for (auto& mesh : m.meshes) {
                 // Bullet line segments are artificially long,
                 // so they work without substepping.
@@ -454,7 +454,7 @@ std::vector<CollisionGroup> RigidBodies::collision_groups() {
         if (it == collidable_modes_.end()) {
             throw std::runtime_error("Could not determine collidable mode");
         }
-        if ((it->second == CollidableMode::MOVE) && !m.rigid_body->is_deactivated()) {
+        if ((it->second == CollidableMode::MOVE) && !m.rigid_body->is_deactivated(0)) {
             non_colliders_group.rigid_bodies.insert(&m.rigid_body->rbp_);
         }
     }

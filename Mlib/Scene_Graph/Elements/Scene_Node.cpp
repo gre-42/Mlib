@@ -855,6 +855,16 @@ void SceneNode::set_animation_state_updater(std::unique_ptr<AnimationStateUpdate
     animation_state_updater_ = std::move(animation_state_updater);
 }
 
+bool SceneNode::is_deactivated(uint32_t rec) const {
+    if (rec > 100) {
+        throw std::runtime_error("SceneNode::is_deactivated recursion depth exceeded");
+    }
+    if ((absolute_movable_ != nullptr) && absolute_movable_->is_deactivated(rec + 1)) {
+        return true;
+    }
+    return false;
+}
+
 void SceneNode::move(
     const TransformationMatrix<float, ScenePos, 3>& v,
     float dt,
@@ -870,6 +880,9 @@ void SceneNode::move(
         std::unique_lock lock{ mutex_ };
         if (state_ == SceneNodeState::STATIC) {
             throw std::runtime_error("Cannot move static node");
+        }
+        if (is_deactivated(0)) {
+            return;
         }
         if (node_modifier_ != nullptr) {
             node_modifier_->modify_node();

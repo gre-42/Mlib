@@ -47,6 +47,9 @@ void KeepOffsetFromCamera::advance_time(float dt, const StaticWorld& world) {
 }
 
 void KeepOffsetFromCamera::advance_time(float dt) {
+    if (is_deactivated(0)) {
+        return;
+    }
     auto new_position_abs = cameras_.camera(CURRENT_SOURCE_LOCATION).node->absolute_model_matrix().t + offset_.casted<ScenePos>();
     if (all(grid_ == 0.f)) {
         transformation_matrix_.t = new_position_abs;
@@ -73,6 +76,13 @@ void KeepOffsetFromCamera::set_absolute_model_matrix(
 
 TransformationMatrix<float, ScenePos, 3> KeepOffsetFromCamera::get_new_absolute_model_matrix() const {
     return transformation_matrix_;
+}
+
+bool KeepOffsetFromCamera::is_deactivated(uint32_t rec) const {
+    if (rec > 100) {
+        throw std::runtime_error("KeepOffsetFromCamera::is_deactivated recursion depth exceeded");
+    }
+    return cameras_.camera(CURRENT_SOURCE_LOCATION).node->is_deactivated(rec + 1);
 }
 
 void KeepOffsetFromCamera::set_scene_node(

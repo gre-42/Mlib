@@ -356,6 +356,7 @@ public:
     inline bool is_visible_for_user(const RemoteObserver& observer) const {
         return observer.can_see(remote_viewable_);
     }
+    bool is_deactivated(uint32_t rec) const;
     SceneNodeState state() const;
     DanglingBaseClassRef<Scene> scene();
     DanglingBaseClassRef<const Scene> scene() const;

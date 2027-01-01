@@ -57,6 +57,7 @@ public:
         const TransformationMatrix<float, ScenePos, 3>& absolute_model_matrix,
         const SourceLocation& loc) override;
     virtual TransformationMatrix<float, ScenePos, 3> get_new_absolute_model_matrix() const override;
+    virtual bool is_deactivated(uint32_t rec) const override;
     LookAtMovableFollowerNodeSetter follower_setter;
     LookAtMovableFollowedNodeSetter followed_setter;
 

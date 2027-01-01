@@ -71,7 +71,7 @@ void FollowMovable::advance_time(float dt, const StaticWorld& world) {
 }
 
 void FollowMovable::advance_time(float dt) {
-    if (followed_ == nullptr) {
+    if (is_deactivated(0)) {
         return;
     }
     if (any(Mlib::isnan(attachment_position_))) {
@@ -118,6 +118,16 @@ void FollowMovable::set_absolute_model_matrix(
 
 TransformationMatrix<float, ScenePos, 3> FollowMovable::get_new_absolute_model_matrix() const {
     return transformation_matrix_;
+}
+
+bool FollowMovable::is_deactivated(uint32_t rec) const {
+    if (rec > 100) {
+        throw std::runtime_error("FollowMovable::is_deactivated recursion depth exceeded");
+    }
+    if (followed_ == nullptr) {
+        return true;
+    }
+    return followed_->is_deactivated(rec + 1);
 }
 
 void FollowMovable::notify_destroyed(SceneNode& destroyed_object) {

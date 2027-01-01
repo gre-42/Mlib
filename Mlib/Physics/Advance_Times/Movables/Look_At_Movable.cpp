@@ -37,7 +37,7 @@ LookAtMovable::~LookAtMovable() {
 }
 
 void LookAtMovable::advance_time(float dt, const StaticWorld& world) {
-    if (followed_ == nullptr) {
+    if (is_deactivated(0)) {
         return;
     }
     auto dmat = followed_->get_new_absolute_model_matrix();
@@ -57,6 +57,16 @@ void LookAtMovable::set_absolute_model_matrix(
 
 TransformationMatrix<float, ScenePos, 3> LookAtMovable::get_new_absolute_model_matrix() const {
     return transformation_matrix_;
+}
+
+bool LookAtMovable::is_deactivated(uint32_t rec) const {
+    if (rec > 100) {
+        throw std::runtime_error("LookAtMovable::is_deactivated recursion depth exceeded");
+    }
+    if (followed_ == nullptr) {
+        return true;
+    }
+    return followed_->is_deactivated(rec + 1);
 }
 
 void LookAtMovable::notify_destroyed(SceneNode& destroyed_object) {

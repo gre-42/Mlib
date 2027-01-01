@@ -48,6 +48,9 @@ void RigidBodyPlayback::advance_time(float dt, const StaticWorld& world) {
             throw std::runtime_error("Conflicting playback sizees");
         }
         for (size_t i = 0; i < t.size(); ++i) {
+            if (playback_objects_[i]->is_deactivated(0)) {
+                continue;
+            }
             playback_objects_[i]->transformation_matrix_ = t[i].to_matrix();
         }
     }
@@ -73,4 +76,11 @@ void RigidBodySinglePlayback::set_absolute_model_matrix(
 
 TransformationMatrix<float, ScenePos, 3> RigidBodySinglePlayback::get_new_absolute_model_matrix() const {
     return transformation_matrix_;
+}
+
+bool RigidBodySinglePlayback::is_deactivated(uint32_t rec) const {
+    if (rec > 100) {
+        throw std::runtime_error("RigidBodySinglePlayback::is_deactivated recursion depth exceeded");
+    }
+    return false;
 }

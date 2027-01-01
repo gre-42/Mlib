@@ -25,7 +25,7 @@ KeepOffsetFromMovable::~KeepOffsetFromMovable()
 {}
 
 void KeepOffsetFromMovable::advance_time(float dt, const StaticWorld& world) {
-    if (followed_ == nullptr) {
+    if (is_deactivated(0)) {
         return;
     }
     transformation_matrix_.t = followed_->get_new_absolute_model_matrix().t + offset_.casted<ScenePos>();
@@ -40,6 +40,16 @@ void KeepOffsetFromMovable::set_absolute_model_matrix(
 
 TransformationMatrix<float, ScenePos, 3> KeepOffsetFromMovable::get_new_absolute_model_matrix() const {
     return transformation_matrix_;
+}
+
+bool KeepOffsetFromMovable::is_deactivated(uint32_t rec) const {
+    if (rec > 100) {
+        throw std::runtime_error("KeepOffsetFromMovable::is_deactivated recursion depth exceeded");
+    }
+    if (followed_ == nullptr) {
+        return true;
+    }
+    return followed_->is_deactivated(rec + 1);
 }
 
 void KeepOffsetFromMovable::notify_destroyed(SceneNode& destroyed_object) {

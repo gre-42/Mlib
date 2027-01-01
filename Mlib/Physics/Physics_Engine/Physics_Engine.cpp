@@ -44,7 +44,7 @@ void PhysicsEngine::compute_transformed_objects(const PhysicsPhase* phase) {
     });
     for (auto& o : rigid_bodies_.objects_) {
         if ((o.rigid_body->mass() == INFINITY) ||
-            o.rigid_body->is_deactivated() ||
+            o.rigid_body->is_deactivated(0) ||
             !o.has_meshes())
         {
             continue;
@@ -137,7 +137,7 @@ void PhysicsEngine::move_rigid_bodies(
     const PhysicsPhase& phase)
 {
     for (const auto& rbm : rigid_bodies_.objects_) {
-        if (rbm.rigid_body->is_deactivated() ||
+        if (rbm.rigid_body->is_deactivated(0) ||
             rbm.rigid_body->is_in_collision_error_state())
         {
             continue;
