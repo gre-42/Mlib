@@ -105,6 +105,8 @@ void Mlib::assemble_osm_xmls(
     }
     if (auto oa = try_getenv("OSM_ASSEMBLED"); oa.has_value()) {
         create_directories(".", FileStorageLocationTypes::TMP_DATA);
-        save_osm_xml(*oa, osm_bounds, naws.nodes, naws.ways, FileStorageLocationTypes::TMP_DATA);
+        save_osm_xml(
+            *oa, FileStorageLocationTypes::TMP_DATA, osm_bounds,
+            naws.nodes, naws.ways, std::set<std::string>{"building", "highway"});
     }
 }

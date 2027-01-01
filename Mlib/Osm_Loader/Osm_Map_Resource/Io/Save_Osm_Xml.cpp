@@ -7,10 +7,11 @@ using namespace Mlib;
 
 void Mlib::save_osm_xml(
     const Utf8Path& filename,
+    FileStorageLocationTypes location_types,
     const OsmBounds& bounds,
     const std::map<std::string, Node>& nodes,
     const std::map<std::string, Way>& ways,
-    FileStorageLocationTypes location_types)
+    const std::optional<std::set<std::string>>& preserved_tags)
 {
     auto f = create_ofstream(filename, std::ios::binary, location_types);
     if (f->fail()) {
@@ -53,6 +54,12 @@ void Mlib::save_osm_xml(
                 throw std::runtime_error(std::format("Could not find node with ID \"{}\"", nd));
             }
             *f << std::format("    <nd ref='{}' />\n", j->second);
+        }
+        for (const auto& [key, value] : way.tags) {
+            if (preserved_tags.has_value() && !preserved_tags->contains(key)) {
+                continue;
+            }
+            *f << std::format("    <tag k='{}' v='{}' />\n", key, value);
         }
         *f << "  </way>\n";
     }
