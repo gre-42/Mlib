@@ -167,6 +167,7 @@ public:
     void reset_node();
     void set_scene_vehicle(SceneVehicle& vehicle, const std::string& desired_seat);
     void set_vehicle_spawner(VehicleSpawner& spawner, const std::string& desired_seat);
+    bool has_activated_rigid_body() const;
     DanglingBaseClassRef<RigidBodyVehicle> rigid_body();
     DanglingBaseClassRef<const RigidBodyVehicle> rigid_body() const;
     DanglingBaseClassRef<SceneNode> scene_node();
@@ -212,8 +213,6 @@ public:
         const Player& player,
         bool only_terrain = false,
         float time_offset = 0) const;
-    bool is_pedestrian() const;
-    bool is_parking() const;
     bool has_scene_vehicle() const;
     bool has_vehicle_controller() const;
     std::string vehicle_name() const;

@@ -101,6 +101,10 @@ public:
     void advance_time(float dt);
 
     void check_consistency() const;
+
+    void set_spawn_infos(bool is_parking, bool is_pedestrian);
+    bool spawns_parking() const;
+    bool spawns_pedestrian() const;
 private:
     void notify_spawn();
     RemoteSites& remote_sites_;
@@ -122,6 +126,8 @@ private:
     float time_since_deletion_;
     float time_since_spotted_by_vip_;
     float respawn_cooldown_time_;
+    bool spawns_parking_;
+    bool spawns_pedestrian_;
 };
 
 }

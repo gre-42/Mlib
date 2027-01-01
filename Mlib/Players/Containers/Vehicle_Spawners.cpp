@@ -45,8 +45,8 @@ void VehicleSpawners::print_status() const {
         std::stringstream sstr;
         sstr << "Spawner " << std::left << std::setw(15) << std::string("\"" + *n + "\"") << ": active=" << (int)s->has_scene_vehicle();
         if (s->has_player()) {
-            sstr << ", parking=" << (int)s->get_player()->is_parking()
-                << ", pedestrian=" << (int)s->get_player()->is_pedestrian();
+            sstr << ", spawns parking = " << (int)s->spawns_parking()
+                << ", spawns pedestrian = " << (int)s->spawns_pedestrian();
         }
         linfo() << sstr.str();
     }

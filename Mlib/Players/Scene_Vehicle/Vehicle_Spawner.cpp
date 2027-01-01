@@ -63,6 +63,8 @@ VehicleSpawner::VehicleSpawner(
     , time_since_deletion_{ 0.f }
     , time_since_spotted_by_vip_{ NAN }
     , respawn_cooldown_time_{ 0.f }
+    , spawns_parking_{ false }
+    , spawns_pedestrian_{ false }
 {}
 
 VehicleSpawner::~VehicleSpawner() {
@@ -314,4 +316,16 @@ void VehicleSpawner::advance_time(float dt) {
     time_since_spawn_ += dt;
     time_since_deletion_ += dt;
     time_since_spotted_by_vip_ += dt;
+}
+
+void VehicleSpawner::set_spawn_infos(bool is_parking, bool is_pedestrian) {
+    spawns_parking_ = is_parking;
+    spawns_pedestrian_ = is_pedestrian;
+}
+
+bool VehicleSpawner::spawns_parking() const {
+    return spawns_parking_;
+}
+bool VehicleSpawner::spawns_pedestrian() const {
+    return spawns_pedestrian_;
 }

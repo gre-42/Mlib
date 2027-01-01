@@ -65,13 +65,11 @@ bool Bystanders::spawn_for_vip(
                 if (neighboring_spawn_points_set.contains(sp)) {
                     return true;
                 }
-                if (spawner.has_player()) {
-                    if ((sp->type == SpawnPointType::PARKING) != spawner.get_player()->is_parking()) {
-                        return true;
-                    }
-                    if ((sp->location == WayPointLocation::SIDEWALK) != spawner.get_player()->is_pedestrian()) {
-                        return true;
-                    }
+                if ((sp->type == SpawnPointType::PARKING) != spawner.spawns_parking()) {
+                    return true;
+                }
+                if ((sp->location == WayPointLocation::SIDEWALK) != spawner.spawns_pedestrian()) {
+                    return true;
                 }
                 ScenePos dist2 = sum(squared(funpack(sp->trafo.t) - vip.position));
                 // Abort if too far away.
@@ -235,7 +233,7 @@ void Bystanders::handle_bystanders() {
     std::vector<VipAndPosition> vips;
     vips.reserve(vips_.size());
     for (const auto& vip : vips_) {
-        if (!vip->has_scene_vehicle()) {
+        if (!vip->has_activated_rigid_body()) {
             continue;
         }
         TransformationMatrix<float, ScenePos, 3> vip_m = vip->scene_node()->absolute_model_matrix();

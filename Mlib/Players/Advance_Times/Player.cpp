@@ -383,6 +383,11 @@ void Player::set_vehicle_spawner(
     vehicle_spawner_ = { spawner, CURRENT_SOURCE_LOCATION };
 }
 
+bool Player::has_activated_rigid_body() const {
+    std::shared_lock lock{ mutex_ };
+    return has_scene_vehicle() && !rigid_body()->is_deactivated();
+}
+
 DanglingBaseClassRef<RigidBodyVehicle> Player::rigid_body() {
     std::shared_lock lock{ mutex_ };
     ThrowingLockGuard delete_lock{delete_node_mutex_};
@@ -904,16 +909,6 @@ void Player::set_gun_pitch(float value) {
     }
     auto ypln = get_yaw_pitch_look_at_nodes((*ypln_node).get(), CURRENT_SOURCE_LOCATION);
     return ypln->pitch_look_at_node()->set_pitch(value);
-}
-
-bool Player::is_pedestrian() const {
-    std::shared_lock lock{ mutex_ };
-    return joined_way_point_sandbox_ == JoinedWayPointSandbox::SIDEWALK;
-}
-
-bool Player::is_parking() const {
-    std::shared_lock lock{ mutex_ };
-    return behavior_ == "none";
 }
 
 void Player::aim_and_shoot() {
