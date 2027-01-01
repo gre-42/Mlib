@@ -82,7 +82,11 @@ bool KeepOffsetFromCamera::is_deactivated(uint32_t rec) const {
     if (rec > 100) {
         throw std::runtime_error("KeepOffsetFromCamera::is_deactivated recursion depth exceeded");
     }
-    return cameras_.camera(CURRENT_SOURCE_LOCATION).node->is_deactivated(rec + 1);
+    auto cam = cameras_.try_camera(CURRENT_SOURCE_LOCATION);
+    if (!cam.has_value()) {
+        return true;
+    }
+    return cam->node->is_deactivated(rec + 1);
 }
 
 void KeepOffsetFromCamera::set_scene_node(

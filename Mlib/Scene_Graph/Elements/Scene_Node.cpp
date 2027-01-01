@@ -274,12 +274,14 @@ void SceneNode::remove_node_hider(
 void SceneNode::set_absolute_movable(
     DanglingBaseClassRef<IAbsoluteMovable> absolute_movable)
 {
-    auto mp = absolute_movable->get_new_absolute_model_matrix().affine();
-    auto np = absolute_model_matrix().affine();
-    if (max(abs(mp - np)) > 1e-6) {
-        throw std::runtime_error((std::stringstream() <<
-            "Absolute movable pose differs from node. Absolute movable:\n" << mp <<
-            ". Node:\n" << np).str());
+    if (!absolute_movable->is_deactivated(0)) {
+        auto mp = absolute_movable->get_new_absolute_model_matrix().affine();
+        auto np = absolute_model_matrix().affine();
+        if (max(abs(mp - np)) > 1e-6) {
+            throw std::runtime_error((std::stringstream() <<
+                "Absolute movable pose differs from node. Absolute movable:\n" << mp <<
+                ". Node:\n" << np).str());
+        }
     }
     std::scoped_lock lock{ mutex_ };
     if (absolute_movable_ != nullptr) {

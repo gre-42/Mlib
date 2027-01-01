@@ -312,7 +312,7 @@ void RemotePlayer::read(
                         throw std::runtime_error("Rigid body has no scene node");
                     }
                     if (any(verbosity_ & IoVerbosity::METADATA)) {
-                        if (rb->is_deactivated(0)) {
+                        if (rb->is_deactivated()) {
                             auto wp = any(rb->flags_local_ & RigidBodyVehicleFlagsLocal::WAITING_FOR_INITIAL_POSITION);
                             auto wv = any(rb->flags_local_ & RigidBodyVehicleFlagsLocal::WAITING_FOR_INITIAL_VELOCITY);
                             linfo() << "Player \"" << *player_->id() <<
@@ -324,7 +324,7 @@ void RemotePlayer::read(
                             linfo() << "Vehicle has no free seat \"" << seat << '"';
                         }
                     }
-                    if (!rb->is_deactivated(0) && rb->drivers_.seat_is_free(seat)) {
+                    if (!rb->is_deactivated() && rb->drivers_.seat_is_free(seat)) {
                         if (any(verbosity_ & IoVerbosity::METADATA)) {
                             linfo() << "Set vehicle";
                         }

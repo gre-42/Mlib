@@ -142,7 +142,7 @@ void RigidBodyVehicle::reset_forces(const PhysicsPhase& phase) {
         return;
     }
     flags_local_ &= ~RigidBodyVehicleFlagsLocal::IS_IN_COLLISION_ERROR_STATE;
-    if (is_deactivated(0)) {
+    if (is_deactivated()) {
         throw std::runtime_error(std::format("Attempt to reset forces of deactivated rigid body: \"{}\"", name_));
     }
     for (auto& [_, e] : engines_) {
@@ -213,7 +213,7 @@ void RigidBodyVehicle::integrate_force(
     const PhysicsEngineConfig& cfg,
     const PhysicsPhase& phase)
 {
-    if (is_deactivated(0)) {
+    if (is_deactivated()) {
         throw std::runtime_error("Attempt to integrate forces of deactivated rigid body");
     }
     integrate_force(F, cfg, phase);
@@ -233,7 +233,7 @@ void RigidBodyVehicle::collide_with_air(CollisionHistory& c)
     if (!c.phase.group.rigid_bodies.contains(&rbp_)) {
         return;
     }
-    if (is_deactivated(0)) {
+    if (is_deactivated()) {
         throw std::runtime_error("Attempt to collide deactivated rigid body with air");
     }
     for (auto&& [rotor_id, orotor] : cenumerate(rotors_)) {
@@ -551,7 +551,7 @@ void RigidBodyVehicle::finalize_collisions(CollisionHistory& c) {
     if (!c.phase.group.rigid_bodies.contains(&rbp_)) {
         return;
     }
-    if (is_deactivated(0)) {
+    if (is_deactivated()) {
         throw std::runtime_error("Attempt to finalize collisions of deactivated rigid body");
     }
     rbp_.collide_with_limits(c.cfg.dt_substeps(c.phase));
@@ -575,7 +575,7 @@ void RigidBodyVehicle::advance_time(
     if (!phase.group.rigid_bodies.contains(&rbp_)) {
         return;
     }
-    if (is_deactivated(0)) {
+    if (is_deactivated()) {
         throw std::runtime_error("Attempt to move deactivated rigid body");
     }
     auto time_step = PhysicsTimeStep{
@@ -659,7 +659,7 @@ void RigidBodyVehicle::set_absolute_model_matrix(
 }
 
 TransformationMatrix<float, ScenePos, 3> RigidBodyVehicle::get_new_absolute_model_matrix() const {
-    if (is_deactivated(0)) {
+    if (is_deactivated()) {
         throw std::runtime_error("RigidBodyVehicle::get_new_absolute_model_matrix called on deactivated object");
     }
     return rbp_.abs_transformation();
@@ -1186,7 +1186,7 @@ bool RigidBodyVehicle::node_shall_be_hidden(
     const ExternalRenderPass& external_render_pass) const
 {
     std::scoped_lock lock{ flags_mutex_ };
-    return is_deactivated(0);
+    return is_deactivated();
 }
 
 bool RigidBodyVehicle::feels_gravity() const {
@@ -1217,11 +1217,15 @@ bool RigidBodyVehicle::is_deactivated_avatar() const {
     return false;
 }
 
+bool RigidBodyVehicle::is_deactivated() const {
+    return is_deactivated_avatar() || is_waiting_for_initial_position_or_velocity();
+}
+
 bool RigidBodyVehicle::is_deactivated(uint32_t rec) const {
     if (rec > 100) {
         throw std::runtime_error("RigidBodyVehicle::is_deactivated recursion depth exceeded");
     }
-    return is_deactivated_avatar() || is_waiting_for_initial_position_or_velocity();
+    return is_deactivated();
 }
 
 bool RigidBodyVehicle::is_waiting_for_initial_position_or_velocity() const {
@@ -1434,7 +1438,7 @@ const ICollisionNormalModifier& RigidBodyVehicle::get_collision_normal_modifier(
 }
 
 void RigidBodyVehicle::get_rigid_pulses(std::unordered_set<RigidBodyPulses*>& rbps) {
-    if (is_deactivated(0)) {
+    if (is_deactivated()) {
         throw std::runtime_error(std::format("Attempt to get rigid pulses of deactivated rigid body: \"{}\"", name_));
     }
     rbps.insert(&rbp_);
@@ -1443,7 +1447,7 @@ void RigidBodyVehicle::get_rigid_pulses(std::unordered_set<RigidBodyPulses*>& rb
             throw std::runtime_error(std::format("Tire {} not initialized", +tire_id));
         }
         auto& t = *otire;
-        if ((t.rb != nullptr) && !t.rb->is_deactivated(0)) {
+        if ((t.rb != nullptr) && !t.rb->is_deactivated()) {
             rbps.insert(&t.rb->rbp_);
         }
     }
@@ -1452,7 +1456,7 @@ void RigidBodyVehicle::get_rigid_pulses(std::unordered_set<RigidBodyPulses*>& rb
             throw std::runtime_error(std::format("Rotor {} not initialized", +rotor_id));
         }
         auto& r = *orotor;
-        if ((r.rb != nullptr) && !r.rb->is_deactivated(0)) {
+        if ((r.rb != nullptr) && !r.rb->is_deactivated()) {
             rbps.insert(&r.rb->rbp_);
         }
     }

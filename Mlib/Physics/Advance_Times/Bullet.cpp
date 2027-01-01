@@ -210,7 +210,7 @@ void Bullet::cause_damage(
             const RigidBodyVehicle& rb = rbm.rigid_body.get();
             if ((rb.damageable_ == nullptr) ||
                 (rb.damageable_->health() <= 0.f) ||
-                rb.is_deactivated(0))
+                rb.is_deactivated())
             {
                 continue;
             }
