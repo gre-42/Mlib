@@ -659,7 +659,7 @@ void RigidBodyVehicle::set_absolute_model_matrix(
 }
 
 TransformationMatrix<float, ScenePos, 3> RigidBodyVehicle::get_new_absolute_model_matrix() const {
-    if (is_deactivated()) {
+    if (is_deactivated(0)) {
         throw std::runtime_error("RigidBodyVehicle::get_new_absolute_model_matrix called on deactivated object");
     }
     return rbp_.abs_transformation();
