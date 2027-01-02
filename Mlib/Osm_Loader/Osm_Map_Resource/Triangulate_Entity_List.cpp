@@ -49,9 +49,9 @@ void Mlib::plot_tris(
     }
     save_obj(
         filename,
-        IndexedFaceSet<float, CompressedScenePos, size_t>{std::vector{
+        IndexedFaceSet<float, CompressedScenePos, size_t>{as_sized_forward_range_refs(
             NamedInputPolygons<CompressedScenePos>{"standard", "", standard_triangles, {}},
-            NamedInputPolygons<CompressedScenePos>{"highlighted", "", highlighted_triangles, {}} }},
+            NamedInputPolygons<CompressedScenePos>{"highlighted", "", highlighted_triangles, {}} )},
         nullptr);  // material
 }
 

@@ -1,6 +1,7 @@
 #pragma once
 #include <Mlib/Iterator/Generator.hpp>
 #include <Mlib/Iterator/Ranges_Polyfill.hpp>
+#include <array>
 #include <concepts>
 #include <memory>
 #include <ranges>
@@ -152,6 +153,41 @@ auto as_sized_forward_range_mut(R&& r) {
     using T = std::ranges::range_reference_t<R>;
     using tsize = std::ranges::range_size_t<R>;
     return SizedForwardRange<T, tsize>{ std::forward<R>(r) };
+}
+
+// Variadic versions
+template <class First, class... Rest>
+    requires (std::same_as<std::remove_cvref_t<First>, std::remove_cvref_t<Rest>> && ...)
+auto as_sized_forward_range_vals(First&& first, Rest&&... rest) {
+    using T = std::remove_cvref_t<First>;
+    return SizedForwardRange<T>{
+        std::array<T, 1 + sizeof...(Rest)>{
+            std::forward<First>(first),
+            std::forward<Rest>(rest)...
+        }
+    };
+}
+
+template <class T>
+auto as_sized_forward_range_vals() {
+    return SizedForwardRange<T>{};
+}
+
+template <class First, class... Rest>
+    requires (std::same_as<std::remove_cvref_t<First>, std::remove_cvref_t<Rest>> && ...)
+auto as_sized_forward_range_refs(First&& first, Rest&&... rest) {
+    using T = std::remove_cvref_t<First>;
+    return SizedForwardRange<const T&>{
+        std::array<std::reference_wrapper<const T>, 1 + sizeof...(Rest)>{
+            std::cref(first),
+            std::cref(rest)...
+        }
+    };
+}
+
+template <class T>
+auto as_sized_forward_range_refs() {
+    return SizedForwardRange<const T&>{};
 }
 
 } // namespace Mlib

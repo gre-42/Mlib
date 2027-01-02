@@ -6,7 +6,6 @@
 #include <Mlib/Math/Orderable_Fixed_Array.hpp>
 #include <map>
 #include <string>
-#include <vector>
 
 namespace Mlib {
 
@@ -19,10 +18,10 @@ struct IndexVertex {
 
 template <class TPos>
 struct NamedInputPolygons {
-    const std::string& name;
-    const std::string& material_name;
-    const SizedForwardRange<const FixedArray<ColoredVertex<TPos>, 3>&>& triangles;
-    const SizedForwardRange<const FixedArray<ColoredVertex<TPos>, 4>&>& quads;
+    std::string name;
+    std::string material_name;
+    SizedForwardRange<const FixedArray<ColoredVertex<TPos>, 3>&> triangles;
+    SizedForwardRange<const FixedArray<ColoredVertex<TPos>, 4>&> quads;
 };
 
 template <class TIndex>
@@ -37,9 +36,12 @@ template <class TDir, class TPos, class TIndex>
 class IndexedFaceSet {
 public:
     IndexedFaceSet(
-        const SizedForwardRange<const FixedArray<ColoredVertex<TPos>, 3>&>& triangles,
-        const SizedForwardRange<const FixedArray<ColoredVertex<TPos>, 4>&>& quads = {})
-    : IndexedFaceSet{std::vector<NamedInputPolygons<TPos>>{NamedInputPolygons<TPos>{"", "", triangles, quads}}}
+        SizedForwardRange<const FixedArray<ColoredVertex<TPos>, 3>&> triangles,
+        SizedForwardRange<const FixedArray<ColoredVertex<TPos>, 4>&> quads = {})
+        : IndexedFaceSet{NamedInputPolygons<TPos>{"", "", std::move(triangles), std::move(quads)}}
+    {}
+    IndexedFaceSet(const NamedInputPolygons<TPos>& named_input_polygons)
+        : IndexedFaceSet{as_sized_forward_range_refs(named_input_polygons)}
     {}
     IndexedFaceSet(const SizedForwardRange<const NamedInputPolygons<TPos>&>& named_input_polygons)
     {
