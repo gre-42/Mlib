@@ -37,7 +37,7 @@ class ObjectPool;
 enum class WayPointLocation;
 class RemoteSites;
 
-class Players {
+class Players: public virtual DanglingBaseClass {
     friend std::ostream& operator << (std::ostream& ostr, const Players& players);
     Players(const Players&) = delete;
     Players& operator = (const Players&) = delete;

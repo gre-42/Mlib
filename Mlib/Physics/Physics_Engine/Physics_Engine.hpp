@@ -49,7 +49,7 @@ public:
     void set_surface_contact_db(SurfaceContactDb& surface_contact_db);
     void set_contact_smoke_generator(ContactSmokeGenerator& contact_smoke_generator);
     void set_trail_renderer(ITrailRenderer& trail_renderer);
-    inline const PhysicsEngineConfig& config() const { return cfg_; }
+    inline const PhysicsEngineConfig& config() const { return cfg_.get(); }
 
     RigidBodies rigid_bodies_;
     AdvanceTimes advance_times_;
@@ -62,7 +62,7 @@ private:
     ITrailRenderer* trail_renderer_;
     std::list<IExternalForceProvider*> external_force_providers_;
     std::set<IControllable*> controllables_;
-    PhysicsEngineConfig cfg_;
+    DanglingBaseClassRef<const PhysicsEngineConfig> cfg_;
 };
 
 }

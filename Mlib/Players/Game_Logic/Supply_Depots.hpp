@@ -49,9 +49,9 @@ public:
         float cooldown) override;
 private:
     Bvh<CompressedScenePos, 3, SupplyDepot> bvh_;
-    AdvanceTimes& advance_times_;
-    Players& players_;
-    const PhysicsEngineConfig& cfg_;
+    DanglingBaseClassRef<AdvanceTimes> advance_times_;
+    DanglingBaseClassRef<Players> players_;
+    DanglingBaseClassRef<const PhysicsEngineConfig> cfg_;
 };
 
 }

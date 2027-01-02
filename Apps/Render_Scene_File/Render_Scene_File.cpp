@@ -979,7 +979,7 @@ int main(int argc, char** argv) {
                 #endif
             };
 
-            PhysicsEngineConfig physics_engine_config{
+            PhysicsEngineConfig physics_engine_config{{
                 .dt = physics_dt * seconds,
                 .control_fps = !args.has_named("--no_control_physics_fps"),
                 .print_residual_time = args.has_named("--print_physics_residual_time"),
@@ -1000,7 +1000,7 @@ int main(int argc, char** argv) {
                 .lateral_friction_steepness = safe_stof(args.named_svalue("--lateral_friction_steepness", "20")),
                 // Collision
                 .wheel_penetration_depth = safe_stof(args.named_svalue("--wheel_penetration_depth", "0.25")),
-                .nsubsteps = safe_stoz(args.named_svalue("--nsubsteps", "8"))};
+                .nsubsteps = safe_stoz(args.named_svalue("--nsubsteps", "8"))}};
 
             SceneConfig scene_config{
                 #ifndef WITHOUT_GRAPHICS

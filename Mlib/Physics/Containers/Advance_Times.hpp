@@ -1,4 +1,5 @@
 #pragma once
+#include <Mlib/Memory/Dangling_Base_Class.hpp>
 #include <Mlib/Misc/Source_Location.hpp>
 #include <Mlib/Os/Threads/Recursive_Shared_Mutex.hpp>
 #include <list>
@@ -11,11 +12,9 @@ namespace Mlib {
 class IAdvanceTime;
 template <class T>
 class DestructionFunctionsTokensRef;
-template <class T>
-class DanglingBaseClassRef;
 struct StaticWorld;
 
-class AdvanceTimes {
+class AdvanceTimes: public virtual DanglingBaseClass {
 public:
     AdvanceTimes();
     ~AdvanceTimes();

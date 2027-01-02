@@ -1,5 +1,6 @@
 #pragma once
 #include <Mlib/Array/Fixed_Array.hpp>
+#include <Mlib/Memory/Dangling_Base_Class.hpp>
 #include <Mlib/Physics/Containers/Collision_Group.hpp>
 #include <Mlib/Physics/Physics_Engine/Physics_Phase.hpp>
 #include <Mlib/Physics/Units.hpp>
@@ -10,7 +11,7 @@
 
 namespace Mlib {
 
-struct PhysicsEngineConfig {
+struct PhysicsEngineConfigData {
     inline float dt_substeps(const PhysicsPhase& phase) const {
         return dt_substeps_(phase.group.nsubsteps);
     }
@@ -88,6 +89,11 @@ struct PhysicsEngineConfig {
 
     // Particles
     uint32_t max_interpolated_particles = 20;
+};
+
+struct PhysicsEngineConfig: public virtual DanglingBaseClass, public PhysicsEngineConfigData {
+    PhysicsEngineConfig(PhysicsEngineConfigData&& data = {}) 
+        : PhysicsEngineConfigData(std::move(data)) {}
 };
 
 }

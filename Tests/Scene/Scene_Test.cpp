@@ -121,12 +121,12 @@ void test_physics_engine(unsigned int seed) {
         &render_results };
     ClearWrapperGuard clear_wrapper_guard;
 
-    PhysicsEngineConfig physics_cfg{
+    PhysicsEngineConfig physics_cfg{{
         .dt = getenv_default_float("DT", 0.01667f) * seconds,
         .stiction_coefficient = getenv_default_float("FRICTION", 1.f),
         .friction_coefficient = getenv_default_float("FRICTION", 1.f),
         .nsubsteps = getenv_default_size_t("NSUBSTEPS", 8)
-    };
+    }};
     // SceneNode destructors require that physics engine is destroyed after scene,
     // => Create PhysicsEngine before Scene
     PhysicsEngine pe{ physics_cfg, std::nullopt };

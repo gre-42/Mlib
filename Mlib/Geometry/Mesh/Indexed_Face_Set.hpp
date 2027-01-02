@@ -19,8 +19,8 @@ struct IndexVertex {
 
 template <class TPos>
 struct NamedInputPolygons {
-    std::string name;
-    std::string material_name;
+    const std::string& name;
+    const std::string& material_name;
     const SizedForwardRange<const FixedArray<ColoredVertex<TPos>, 3>&>& triangles;
     const SizedForwardRange<const FixedArray<ColoredVertex<TPos>, 4>&>& quads;
 };

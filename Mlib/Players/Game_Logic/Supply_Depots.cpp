@@ -35,9 +35,9 @@ SupplyDepots::SupplyDepots(
             cfg.bvh_max_size,
             cfg.bvh_max_size},
         cfg.bvh_levels }
-    , advance_times_{ advance_times }
-    , players_{ players }
-    , cfg_{ cfg }
+    , advance_times_{ advance_times, CURRENT_SOURCE_LOCATION }
+    , players_{ players, CURRENT_SOURCE_LOCATION }
+    , cfg_{ cfg, CURRENT_SOURCE_LOCATION }
 {}
 
 SupplyDepots::~SupplyDepots()
@@ -55,7 +55,7 @@ bool SupplyDepots::visit_supply_depots(
     const FixedArray<CompressedScenePos, 3> position,
     const std::function<bool(const SupplyDepot&)>& visitor) const
 {
-    BoundingSphere<CompressedScenePos, 3> bs(position, cfg_.supply_depot_attraction_radius);
+    BoundingSphere<CompressedScenePos, 3> bs(position, cfg_->supply_depot_attraction_radius);
     return bvh_.visit(
         AxisAlignedBoundingBox<CompressedScenePos, 3>::from_center_and_radius(bs.center, bs.radius),
         [&](const SupplyDepot& supply_depot)
@@ -90,7 +90,7 @@ void SupplyDepots::handle_supply_depots(float dt) {
         }
         return true;
     });
-    for (auto& [_, player] : players_.players()) {
+    for (auto& [_, player] : players_->players()) {
         if (!player->has_scene_vehicle()) {
             continue;
         }
@@ -143,5 +143,5 @@ void SupplyDepots::add_supply_depot(
     scene_node->add_color_style(std::make_unique<ColorStyle>());
     scene_node->set_relative_movable({ rt, CURRENT_SOURCE_LOCATION });
     element.payload().node_on_clear->add([this](){ bvh_.clear(); }, CURRENT_SOURCE_LOCATION);
-    advance_times_.add_advance_time({ rt, CURRENT_SOURCE_LOCATION }, CURRENT_SOURCE_LOCATION);
+    advance_times_->add_advance_time({ rt, CURRENT_SOURCE_LOCATION }, CURRENT_SOURCE_LOCATION);
 }

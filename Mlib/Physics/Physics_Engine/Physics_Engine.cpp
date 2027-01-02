@@ -33,7 +33,7 @@ PhysicsEngine::PhysicsEngine(
     , surface_contact_db_{ nullptr }
     , contact_smoke_generator_{ nullptr }
     , trail_renderer_{ nullptr }
-    , cfg_{ cfg }
+    , cfg_{ cfg, CURRENT_SOURCE_LOCATION }
 {}
 
 PhysicsEngine::~PhysicsEngine() = default;
@@ -70,10 +70,10 @@ void PhysicsEngine::collide(
         o.rigid_body->reset_forces(phase);
     }
     for (const auto& co : controllables_) {
-        co->notify_reset(cfg_, phase);
+        co->notify_reset(cfg_.get(), phase);
     }
     std::list<std::unique_ptr<IContactInfo>> contact_infos;
-    permanent_contacts_.extend_contact_infos(cfg_, phase, contact_infos);
+    permanent_contacts_.extend_contact_infos(cfg_.get(), phase, contact_infos);
     std::unordered_map<OrderableFixedArray<CompressedScenePos, 2, 3>, IntersectionSceneAndContact> raycast_intersections;
     std::unordered_map<RigidBodyVehicle*, std::list<IntersectionSceneAndContact>> concave_t0_intersections;
     std::unordered_map<RigidBodyVehicle*, GrindInfo> grind_infos;
@@ -88,7 +88,7 @@ void PhysicsEngine::collide(
         throw std::runtime_error("trail_renderer not set");
     }
     CollisionHistory history{
-        .cfg = cfg_,
+        .cfg = cfg_.get(),
         .phase = phase,
         .world = world,
         .surface_contact_db = *surface_contact_db_,
@@ -102,7 +102,7 @@ void PhysicsEngine::collide(
         .base_log = base_log
     };
     for (const auto& efp : external_force_providers_) {
-        efp->increment_external_forces(cfg_, phase, world);
+        efp->increment_external_forces(cfg_.get(), phase, world);
     }
     for (const auto& o : rigid_bodies_.objects()) {
         o.rigid_body->collide_with_air(history);
@@ -122,9 +122,9 @@ void PhysicsEngine::collide(
     // Handling rays before grind_infos so new grind_infos can be created
     // by rays also.
     collide_raycast_intersections(raycast_intersections);
-    collide_grind_infos(cfg_, phase, world, contact_infos, grind_infos);
-    collide_concave_triangles(cfg_, concave_t0_intersections, ridge_intersection_points);
-    solve_contacts(contact_infos, cfg_.dt_substeps(phase));
+    collide_grind_infos(cfg_.get(), phase, world, contact_infos, grind_infos);
+    collide_concave_triangles(cfg_.get(), concave_t0_intersections, ridge_intersection_points);
+    solve_contacts(contact_infos, cfg_->dt_substeps(phase));
     for (const auto& o : rigid_bodies_.objects()) {
         o.rigid_body->finalize_collisions(history);
     }
@@ -144,23 +144,23 @@ void PhysicsEngine::move_rigid_bodies(
         }
         auto& rb = rbm.rigid_body;
         assert_true(rb->mass() != INFINITY);
-        rb->advance_time(cfg_, world, beacons, phase);
+        rb->advance_time(cfg_.get(), world, beacons, phase);
         if (contact_smoke_generator_ == nullptr) {
             throw std::runtime_error("contact_smoke_generator not set");
         }
-        contact_smoke_generator_->advance_time(rb.get(), cfg_, phase);
+        contact_smoke_generator_->advance_time(rb.get(), cfg_.get(), phase);
     }
 }
 
 void PhysicsEngine::move_particles(const StaticWorld& world)
 {
     if (trail_renderer_ != nullptr) {
-        trail_renderer_->move(cfg_.dt, world);
+        trail_renderer_->move(cfg_->dt, world);
     }
 }
 
 void PhysicsEngine::move_advance_times(const StaticWorld& world) {
-    advance_times_.advance_time(cfg_.dt, world);
+    advance_times_.advance_time(cfg_->dt, world);
 }
 
 void PhysicsEngine::burn_in(
@@ -183,7 +183,7 @@ void PhysicsEngine::burn_in(
                 .surface_power = NAN});
         }
     }
-    for (float time = 0; time < duration; time += cfg_.dt) {
+    for (float time = 0; time < duration; time += cfg_->dt) {
         for (const auto& g : rigid_bodies_.collision_groups()) {
             for (size_t i = 0; i < g.nsubsteps; ++i) {
                 auto phase = PhysicsPhase{
@@ -205,7 +205,7 @@ void PhysicsEngine::burn_in(
                         if (o.rigid_body->is_waiting_for_initial_position_or_velocity()) {
                             throw std::runtime_error("Attempt to burn-in rigidy body waiting for its initial position or velocity");
                         }
-                        o.rigid_body->rbp_.set_w(fixed_zeros<float, 3>(), cfg_.dt_substeps(phase), 1.f, CURRENT_SOURCE_LOCATION);
+                        o.rigid_body->rbp_.set_w(fixed_zeros<float, 3>(), cfg_->dt_substeps(phase), 1.f, CURRENT_SOURCE_LOCATION);
                     }
                 }
                 move_rigid_bodies(

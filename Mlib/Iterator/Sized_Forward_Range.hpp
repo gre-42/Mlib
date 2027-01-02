@@ -1,6 +1,6 @@
 #pragma once
 #include <Mlib/Iterator/Generator.hpp>
-#include <Mlib/Iterator/Ranges_Polyfill.cpp>
+#include <Mlib/Iterator/Ranges_Polyfill.hpp>
 #include <concepts>
 #include <memory>
 #include <ranges>
@@ -68,6 +68,14 @@ private:
     View view_;
 };
 
+template <class T>
+class EmptyForwardRange final : public IForwardRange<T> {
+public:
+    Generator<T> iterable() override {
+        co_return;
+    }
+};
+
 } // namespace detail
 
 template <class T, class tsize>
@@ -77,7 +85,7 @@ public:
 
     SizedForwardRange()
         : size_{ 0 }
-        , model_{ nullptr }
+        , model_{ std::make_unique<detail::EmptyForwardRange<T>>() }
     {}
 
     template <SizedForwardRangeLike R>
